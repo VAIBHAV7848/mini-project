@@ -39,6 +39,7 @@ const PUBLIC_EXACT_ROUTES = new Set([
   '/',
   '/login',
   '/auth/callback',
+  '/api/telemetry',
   '/api/auth/login',
   '/api/auth/session',
   '/api/auth/logout',
@@ -158,11 +159,13 @@ function isProtectedRoute(pathname: string): boolean {
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  // 1. Bypass static assets and internal Next.js paths
+  // 1. Bypass explicit Next.js internals and dedicated static asset paths
   if (
     pathname.startsWith('/_next') ||
+    pathname.startsWith('/assets/') ||
     pathname === '/favicon.ico' ||
-    /\.(svg|png|jpg|jpeg|gif|webp|ico|css|js|woff|woff2)$/i.test(pathname)
+    pathname === '/icon.png' ||
+    pathname === '/apple-icon.png'
   ) {
     return NextResponse.next();
   }
@@ -231,6 +234,6 @@ export async function middleware(request: NextRequest) {
  */
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|webm|mp4)$).*)',
   ],
 };
