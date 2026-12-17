@@ -1,8 +1,8 @@
 # Forensics & Architecture Handoff Audit (`PROJECT_AUDIT.md`)
 
-> **Target Repository**: `/home/nethunter/Desktop/BIG_PROJECT` (`milestone-escrow-workflow` / **GigaFlow Protocol**)  
-> **Git `HEAD` at Audit**: `2ced186` (`test: isolate Vitest SQLite state and add security and RAG regressions`)  
-> **Working Tree Status**: Dirty (uncommitted landing page & `/api/telemetry` changes; stale local worktree at `.kilo/worktrees/juniper-expansion/`)  
+> **Target Repository**: `/home/nethunter/Desktop/BIG_PROJECT` (`milestone-escrow-workflow` / **GigaFlow Protocol**)
+> **Git `HEAD` at Audit**: `2ced186` (`test: isolate Vitest SQLite state and add security and RAG regressions`)
+> **Working Tree Status**: Dirty (uncommitted landing page & `/api/telemetry` changes; stale local worktree at `.kilo/worktrees/juniper-expansion/`)
 > **Scope & Method**: Strictly read-only forensic code audit of all 125 `src/` TypeScript/TSX files (31,655 LOC across `src/` + `prisma/`), 40 API routes, 20 Prisma models, 35 Vitest test files, 33 scripts, CI configs, and `docs/`. No project files were modified, and no mutating build/test/DB commands were run.
 
 ---
