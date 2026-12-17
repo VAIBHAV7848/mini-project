@@ -28,10 +28,53 @@ export function formatBytes(bytes: number, decimals = 2): string {
 }
 
 /**
+ * Encode a JS string to a UTF-8 byte array.
+ * Uses the standard TextEncoder when available; falls back to a manual
+ * encoder for environments that lack it (e.g. some older test runners).
+ */
+function encodeUtf8(input: string): Uint8Array {
+  if (typeof TextEncoder !== 'undefined') {
+    return new TextEncoder().encode(input);
+  }
+  // Manual UTF-8 encoding fallback
+  const bytes: number[] = [];
+  for (let i = 0; i < input.length; i++) {
+    let cp = input.charCodeAt(i);
+    // Handle surrogate pairs
+    if (cp >= 0xd800 && cp <= 0xdbff && i + 1 < input.length) {
+      const lo = input.charCodeAt(i + 1);
+      if (lo >= 0xdc00 && lo <= 0xdfff) {
+        cp = ((cp - 0xd800) << 10) + (lo - 0xdc00) + 0x10000;
+        i++;
+      }
+    }
+    if (cp < 0x80) {
+      bytes.push(cp);
+    } else if (cp < 0x800) {
+      bytes.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+    } else if (cp < 0x10000) {
+      bytes.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    } else {
+      bytes.push(
+        0xf0 | (cp >> 18),
+        0x80 | ((cp >> 12) & 0x3f),
+        0x80 | ((cp >> 6) & 0x3f),
+        0x80 | (cp & 0x3f)
+      );
+    }
+  }
+  return new Uint8Array(bytes);
+}
+
+/**
  * Pure JavaScript synchronous SHA-256 implementation conforming to FIPS 180-4.
  * Browser-native and zero external dependencies; safely callable in client components.
+ *
+ * Correctly encodes the input string as UTF-8 bytes before hashing so that
+ * the output matches `crypto.createHash('sha256').update(input, 'utf8').digest('hex')`
+ * for any Unicode string (including multi-byte characters like ₹, emoji, etc.).
  */
-export function syncSha256Hex(ascii: string): string {
+export function syncSha256Hex(input: string): string {
   function rightRotate(value: number, amount: number): number {
     return (value >>> amount) | (value << (32 - amount));
   }
@@ -41,8 +84,12 @@ export function syncSha256Hex(ascii: string): string {
   let i: number, j: number;
   let result = '';
 
+  // Encode input to UTF-8 bytes
+  const utf8Bytes = encodeUtf8(input);
+  const byteLength = utf8Bytes.length;
+
   const words: number[] = [];
-  const asciiBitLength = ascii.length * 8;
+  const bitLength = byteLength * 8;
 
   let hash: number[] = [];
   const k: number[] = [];
@@ -60,12 +107,12 @@ export function syncSha256Hex(ascii: string): string {
   }
   hash = hash.slice(0, 8);
 
-  for (i = 0; i < ascii.length; i++) {
-    j = ascii.charCodeAt(i);
-    words[i >> 2] |= j << ((3 - (i % 4)) * 8);
+  // Pack UTF-8 bytes into 32-bit words (big-endian)
+  for (i = 0; i < byteLength; i++) {
+    words[i >> 2] |= utf8Bytes[i] << ((3 - (i % 4)) * 8);
   }
-  words[asciiBitLength >> 5] |= 0x80 << (24 - (asciiBitLength % 32));
-  words[(((asciiBitLength + 64) >> 9) << 4) + 15] = asciiBitLength;
+  words[bitLength >> 5] |= 0x80 << (24 - (bitLength % 32));
+  words[(((bitLength + 64) >> 9) << 4) + 15] = bitLength;
 
   for (i = 0; i < words.length; i += 16) {
     const w = words.slice(i, i + 16);

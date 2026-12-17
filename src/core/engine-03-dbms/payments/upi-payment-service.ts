@@ -570,13 +570,21 @@ export class UpiPaymentService {
           throw new NotFoundError('SettlementTransfer', params.settlementId);
         }
 
+        // Idempotency & state guards: Reject already finalized settlements or released milestones
         if (settlement.status === 'SUCCESS') {
-          return {
-            idempotent: true,
-            success: true,
-            settlementId: settlement.id,
-            message: 'Settlement has already been processed and finalized.',
-          };
+          throw new InvalidStateTransitionError(
+            settlement.status,
+            'MANUAL_SETTLEMENT',
+            'Settlement transfer has already been processed and finalized.'
+          );
+        }
+
+        if (settlement.milestone.status === 'RELEASED') {
+          throw new InvalidStateTransitionError(
+            settlement.milestone.status,
+            'MANUAL_SETTLEMENT',
+            'Milestone escrow has already been released and settled. Replay prevented.'
+          );
         }
 
         // Milestone dispute guard: NEVER settle disputed milestones

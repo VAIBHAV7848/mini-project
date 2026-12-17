@@ -47,7 +47,10 @@ export async function GET(request: Request) {
       escrowStatus: p.milestone?.status === 'RELEASED' ? 'RELEASED' : p.status === 'SUCCESS' ? 'LOCKED' : 'PENDING',
       transactionHash: p.idempotencyKey || `0x${Buffer.from(p.id).toString('hex').padEnd(64, '0')}`,
       createdAt: p.createdAt.toISOString(),
-      paymentMethod: 'Cashfree Gateway (UPI/Netbanking/Cards)',
+      paymentMethod:
+        p.provider === 'UPI'
+          ? 'UPI Intent / QR (Manual Verification)'
+          : 'Cashfree Gateway (UPI/Netbanking/Cards)',
     }));
 
     return NextResponse.json(formatSuccessResponse(records));
