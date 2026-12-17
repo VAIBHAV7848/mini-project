@@ -19,6 +19,9 @@ export async function GET(request: Request) {
     const settlements = await prisma.settlementTransfer.findMany({
       where: {
         status: { in: ['PENDING', 'IN_FLIGHT'] },
+        milestone: {
+          status: { notIn: ['RELEASED', 'REFUNDED'] },
+        },
       },
       include: {
         contract: {

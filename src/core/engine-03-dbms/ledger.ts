@@ -279,6 +279,19 @@ export class LedgerCoordinator {
         },
       });
 
+      // Reconcile any pending manual settlement queue item created at approval time
+      await tx.settlementTransfer.updateMany({
+        where: {
+          milestoneId: input.milestoneId,
+          status: { in: ['PENDING', 'IN_FLIGHT'] },
+        },
+        data: {
+          status: 'SUCCESS',
+          payoutMode: 'ESCROW_LEDGER',
+          settledAt: new Date(),
+        },
+      });
+
       // 6. Milestone sequencing & contract overall status
       const allMilestones = await tx.milestone.findMany({
         where: { contractId: input.contractId },
@@ -424,6 +437,18 @@ export class LedgerCoordinator {
           await tx.milestone.update({
             where: { id: input.milestoneId },
             data: { status: 'REFUNDED' },
+          });
+
+          await tx.settlementTransfer.updateMany({
+            where: {
+              milestoneId: input.milestoneId,
+              status: { in: ['PENDING', 'IN_FLIGHT'] },
+            },
+            data: {
+              status: 'FAILED',
+              failureCode: 'ESCROW_REFUNDED',
+              failureReason: input.reason || 'Milestone refunded before settlement.',
+            },
           });
 
           await this.auditLogger.logAction(

@@ -167,6 +167,50 @@ describe('Engine 03 (DBMS) — ACID Ledger Coordinator & Balance Conservation', 
     const deltaDev = updatedDev!.balance - preDevBalance;
     expect(deltaEscrow + deltaDev).toBe(0.0);
   });
+
+  it('should reconcile pending SettlementTransfer records when releasing milestone escrow to wallet', async () => {
+    await ledger.depositEscrow({
+      contractId: testContract.id,
+      clientId: testClient.id,
+      amount: 500.0,
+    });
+
+    await prisma.milestone.update({
+      where: { id: testMilestone.id },
+      data: { status: 'APPROVED' },
+    });
+
+    const pendingTransfer = await prisma.settlementTransfer.create({
+      data: {
+        id: `set_test_${Date.now()}`,
+        contractId: testContract.id,
+        milestoneId: testMilestone.id,
+        freelancerId: testFreelancer.id,
+        beneficiaryId: `BEN_${testFreelancer.id}`,
+        idempotencyKey: `SETTLE_${testMilestone.id}`,
+        grossAmountPaise: 50000,
+        platformFeePaise: 2500,
+        netDisbursedPaise: 47500,
+        payoutMode: 'MANUAL_UPI',
+        status: 'PENDING',
+      },
+    });
+
+    await ledger.releaseMilestoneEscrow({
+      contractId: testContract.id,
+      milestoneId: testMilestone.id,
+      freelancerId: testFreelancer.id,
+      amount: 500.0,
+      actorId: testClient.id,
+    });
+
+    const reconciled = await prisma.settlementTransfer.findUnique({
+      where: { id: pendingTransfer.id },
+    });
+    expect(reconciled?.status).toBe('SUCCESS');
+    expect(reconciled?.payoutMode).toBe('ESCROW_LEDGER');
+    expect(reconciled?.settledAt).not.toBeNull();
+  });
 });
 
 describe('Engine 03 (DBMS) — Append-Only Cryptographic Audit Logger', () => {
