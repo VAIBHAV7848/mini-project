@@ -1,33 +1,46 @@
 import { PrismaClient } from '@prisma/client';
 
-export const GIGAFLOW_PROJECT_ID = 'aktpmfmienqimltzaoyq';
+export const GIGAFLOW_PROJECT_ID = process.env.GIGAFLOW_DB_PROJECT_ID?.trim() || 'db.prisma.io';
 
 /**
- * Resolves the database connection URL with strict project isolation and test fallbacks.
- * Enforces strict isolation: never touches any foreign project.
+ * Resolves the database connection URL with environment isolation and test fallbacks.
  */
 export function resolveDatabaseUrl(): string | undefined {
-  const envUrl = process.env.DATABASE_URL?.trim();
   const isVercel = process.env.VERCEL === '1';
   const isProduction = process.env.NODE_ENV === 'production';
 
   // 1. In local non-production and test runs, default to SQLite file database
   if (!isVercel && !isProduction) {
-    const url = envUrl || 'file:./dev.db';
+    const url = process.env.DATABASE_URL?.trim() || 'file:./dev.db';
     if (!process.env.DATABASE_URL) {
       process.env.DATABASE_URL = url;
     }
     return url;
   }
 
-  // 2. If PostgreSQL connection string is provided, enforce project isolation
-  if (envUrl && (envUrl.startsWith('postgres://') || envUrl.startsWith('postgresql://'))) {
-    if (!envUrl.includes(GIGAFLOW_PROJECT_ID)) {
-      throw new Error(
-        `[Prisma DB Guard] Provided DATABASE_URL does not belong to GigaFlow project (${GIGAFLOW_PROJECT_ID}). Cross-project connection strictly blocked.`
-      );
-    }
-    return envUrl;
+  // 2. Resolve Vercel / production database URL with provider fallbacks
+  const envUrl = (
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.PRISMA_DATABASE_URL
+  )?.trim();
+
+  if (envUrl && !process.env.DATABASE_URL) {
+    process.env.DATABASE_URL = envUrl;
+  }
+
+  // 3. Enforce optional explicit project isolation when configured
+  const explicitProjectGuard = process.env.GIGAFLOW_DB_PROJECT_ID?.trim();
+  if (
+    explicitProjectGuard &&
+    envUrl &&
+    (envUrl.startsWith('postgres://') || envUrl.startsWith('postgresql://')) &&
+    !envUrl.includes(explicitProjectGuard)
+  ) {
+    throw new Error(
+      `[Prisma DB Guard] Provided DATABASE_URL does not belong to configured project (${explicitProjectGuard}). Cross-project connection blocked.`
+    );
   }
 
   return envUrl || undefined;
