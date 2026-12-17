@@ -11,6 +11,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { PaymentReceipt } from '@/hooks/useCashfreeCheckout';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface ReceiptModalProps {
   isOpen: boolean;
@@ -42,40 +43,41 @@ export function ReceiptModal({ isOpen, onClose, receipt }: ReceiptModalProps) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="receipt-title"
-    >
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-
-      <div className="relative w-full max-w-lg bg-surface border border-line rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-line bg-surface-elevated/40">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand-base flex items-center justify-center font-bold text-brand-fg text-xs shadow-xs">
-              GF
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-50 overflow-y-auto overscroll-contain"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="receipt-title"
+      >
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+        <div className="min-h-full flex items-center justify-center p-3 sm:p-6">
+          <div className="relative z-10 w-full max-w-lg bg-surface border border-line rounded-2xl shadow-2xl flex flex-col max-h-[90dvh] my-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="shrink-0 flex items-center justify-between p-5 border-b border-line bg-surface-elevated/40">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-brand-base flex items-center justify-center font-bold text-brand-fg text-xs shadow-xs">
+                  GF
+                </div>
+                <div>
+                  <h2 id="receipt-title" className="font-bold text-paper text-base">
+                    Cryptographic Payment Receipt
+                  </h2>
+                  <p className="text-[11px] font-mono2 text-paper-muted">GigaFlow Non-Custodial Escrow</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 rounded-lg text-paper-muted hover:text-paper hover:bg-surface-elevated transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
             </div>
-            <div>
-              <h2 id="receipt-title" className="font-bold text-paper text-base">
-                Cryptographic Payment Receipt
-              </h2>
-              <p className="text-[11px] font-mono2 text-paper-muted">GigaFlow Non-Custodial Escrow</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-paper-muted hover:text-paper hover:bg-surface-elevated transition-colors"
-            aria-label="Close"
-          >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
-        </div>
 
-        {/* Receipt Content */}
-        <div className="p-6 overflow-y-auto space-y-6">
+            {/* Receipt Content */}
+            <div className="p-6 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-6">
           {/* Badge & Total */}
           <div className="text-center py-4 bg-surface-elevated rounded-2xl border border-line space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-tint border border-brand-base/30 text-brand-dark dark:text-brand-light font-mono2 text-[11px] font-bold">
@@ -167,7 +169,7 @@ export function ReceiptModal({ isOpen, onClose, receipt }: ReceiptModalProps) {
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-line bg-surface-elevated/40 flex items-center justify-between gap-3">
+        <div className="shrink-0 p-4 border-t border-line bg-surface-elevated/40 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleCopyJson}
@@ -185,7 +187,9 @@ export function ReceiptModal({ isOpen, onClose, receipt }: ReceiptModalProps) {
             <span>Print Receipt</span>
           </button>
         </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }

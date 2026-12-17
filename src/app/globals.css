@@ -589,7 +589,7 @@
 }
 
 .animate-fadeIn {
-  animation: ui-fade-in 260ms var(--ease-forge) both;
+  animation: ui-fade-in 200ms var(--ease-forge);
 }
 
 .animate-shake {

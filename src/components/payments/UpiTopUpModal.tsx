@@ -17,6 +17,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { useRole } from '@/components/layout/RoleContext';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 export interface UpiTopUpModalProps {
   isOpen: boolean;
@@ -218,46 +219,48 @@ export function UpiTopUpModal({ isOpen, onClose, onSuccess }: UpiTopUpModalProps
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="upi-topup-title"
-    >
-      {/* Backdrop */}
+    <ModalPortal>
       <div
-        className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-200"
-        onClick={handleClose}
-        aria-hidden="true"
-      />
+        className="fixed inset-0 z-50 overflow-y-auto overscroll-contain"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="upi-topup-title"
+      >
+        {/* Backdrop */}
+        <div
+          className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-200"
+          onClick={handleClose}
+          aria-hidden="true"
+        />
 
-      {/* Modal Dialog Card */}
-      <div className="relative w-full max-w-lg bg-surface border border-line-strong rounded-panel shadow-2xl flex flex-col max-h-[92vh] overflow-hidden animate-in fade-in zoom-in-95 duration-200 text-left">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-line bg-surface-highlight/30">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-brand-tint border border-brand-base/40 flex items-center justify-center text-brand-base font-bold">
-              ₹
+        <div className="min-h-full flex items-center justify-center p-3 sm:p-6">
+          {/* Modal Dialog Card */}
+          <div className="relative z-10 w-full max-w-lg bg-surface border border-line-strong rounded-panel shadow-2xl flex flex-col max-h-[90dvh] my-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200 text-left">
+            {/* Header */}
+            <div className="shrink-0 flex items-center justify-between px-6 py-5 border-b border-line bg-surface-highlight/30">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-brand-tint border border-brand-base/40 flex items-center justify-center text-brand-base font-bold">
+                  ₹
+                </div>
+                <div>
+                  <h2 id="upi-topup-title" className="font-display font-bold text-lg text-paper leading-tight">
+                    Add Balance (UPI Top-Up)
+                  </h2>
+                  <p className="text-xs font-mono2 text-paper-muted">GigaFlow Non-Custodial Escrow</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleClose}
+                className="p-1.5 rounded-lg text-paper-muted hover:text-paper hover:bg-surface-elevated transition-colors"
+                aria-label="Close dialog"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
             </div>
-            <div>
-              <h2 id="upi-topup-title" className="font-display font-bold text-lg text-paper leading-tight">
-                Add Balance (UPI Top-Up)
-              </h2>
-              <p className="text-xs font-mono2 text-paper-muted">GigaFlow Non-Custodial Escrow</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="p-1.5 rounded-lg text-paper-muted hover:text-paper hover:bg-surface-elevated transition-colors"
-            aria-label="Close dialog"
-          >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
-        </div>
 
-        {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-6">
+            {/* Modal Body */}
+            <div className="p-6 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-6">
           {errorMessage && (
             <div className="p-3.5 bg-danger-tint border border-danger/30 rounded-xl flex items-start gap-3 text-xs text-danger-light" role="alert">
               <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
@@ -525,8 +528,10 @@ export function UpiTopUpModal({ isOpen, onClose, onSuccess }: UpiTopUpModalProps
               </button>
             </div>
           )}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }

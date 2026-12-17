@@ -14,6 +14,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useCashfreeCheckout, CheckoutParams, PaymentReceipt } from '@/hooks/useCashfreeCheckout';
+import { ModalPortal } from '@/components/ui/ModalPortal';
 
 interface CashfreeCheckoutModalProps {
   isOpen: boolean;
@@ -49,48 +50,50 @@ export function CashfreeCheckoutModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="cf-modal-title"
-    >
-      {/* Backdrop */}
+    <ModalPortal>
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-200"
-        onClick={handleClose}
-        aria-hidden="true"
-      />
+        className="fixed inset-0 z-50 overflow-y-auto overscroll-contain"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cf-modal-title"
+      >
+        {/* Backdrop */}
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-200"
+          onClick={handleClose}
+          aria-hidden="true"
+        />
 
-      {/* Modal Surface */}
-      <div className="relative w-full max-w-lg bg-surface border border-line rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-line bg-surface-elevated/40">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-brand-base/15 border border-brand-base/30 flex items-center justify-center text-brand-base font-bold">
-              ₹
+        <div className="min-h-full flex items-center justify-center p-3 sm:p-6">
+          {/* Modal Surface */}
+          <div className="relative z-10 w-full max-w-lg bg-surface border border-line rounded-2xl shadow-2xl flex flex-col max-h-[90dvh] my-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="shrink-0 flex items-center justify-between px-6 py-5 border-b border-line bg-surface-elevated/40">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-brand-base/15 border border-brand-base/30 flex items-center justify-center text-brand-base font-bold">
+                  ₹
+                </div>
+                <div>
+                  <h2 id="cf-modal-title" className="font-bold text-lg text-paper leading-tight">
+                    Cashfree Gateway Deposit
+                  </h2>
+                  <p className="text-xs font-mono2 text-paper-muted">GigaFlow Real Escrow Funding</p>
+                </div>
+              </div>
+              {status !== 'verifying' && (
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="p-2 rounded-lg text-paper-muted hover:text-paper hover:bg-surface-elevated transition-colors"
+                  aria-label="Close dialog"
+                >
+                  <X className="w-5 h-5" aria-hidden="true" />
+                </button>
+              )}
             </div>
-            <div>
-              <h2 id="cf-modal-title" className="font-bold text-lg text-paper leading-tight">
-                Cashfree Gateway Deposit
-              </h2>
-              <p className="text-xs font-mono2 text-paper-muted">GigaFlow Real Escrow Funding</p>
-            </div>
-          </div>
-          {status !== 'verifying' && (
-            <button
-              type="button"
-              onClick={handleClose}
-              className="p-2 rounded-lg text-paper-muted hover:text-paper hover:bg-surface-elevated transition-colors"
-              aria-label="Close dialog"
-            >
-              <X className="w-5 h-5" aria-hidden="true" />
-            </button>
-          )}
-        </div>
 
-        {/* Content Body */}
-        <div className="p-6 overflow-y-auto space-y-6">
+            {/* Content Body */}
+            <div className="p-6 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-6">
           {/* Milestone & Amount Summary Card */}
           <div className="p-5 rounded-xl bg-surface-elevated border border-line space-y-4">
             <div className="flex items-start justify-between gap-4">
@@ -264,8 +267,10 @@ export function CashfreeCheckoutModal({
               </div>
             </div>
           )}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }

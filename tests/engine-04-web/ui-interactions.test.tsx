@@ -144,19 +144,43 @@ describe('Engine 04 (Web) - UI Components', () => {
       expect(screen.getByText('Are you sure?')).toBeDefined();
     });
 
-    it('should trigger onClose when backdrop is clicked', () => {
+    it('should portal to document.body, trigger onClose on backdrop click, and restore body overflow', () => {
       const onClose = vi.fn();
-      const { container } = render(
-        <Dialog isOpen={true} onClose={onClose} title="Close Me">
-          <div>Content</div>
-        </Dialog>
+      document.body.style.overflow = 'auto';
+      const { container, rerender } = render(
+        <div className="transformed-parent">
+          <Dialog
+            isOpen={true}
+            onClose={onClose}
+            title="Close Me"
+            footer={<button type="button">Confirm</button>}
+          >
+            <div>Scrollable Content</div>
+          </Dialog>
+        </div>
       );
 
-      const backdrop = container.querySelector('.backdrop-blur-sm');
-      if (backdrop) {
-        fireEvent.click(backdrop);
-        expect(onClose).toHaveBeenCalled();
-      }
+      // Must portal to document.body rather than staying trapped inside parent containers
+      expect(container.querySelector('[role="dialog"]')).toBeNull();
+      const dialog = document.body.querySelector('[role="dialog"]');
+      expect(dialog).not.toBeNull();
+      expect(dialog?.className).toContain('max-h-[90dvh]');
+      expect(document.body.style.overflow).toBe('hidden');
+
+      const backdrop = document.body.querySelector('.backdrop-blur-sm');
+      expect(backdrop).not.toBeNull();
+      fireEvent.click(backdrop!);
+      expect(onClose).toHaveBeenCalled();
+
+      rerender(
+        <div className="transformed-parent">
+          <Dialog isOpen={false} onClose={onClose} title="Close Me">
+            <div>Scrollable Content</div>
+          </Dialog>
+        </div>
+      );
+      expect(document.body.style.overflow).toBe('auto');
+      document.body.style.overflow = '';
     });
   });
 
