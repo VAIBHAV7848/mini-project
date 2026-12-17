@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stage S1: Functional Requirements Engineering (5 Sections) — KLE 5th Sem Portfolio (5C-T07)</title>
+  <meta name="description" content="Stage S1: Functional Requirements Engineering (5 Sections) — Team 07 (5C-T07) KLE 5th Sem Mini Project Portfolio">
+  <link rel="stylesheet" href="./assets/portfolio.css">
+  <script defer src="./assets/portfolio.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="mobile-topbar">
+    <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Open portfolio navigation" aria-expanded="false" aria-controls="portfolio-sidebar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Menu</span>
+    </button>
+    <div class="mobile-brand">
+      <span class="brand-code">5C-T07</span>
+      <span class="brand-title">S1 · Requirements</span>
+    </div>
+    <button type="button" class="icon-btn js-print-btn" aria-label="Print or save PDF">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </button>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="app-shell">
+    <aside id="portfolio-sidebar" class="sidebar" aria-label="KLE 5th Sem Portfolio Navigation">
+      <div class="sidebar-header">
+        <div>
+          <div class="kle-badge">KLE Tech · CSE · 5th Sem</div>
+          <div class="project-brand">
+            <strong>GigaFlow</strong>
+            <span>Team 5C-T07 · Theme 01</span>
+          </div>
+        </div>
+        <button type="button" id="sidebar-close" class="icon-btn sidebar-close-btn" aria-label="Close navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="student-card">
+        <div><strong>Vaibhav Chavanpatil</strong></div>
+        <div class="muted">Roll 04 · 02FE24BCS013</div>
+      </div>
+
+      <nav class="stage-nav" aria-label="Portfolio stages">
+        <div class="nav-group-label">Portfolio Stages</div>
+        <ul class="stage-list">
+          <li>
+            <a href="./index.html" class="stage-link">
+              <span class="stage-name">Overview &amp; Index</span>
+              <span class="stage-pill">5C-T07</span>
+            </a>
+          </li>
+          <li>
+            <a href="./team-and-roles.html" class="stage-link">
+              <span class="stage-name">Team and Roles</span>
+              <span class="stage-pill is-pending">0/5 · Gate 0/1</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S0-problem-definition.html" class="stage-link">
+              <span class="stage-name">S0 · Problem Definition</span>
+              <span class="stage-pill is-done">6/6 · Done</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S1-functional-requirements.html" class="stage-link" aria-current="page">
+              <span class="stage-name">S1 · Functional Reqs</span>
+              <span class="stage-pill is-done">5/5 · Done</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S2-system-architecture.html" class="stage-link">
+              <span class="stage-name">S2 · System Architecture</span>
+              <span class="stage-pill is-pending">0/7 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S3-data-model-and-api.html" class="stage-link">
+              <span class="stage-name">S3 · Data Model &amp; API</span>
+              <span class="stage-pill is-pending">0/6 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S4-algorithm-and-business-logic.html" class="stage-link">
+              <span class="stage-name">S4 · Algorithm &amp; Logic</span>
+              <span class="stage-pill is-pending">0/6 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S5-implementation.html" class="stage-link">
+              <span class="stage-name">S5 · Implementation</span>
+              <span class="stage-pill is-pending">0/6 · Gate 3</span>
+            </a>
+          </li>
+          <li>
+            <a href="./ai-mentor-prep.html" class="stage-link">
+              <span class="stage-name">AI Mentor Prep</span>
+              <span class="stage-pill is-done">Study Cues</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="toc-nav" aria-label="On this page">
+        <div class="nav-group-label">Sections on This Page</div>
+        <ul class="toc-list">
+          <li><a href="#s1-1" class="toc-link">S1.1: Functional Requirements Specificati...</a></li>
+          <li><a href="#s1-2" class="toc-link">S1.2: Non-Functional Requirements (NFR-01...</a></li>
+          <li><a href="#s1-3" class="toc-link">S1.3: Scope, Constraints, Data Requiremen...</a></li>
+          <li><a href="#s1-4" class="toc-link">S1.4: Use Cases (UC-01–UC-05) &amp; Agile Use...</a></li>
+          <li><a href="#s1-5" class="toc-link">S1.5: Prioritization (MoSCoW) &amp; Ratified ...</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-secondary btn-full js-print-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print / Save PDF</span>
+        </button>
+        <div class="portal-ref">Portal: <code>5miniprojectcse/home</code></div>
+      </div>
+    </aside>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <header class="page-header">
+        <div class="page-meta-row">
+          <span class="gate-badge">STAGE S1 · GATE 1 BASELINE</span>
+          <span class="count-badge is-done">5 Sections</span>
+        </div>
+        <h1>Stage S1: Functional Requirements Engineering (5 Sections)</h1>
+        <div class="page-subtitle"><strong>Authoritative Sources</strong>: <code>docs/requirements/requirements.md</code>, <code>functional-requirements.md</code>, <code>non-functional-requirements.md</code>, <code>use-cases.md</code>, <code>kpis-and-success-metrics.md</code>, <code>data-requirements-and-constraints.md</code>, <code>gate-1-team-decisions.md</code>, <code>docs/architecture/domain-invariants.md</code>.
+<em>(Portal status from screenshot: <code>5/5</code> completed — <code>S1.3</code> visible in open browser tab as <code>S1.3 — Scope, Constraints...</code>.)</em></div>
+        <div class="page-actions" role="group" aria-label="Page actions">
+          <button type="button" id="copy-all-btn" class="btn btn-primary js-copy-all">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="btn-label">Copy All Sections (Google Sites)</span>
+          </button>
+          <button type="button" class="btn btn-secondary js-print-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print / Export PDF</span>
+          </button>
+          <label class="copy-mode-toggle">
+            <input type="checkbox" id="copy-plain-mode">
+            <span>Plain text mode</span>
+          </label>
+        </div>
+      </header>
+
+      <section id="s1-1" class="portfolio-section" aria-labelledby="s1-1-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s1-1-heading">S1.1: Functional Requirements Specification (<code>FR-01</code> to <code>FR-12</code>)</h2>
+            <a href="#s1-1" class="anchor-link" aria-label="Permalink to S1.1: Functional Requirements Specification (FR-01 to FR-12)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s1-1-body" data-title="S1.1: Functional Requirements Specification (FR-01 to FR-12)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s1-1-body" class="section-content">
+<div class="table-scroll" tabindex="0" role="region" aria-label="S1.1: Functional Requirements Specification (FR-01 to FR-12) table"><table><caption class="sr-only">S1.1: Functional Requirements Specification (FR-01 to FR-12) table</caption>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Req ID</th>
+<th scope="col" style="text-align: left;">Requirement Title</th>
+<th scope="col" style="text-align: center;">Priority</th>
+<th scope="col" style="text-align: left;">Owner (Engine)</th>
+<th scope="col" style="text-align: left;">Specification Summary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>FR-01</strong></td>
+<td style="text-align: left;">Escrow Fund Locking</td>
+<td style="text-align: center;"><span class="pill pill-p0">P0</span></td>
+<td style="text-align: left;">E1 (OS) · Vaishnavi</td>
+<td style="text-align: left;">Lock client funds atomically on contract initiation (<code>AWAITING_DEPOSIT</code> &rarr; <code>FUNDED</code>), creating a <code>DEPOSIT</code>/<code>LOCK</code> <code>EscrowTransaction</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-02</strong></td>
+<td style="text-align: left;">Milestone State Tracking &amp; FSM</td>
+<td style="text-align: center;"><span class="pill pill-p0">P0</span></td>
+<td style="text-align: left;">E1 (OS) · Vaishnavi</td>
+<td style="text-align: left;">Enforce valid milestone transitions (<code>AWAITING_DEPOSIT</code> &rarr; <code>FUNDED</code> &rarr; <code>IN_PROGRESS</code> &rarr; <code>SUBMITTED</code> &rarr; <code>UNDER_REVIEW</code> &rarr; <code>APPROVED</code> &rarr; <code>RELEASED</code>, plus <code>DISPUTED</code>, <code>REVIEW_TIMEOUT</code>, <code>REFUNDED</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-03</strong></td>
+<td style="text-align: left;">SHA-256 Deliverable Checksums</td>
+<td style="text-align: center;"><span class="pill pill-p0">P0</span></td>
+<td style="text-align: left;">E2 (DSA/SE) · Darshan</td>
+<td style="text-align: left;">Compute and persist 64-char hex SHA-256 digests (<code>node:crypto</code> / Web Crypto) on deliverable submission (&le; 50 MB).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-04</strong></td>
+<td style="text-align: left;">Tamper-Evident <code>EvidenceTree</code></td>
+<td style="text-align: center;"><span class="pill pill-p1">P1</span></td>
+<td style="text-align: left;">E2 (DSA/SE) · Darshan</td>
+<td style="text-align: left;">Build N-ary Merkle <code>EvidenceTree</code> linking claims, deliverables, test logs, and communications with O(V+E) integrity verification.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-05</strong></td>
+<td style="text-align: left;">ACID Payment Ledger Processing</td>
+<td style="text-align: center;"><span class="pill pill-p0">P0</span></td>
+<td style="text-align: left;">E3 (DBMS) · Purvi</td>
+<td style="text-align: left;">Execute double-entry balance transfers inside <code>prisma.$transaction</code> preserving &sum; &Delta; B = 0 (zero fund creation/destruction).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-06</strong></td>
+<td style="text-align: left;">Tamper-Resistant Audit Logging</td>
+<td style="text-align: center;"><span class="pill pill-p0">P0</span></td>
+<td style="text-align: left;">E3 (DBMS) · Purvi</td>
+<td style="text-align: left;">Append cryptographic hash-chained <code>AuditLog</code> entries (H<sub>n</sub> = SHA256(&hellip; &parallel; H<sub>n-1</sub>)) for every critical state mutation.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-07</strong></td>
+<td style="text-align: left;">Role-Based Workflow Dashboards</td>
+<td style="text-align: center;"><span class="pill pill-p0">P0</span></td>
+<td style="text-align: left;">E4 (Web) · Vaibhav</td>
+<td style="text-align: left;">Render tailored Next.js 16 / React 19 interfaces for <code>CLIENT</code>, <code>FREELANCER</code>, <code>REVIEWER</code>, and <code>ADMIN</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-08</strong></td>
+<td style="text-align: left;">Auth &amp; Server-Side RBAC Enforcement</td>
+<td style="text-align: center;"><span class="pill pill-p0">P0</span></td>
+<td style="text-align: left;">E4 (Web) · Vaibhav</td>
+<td style="text-align: left;">Validate signed HMAC-SHA256 sessions and enforce role/ownership permissions on 100% of protected routes (HTTP <code>401</code>/<code>403</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-09</strong></td>
+<td style="text-align: left;">Multi-Role Dispute Workflow</td>
+<td style="text-align: center;"><span class="pill pill-p1">P1</span></td>
+<td style="text-align: left;">E4 (Web) · Vaibhav</td>
+<td style="text-align: left;">Freeze disputed milestones, collect SHA-256 counter-evidence from parties, and record binding <code>REVIEWER</code> rulings.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-10</strong></td>
+<td style="text-align: left;">Real-Time FSM State Visualizer</td>
+<td style="text-align: center;"><span class="pill pill-p2">P2</span></td>
+<td style="text-align: left;">E4 (Web) · Vaibhav</td>
+<td style="text-align: left;">Poll <code>/api/contracts/[id]/milestones</code> every 5 seconds with visibility-aware pause/resume and render <code>MilestoneFsmGraph</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-11</strong></td>
+<td style="text-align: left;">Heuristic Semantic Proposal Matcher</td>
+<td style="text-align: center;"><span class="pill pill-p2">P2</span></td>
+<td style="text-align: left;">E2 (Primary) · Darshan / E3 · Purvi</td>
+<td style="text-align: left;">Rank proposals deterministically using Jaccard skill similarity, budget fit, and developer reputation score (<code>DevScore</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-12</strong></td>
+<td style="text-align: left;">Contract Lifecycle &amp; 7-Day Watchdog</td>
+<td style="text-align: center;"><span class="pill pill-p1">P1</span></td>
+<td style="text-align: left;">E1 (OS) · Vaishnavi</td>
+<td style="text-align: left;">Enforce sequential milestone progression and auto-transition overdue <code>SUBMITTED</code>/<code>UNDER_REVIEW</code> milestones to <code>REVIEW_TIMEOUT</code> after 7 days.</td>
+</tr>
+</tbody>
+</table></div>
+        </div>
+      </section>
+      <section id="s1-2" class="portfolio-section" aria-labelledby="s1-2-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s1-2-heading">S1.2: Non-Functional Requirements (<code>NFR-01</code>–<code>NFR-10</code>) &amp; 3-Tier KPIs</h2>
+            <a href="#s1-2" class="anchor-link" aria-label="Permalink to S1.2: Non-Functional Requirements (NFR-01–NFR-10) &amp; 3-Tier KPIs">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s1-2-body" data-title="S1.2: Non-Functional Requirements (NFR-01–NFR-10) &amp; 3-Tier KPIs">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s1-2-body" class="section-content">
+<div class="table-scroll" tabindex="0" role="region" aria-label="S1.2: Non-Functional Requirements (NFR-01–NFR-10) &amp; 3-Tier KPIs table"><table><caption class="sr-only">S1.2: Non-Functional Requirements (NFR-01–NFR-10) &amp; 3-Tier KPIs table</caption>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">NFR ID</th>
+<th scope="col" style="text-align: left;">Attribute</th>
+<th scope="col" style="text-align: left;">Target Threshold</th>
+<th scope="col" style="text-align: left;">Verification Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>NFR-01</strong></td>
+<td style="text-align: left;">Performance &amp; Latency</td>
+<td style="text-align: left;">P<sub>95</sub> &le; 500 ms under 50 concurrent requests</td>
+<td style="text-align: left;"><code>scripts/benchmark-load.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>NFR-02</strong></td>
+<td style="text-align: left;">Access Control &amp; RBAC</td>
+<td style="text-align: left;">100% protected endpoints reject unauthorized calls (<code>401</code>/<code>403</code>)</td>
+<td style="text-align: left;"><code>tests/engine-04-web/api-rbac-adversarial.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>NFR-03</strong></td>
+<td style="text-align: left;">Data &amp; File Integrity</td>
+<td style="text-align: left;">100% single-bit tamper detection; hashing &le; 100 ms</td>
+<td style="text-align: left;"><code>tests/engine-02-dsa-se/hasher.test.ts</code>, <code>adversarial-dsa.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>NFR-04</strong></td>
+<td style="text-align: left;">Input Validation</td>
+<td style="text-align: left;">100% incoming payloads validated via Zod 4; zero SQLi/XSS</td>
+<td style="text-align: left;"><code>src/lib/validation/</code>, <code>tests/security/</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>NFR-05</strong></td>
+<td style="text-align: left;">FSM Determinism &amp; Recovery</td>
+<td style="text-align: left;">0 illegal state jumps; MTTR &le; 5.0 s</td>
+<td style="text-align: left;"><code>tests/engine-01-os/escrow-fsm.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>NFR-06</strong></td>
+<td style="text-align: left;">UI Responsiveness</td>
+<td style="text-align: left;">Fluid across <code>360px</code>–<code>1920px</code> viewports; Lighthouse A11y &ge; 90</td>
+<td style="text-align: left;">Tailwind CSS 4 + UI tests</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>NFR-07</strong></td>
+<td style="text-align: left;">Modularity &amp; Traceability</td>
+<td style="text-align: left;">4 decoupled engines, 0 circular imports (S2 DAG spec), 100% RTM</td>
+<td style="text-align: left;"><code>docs/architecture/dependency-map.md</code>, <code>/rtm</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>NFR-08</strong></td>
+<td style="text-align: left;">Transactional Consistency</td>
+<td style="text-align: left;">0 double-allocations or balance drift under 50 concurrent txs</td>
+<td style="text-align: left;"><code>tests/engine-03-dbms/transaction-adversarial.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>NFR-09</strong></td>
+<td style="text-align: left;">Auditability</td>
+<td style="text-align: left;">100% mutations logged; query P<sub>95</sub> &le; 15 ms on 100k rows</td>
+<td style="text-align: left;"><code>scripts/benchmark-audit-latency.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>NFR-10</strong></td>
+<td style="text-align: left;">Real-Time State Sync</td>
+<td style="text-align: left;">5s polling sync &le; 5.5 s, payload &le; 5 KB, DB &le; 15 ms</td>
+<td style="text-align: left;"><code>scripts/benchmark-nfr10-sync.ts</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Challenge KPIs (<code>kpis-and-success-metrics.md</code>)</strong>: <code>EvidenceTree</code> traversal &le; 10 ms (<code>KPI-C01</code>), <code>KeyedMutex</code> recovery &le; 250 ms (<code>KPI-C02</code>), semantic matcher &le; 50 ms (<code>KPI-C03</code>), audit log retrieval &le; 15 ms (<code>KPI-C04</code>).</li>
+</ul>
+        </div>
+      </section>
+      <section id="s1-3" class="portfolio-section" aria-labelledby="s1-3-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s1-3-heading">S1.3: Scope, Constraints, Data Requirements &amp; Domain Invariants (<code>INV-01</code>–<code>INV-09</code>)</h2>
+            <a href="#s1-3" class="anchor-link" aria-label="Permalink to S1.3: Scope, Constraints, Data Requirements &amp; Domain Invariants (INV-01–INV-09)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s1-3-body" data-title="S1.3: Scope, Constraints, Data Requirements &amp; Domain Invariants (INV-01–INV-09)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s1-3-body" class="section-content">
+<h3>Scope &amp; Constraints Summary</h3>
+<ul>
+<li><strong>Baseline In-Scope</strong>: RBAC (<code>CLIENT</code>, <code>FREELANCER</code>, <code>REVIEWER</code>, <code>ADMIN</code>), project marketplace, deterministic proposal matching, sequential milestones, SHA-256 deliverable/evidence verification, simulated escrow ledger, human dispute arbitration.</li>
+<li><strong>Out-of-Scope (Baseline)</strong>: Real banking gateways without <code>SCOPE-AMD-2026-01</code> sign-off, legal court enforcement, native mobile apps, autonomous AI arbitration without human review, unlimited video hosting.</li>
+<li><strong>Technical &amp; Storage Constraints</strong>: SQLite 3 WAL mode (<code>PRAGMA journal_mode = WAL</code>, <code>busy_timeout = 5000</code>), write transaction &le; 50 ms; documented S1 upload specs (<code>data-requirements-and-constraints.md</code>: <code>50 MB</code> deliverable cap, <code>2 MB</code> JSON cap, MIME whitelist <code>zip</code>, <code>pdf</code>, <code>txt</code>, <code>gzip</code>, <code>png</code>, <code>jpeg</code>), while runtime deliverable routes accept JSON metadata (<code>fileUrl</code> + <code>sha256Checksum</code>) and <code>/api/contracts/transcribe</code> enforces a <code>10 MB</code> audio cap.</li>
+</ul>
+<h3>9 Formal Domain Invariants (<code>docs/architecture/domain-invariants.md</code>)</h3>
+<ol>
+<li><strong>INV-01 (No Double Allocation)</strong>: A funded contract/milestone cannot be funded twice (<code>escrowBalance</code> locked once).</li>
+<li><strong>INV-02 (Single-Release Terminality)</strong>: <code>RELEASED</code> and <code>REFUNDED</code> are absorbing terminal states.</li>
+<li><strong>INV-03 (Conservation of Funds)</strong>: Across every <code>LedgerCoordinator</code> transaction, &sum; &Delta; B<sub>users</sub> + &Delta; B<sub>escrow</sub> = 0.</li>
+<li><strong>INV-04 (Sequential Milestone Progression)</strong>: Milestone k cannot start/fund before milestones 1 &hellip; k-1 complete (<code>RELEASED</code>/<code>REFUNDED</code>) in FR-12 sequential mode.</li>
+<li><strong>INV-05 (Strict Server-Side RBAC)</strong>: Role &amp; contract-party authorization is enforced server-side on every request.</li>
+<li><strong>INV-06 (Cryptographic Tamper Detection)</strong>: Any 1-bit change in a deliverable or evidence item invalidates its 64-char SHA-256 checksum and Merkle root.</li>
+<li><strong>INV-07 (Immutable Append-Only Audit Trail)</strong>: Every state transition appends a chained <code>AuditLog</code> record (<code>prevHash</code> &rarr; <code>verificationHash</code>).</li>
+<li><strong>INV-08 (Deterministic Matching Reproducibility)</strong>: Identical project/proposal inputs yield identical <code>aiMatchScore</code>.</li>
+<li><strong>INV-09 (Bounded Review Window)</strong>: Client review is bounded by <code>reviewDeadline = submittedAt + 7 days</code>.</li>
+</ol>
+        </div>
+      </section>
+      <section id="s1-4" class="portfolio-section" aria-labelledby="s1-4-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s1-4-heading">S1.4: Use Cases (<code>UC-01</code>–<code>UC-05</code>) &amp; Agile User Stories (<code>US-01</code>–<code>US-08</code>)</h2>
+            <a href="#s1-4" class="anchor-link" aria-label="Permalink to S1.4: Use Cases (UC-01–UC-05) &amp; Agile User Stories (US-01–US-08)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s1-4-body" data-title="S1.4: Use Cases (UC-01–UC-05) &amp; Agile User Stories (US-01–US-08)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s1-4-body" class="section-content">
+<ul>
+<li><strong>UC-01: Contract Initiation &amp; Escrow Fund Locking</strong> — Client posts project, Freelancer submits proposal (scored by <code>HeuristicSemanticMatcher</code>), Client accepts and locks funds (<code>AWAITING_DEPOSIT</code> &rarr; <code>FUNDED</code>).</li>
+<li><strong>UC-02: Milestone Deliverable Submission &amp; Cryptographic Hashing</strong> — Freelancer starts milestone, computes/submits SHA-256 deliverable checksum, initiating 7-day <code>reviewDeadline</code>.</li>
+<li><strong>UC-03: Milestone Verification &amp; Escrow Fund Release</strong> — Client approves (or 7-day Watchdog triggers <code>REVIEW_TIMEOUT</code>), releasing escrow atomically to Freelancer and activating the next sequential milestone.</li>
+<li><strong>UC-04: Dispute Escalation &amp; Evidence-Based Arbitration</strong> — Party raises dispute (<code>DISPUTED</code>), both sides submit SHA-256 counter-evidence, Reviewer inspects <code>EvidenceTree</code> Merkle root and issues binding <code>RELEASE_TO_FREELANCER</code> or <code>REFUND_TO_CLIENT</code> ruling.</li>
+<li><strong>UC-05: Developer Marketplace &amp; Tiered Gigs</strong> — Freelancers publish 3-tier service gigs; Clients browse, filter, and place server-price-verified orders.</li>
+<li><strong>User Stories (<code>US-01</code>–<code>US-08</code>)</strong>: Complete Given/When/Then Gherkin acceptance criteria in <code>docs/requirements/use-cases.md</code>.</li>
+</ul>
+        </div>
+      </section>
+      <section id="s1-5" class="portfolio-section" aria-labelledby="s1-5-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s1-5-heading">S1.5: Prioritization (MoSCoW) &amp; Ratified Team Decisions</h2>
+            <a href="#s1-5" class="anchor-link" aria-label="Permalink to S1.5: Prioritization (MoSCoW) &amp; Ratified Team Decisions">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s1-5-body" data-title="S1.5: Prioritization (MoSCoW) &amp; Ratified Team Decisions">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s1-5-body" class="section-content">
+<ul>
+<li><strong>MoSCoW Priorities</strong>:<ul>
+<li><strong>Must Have (P0)</strong>: FR-01, FR-02, FR-03, FR-05, FR-06, FR-07, FR-08; NFR-02, NFR-03, NFR-04, NFR-05, NFR-08.</li>
+<li><strong>Should Have (P1)</strong>: FR-04, FR-09, FR-12; NFR-01, NFR-07, NFR-09.</li>
+<li><strong>Could Have (P2)</strong>: FR-10, FR-11; NFR-06, NFR-10.</li>
+</ul>
+</li>
+<li><strong>Ratified Decisions (<code>gate-1-team-decisions.md</code>)</strong>:<ul>
+<li><strong>D-01</strong>: FR-11 owned primarily by Engine 02 (Darshan), supported by Engine 03 (Purvi).</li>
+<li><strong>D-02</strong>: Review timeout SLA standardized to <strong>7 calendar days</strong>.</li>
+<li><strong>D-03</strong>: Production external cloud hosting deferred beyond academic evaluation.</li>
+</ul>
+</li>
+</ul>
+        </div>
+      </section>
+
+      <nav class="stage-pager" aria-label="Stage navigation">
+        <a href="./S0-problem-definition.html" class="pager-card is-prev">
+          <span class="pager-dir">&larr; Previous Stage</span>
+          <span class="pager-title">S0 · Problem Definition</span>
+        </a>
+        <a href="./S2-system-architecture.html" class="pager-card is-next">
+          <span class="pager-dir">Next Stage &rarr;</span>
+          <span class="pager-title">S2 · System Architecture</span>
+        </a>
+      </nav>
+
+      <footer class="page-footer">
+        <p>KLE Technological University (Dr. M. S. Sheshgiri Campus, Belagavi) · Dept. of CSE · Team 07 (<code>5C-T07</code>) · GigaFlow</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

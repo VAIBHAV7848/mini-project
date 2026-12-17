@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stage S5: Implementation (6 Sections) — KLE 5th Sem Portfolio (5C-T07)</title>
+  <meta name="description" content="Stage S5: Implementation (6 Sections) — Team 07 (5C-T07) KLE 5th Sem Mini Project Portfolio">
+  <link rel="stylesheet" href="./assets/portfolio.css">
+  <script defer src="./assets/portfolio.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="mobile-topbar">
+    <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Open portfolio navigation" aria-expanded="false" aria-controls="portfolio-sidebar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Menu</span>
+    </button>
+    <div class="mobile-brand">
+      <span class="brand-code">5C-T07</span>
+      <span class="brand-title">S5 · Implementation</span>
+    </div>
+    <button type="button" class="icon-btn js-print-btn" aria-label="Print or save PDF">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </button>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="app-shell">
+    <aside id="portfolio-sidebar" class="sidebar" aria-label="KLE 5th Sem Portfolio Navigation">
+      <div class="sidebar-header">
+        <div>
+          <div class="kle-badge">KLE Tech · CSE · 5th Sem</div>
+          <div class="project-brand">
+            <strong>GigaFlow</strong>
+            <span>Team 5C-T07 · Theme 01</span>
+          </div>
+        </div>
+        <button type="button" id="sidebar-close" class="icon-btn sidebar-close-btn" aria-label="Close navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="student-card">
+        <div><strong>Vaibhav Chavanpatil</strong></div>
+        <div class="muted">Roll 04 · 02FE24BCS013</div>
+      </div>
+
+      <nav class="stage-nav" aria-label="Portfolio stages">
+        <div class="nav-group-label">Portfolio Stages</div>
+        <ul class="stage-list">
+          <li>
+            <a href="./index.html" class="stage-link">
+              <span class="stage-name">Overview &amp; Index</span>
+              <span class="stage-pill">5C-T07</span>
+            </a>
+          </li>
+          <li>
+            <a href="./team-and-roles.html" class="stage-link">
+              <span class="stage-name">Team and Roles</span>
+              <span class="stage-pill is-pending">0/5 · Gate 0/1</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S0-problem-definition.html" class="stage-link">
+              <span class="stage-name">S0 · Problem Definition</span>
+              <span class="stage-pill is-done">6/6 · Done</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S1-functional-requirements.html" class="stage-link">
+              <span class="stage-name">S1 · Functional Reqs</span>
+              <span class="stage-pill is-done">5/5 · Done</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S2-system-architecture.html" class="stage-link">
+              <span class="stage-name">S2 · System Architecture</span>
+              <span class="stage-pill is-pending">0/7 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S3-data-model-and-api.html" class="stage-link">
+              <span class="stage-name">S3 · Data Model &amp; API</span>
+              <span class="stage-pill is-pending">0/6 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S4-algorithm-and-business-logic.html" class="stage-link">
+              <span class="stage-name">S4 · Algorithm &amp; Logic</span>
+              <span class="stage-pill is-pending">0/6 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S5-implementation.html" class="stage-link" aria-current="page">
+              <span class="stage-name">S5 · Implementation</span>
+              <span class="stage-pill is-pending">0/6 · Gate 3</span>
+            </a>
+          </li>
+          <li>
+            <a href="./ai-mentor-prep.html" class="stage-link">
+              <span class="stage-name">AI Mentor Prep</span>
+              <span class="stage-pill is-done">Study Cues</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="toc-nav" aria-label="On this page">
+        <div class="nav-group-label">Sections on This Page</div>
+        <ul class="toc-list">
+          <li><a href="#s5-1" class="toc-link">S5.1: Phased Implementation Workstreams (...</a></li>
+          <li><a href="#s5-2" class="toc-link">S5.2: Implemented Codebase Inventory per ...</a></li>
+          <li><a href="#s5-3" class="toc-link">S5.3: Small, Traceable Commit History Evi...</a></li>
+          <li><a href="#s5-4" class="toc-link">S5.4: Requirements-to-Code Traceability M...</a></li>
+          <li><a href="#s5-5" class="toc-link">S5.5: Verification Suite, Benchmarks &amp; Qu...</a></li>
+          <li><a href="#s5-6" class="toc-link">S5.6: Implementation Reality &amp; Audit Alig...</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-secondary btn-full js-print-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print / Save PDF</span>
+        </button>
+        <div class="portal-ref">Portal: <code>5miniprojectcse/home</code></div>
+      </div>
+    </aside>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <header class="page-header">
+        <div class="page-meta-row">
+          <span class="gate-badge">STAGE S5 · GATE 3 IMPLEMENTATION</span>
+          <span class="count-badge is-pending">6 Sections</span>
+        </div>
+        <h1>Stage S5: Implementation (6 Sections)</h1>
+        <div class="page-subtitle"><strong>Portal Card (<code>S5 · GATE 3 — TECHNICAL IMPLEMENTATION AND ENGINE READINESS</code>)</strong>: <em>"Build the design in small, traceable commits and record how the code follows the requirements."</em> (<code>0 of 6 sections documented</code>).
+<strong>Authoritative Sources</strong>: <code>git log</code>, <code>src/</code>, <code>prisma/</code>, <code>tests/</code>, <code>scripts/verify</code>, <code>docs/development/implementation-traceability.md</code>, <code>docs/development/s3-implementation-plan.md</code>, <code>PROJECT_AUDIT.md</code>.</div>
+        <div class="page-actions" role="group" aria-label="Page actions">
+          <button type="button" id="copy-all-btn" class="btn btn-primary js-copy-all">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="btn-label">Copy All Sections (Google Sites)</span>
+          </button>
+          <button type="button" class="btn btn-secondary js-print-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print / Export PDF</span>
+          </button>
+          <label class="copy-mode-toggle">
+            <input type="checkbox" id="copy-plain-mode">
+            <span>Plain text mode</span>
+          </label>
+        </div>
+      </header>
+
+      <section id="s5-1" class="portfolio-section" aria-labelledby="s5-1-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s5-1-heading">S5.1: Phased Implementation Workstreams (<code>WS1</code>–<code>WS5</code>)</h2>
+            <a href="#s5-1" class="anchor-link" aria-label="Permalink to S5.1: Phased Implementation Workstreams (WS1–WS5)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s5-1-body" data-title="S5.1: Phased Implementation Workstreams (WS1–WS5)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s5-1-body" class="section-content">
+<p>Following <code>docs/development/s3-implementation-plan.md</code>, physical construction progressed bottom-up across five dependency-ordered workstreams:</p>
+<ol>
+<li><strong>WS1 — Foundation &amp; Tooling</strong>: Next.js 16 App Router scaffold, <code>tsconfig.json</code> strict aliases (<code>@/*</code>), Tailwind CSS 4, <code>src/lib/errors.ts</code>, Zod 4 schemas (<code>src/lib/validation/</code>).</li>
+<li><strong>WS2 — Persistence Layer (Engine 03)</strong>: <code>prisma/schema.prisma</code> (expanded to 20 models), SQLite WAL configuration (<code>src/lib/db.ts</code>), deterministic seeder (<code>prisma/seed.ts</code>), and <code>postgres_freelance_ledger.sql</code>.</li>
+<li><strong>WS3 — Core Domain Engines (Parallel)</strong>:<ul>
+<li>Track 3A (E1 · Vaishnavi): <code>escrow-fsm.ts</code>, <code>mutex.ts</code>, <code>watchdog.ts</code>.</li>
+<li>Track 3B (E2 · Darshan): <code>hasher.ts</code>, <code>evidence-tree.ts</code>, <code>matcher.ts</code>, <code>rag-knowledge-base.ts</code>, <code>rag-contract-generator.ts</code>, <code>rtm.ts</code>.</li>
+<li>Track 3C (E3 · Purvi): <code>ledger.ts</code>, <code>contract-manager.ts</code>, <code>audit-logger.ts</code>, <code>payments/*</code>.</li>
+</ul>
+</li>
+<li><strong>WS4 — Application Transport &amp; UI (Engine 04 · Vaibhav)</strong>: <code>src/middleware.ts</code>, <code>rbac.ts</code>, <code>session.ts</code>, <code>poller.ts</code>, <code>project-progress.ts</code>, 40 API route handlers, 12 App Router pages, and 32 components.</li>
+<li><strong>WS5 — Verification &amp; Hardening</strong>: 39 Vitest suites (<code>tests/</code>), NFR benchmarks (<code>scripts/benchmark-*.ts</code>), and <code>./scripts/verify</code>.</li>
+</ol>
+        </div>
+      </section>
+      <section id="s5-2" class="portfolio-section" aria-labelledby="s5-2-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s5-2-heading">S5.2: Implemented Codebase Inventory per Engine</h2>
+            <a href="#s5-2" class="anchor-link" aria-label="Permalink to S5.2: Implemented Codebase Inventory per Engine">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s5-2-body" data-title="S5.2: Implemented Codebase Inventory per Engine">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s5-2-body" class="section-content">
+<div class="table-scroll" tabindex="0" role="region" aria-label="S5.2: Implemented Codebase Inventory per Engine table"><table><caption class="sr-only">S5.2: Implemented Codebase Inventory per Engine table</caption>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Engine / Layer</th>
+<th scope="col" style="text-align: left;">Implemented Files (<code>src/</code>)</th>
+<th scope="col" style="text-align: left;">Key Symbols / Artifacts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Engine 01 (OS)</strong></td>
+<td style="text-align: left;"><code>src/core/engine-01-os/</code> (3 files): <code>escrow-fsm.ts</code>, <code>mutex.ts</code>, <code>watchdog.ts</code></td>
+<td style="text-align: left;"><code>EscrowFsmValidator</code> (<code>globalEscrowFsm</code>, 25 rules), <code>KeyedMutex</code> (<code>globalKeyedMutex</code>), <code>WatchdogScheduler</code> (<code>globalWatchdog</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Engine 02 (DSA/SE)</strong></td>
+<td style="text-align: left;"><code>src/core/engine-02-dsa-se/</code> (6 files): <code>hasher.ts</code>, <code>evidence-tree.ts</code>, <code>matcher.ts</code>, <code>rag-knowledge-base.ts</code>, <code>rag-contract-generator.ts</code>, <code>rtm.ts</code></td>
+<td style="text-align: left;"><code>Sha256Hasher</code>, <code>EvidenceTreeManager</code>, <code>HeuristicSemanticMatcher</code>, <code>VectorSpaceRetriever</code>, <code>RagContractGenerator</code>, <code>RequirementsTraceabilityMatrix</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Engine 03 (DBMS)</strong></td>
+<td style="text-align: left;"><code>src/core/engine-03-dbms/</code> (8 files): <code>ledger.ts</code>, <code>contract-manager.ts</code>, <code>audit-logger.ts</code>, <code>payments/{cashfree-gateway,settlement-service,dispute-refund-service,upi-payment-service,types}.ts</code> + <code>prisma/schema.prisma</code> (20 models)</td>
+<td style="text-align: left;"><code>LedgerCoordinator</code>, <code>ContractManager</code>, <code>AuditLogger</code>, <code>UpiPaymentService</code>, <code>SettlementService</code>, <code>DisputeRefundService</code>, <code>CashfreeGateway</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Engine 04 (Web)</strong></td>
+<td style="text-align: left;"><code>src/core/engine-04-web/</code> (4 files): <code>rbac.ts</code>, <code>session.ts</code>, <code>poller.ts</code>, <code>project-progress.ts</code> + <code>src/middleware.ts</code> + 12 pages (<code>src/app/**/page.tsx</code>) + 40 API routes (<code>src/app/api/</code>) + 32 components (<code>src/components/</code>)</td>
+<td style="text-align: left;"><code>RbacEnforcer</code>, <code>SessionService</code>, <code>StatePoller</code>, <code>calculateProjectProgress</code>, <code>ProjectProgressCard</code>, <code>MilestoneFsmGraph</code>, <code>DeliverableInspector</code>, <code>MerkleTreeVisualizer</code>, <code>RagContractNegotiatorModal</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Cross-Cutting (<code>src/lib/</code>)</strong></td>
+<td style="text-align: left;">16 utility modules (<code>db.ts</code>, <code>errors.ts</code>, <code>auth-service.ts</code>, <code>crypto-hash.ts</code>, <code>validation/*</code>, <code>groq.ts</code>, <code>payments.ts</code>, <code>cashfree.ts</code>, <code>telemetry.ts</code>, etc.)</td>
+<td style="text-align: left;">Standardized envelopes, SQLite WAL PRAGMAs, Web Crypto SHA-256, Zod schemas</td>
+</tr>
+</tbody>
+</table></div>
+        </div>
+      </section>
+      <section id="s5-3" class="portfolio-section" aria-labelledby="s5-3-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s5-3-heading">S5.3: Small, Traceable Commit History Evidence (<code>git log</code> on <code>main</code>)</h2>
+            <a href="#s5-3" class="anchor-link" aria-label="Permalink to S5.3: Small, Traceable Commit History Evidence (git log on main)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s5-3-body" data-title="S5.3: Small, Traceable Commit History Evidence (git log on main)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s5-3-body" class="section-content">
+<p>Recent commits on <code>main</code> (HEAD <code>2ced186</code>) demonstrate atomic, Conventional-Commit progression mapped to engines and requirements:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="S5.3: Small, Traceable Commit History Evidence (git log on main) table"><table><caption class="sr-only">S5.3: Small, Traceable Commit History Evidence (git log on main) table</caption>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Commit</th>
+<th scope="col" style="text-align: left;">Scope / Type</th>
+<th scope="col" style="text-align: left;">Engineering Change &amp; Requirement Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>74588bf</code></td>
+<td style="text-align: left;">Auth (E4)</td>
+<td style="text-align: left;"><code>feat(auth): activate google oauth single sign-on with supabase and harden user synchronization</code> (FR-08)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>90cdba9</code></td>
+<td style="text-align: left;">Auth (E4)</td>
+<td style="text-align: left;"><code>feat(auth): implement interactive OAuth role selection and fixed admin identity</code> (FR-07, FR-08)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>54c1c62</code></td>
+<td style="text-align: left;">DB Isolation (E3)</td>
+<td style="text-align: left;"><code>fix(db): enforce strict GigaFlow project isolation and resilient OAuth database fallback</code> (NFR-08)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>6dbba2e</code></td>
+<td style="text-align: left;">CI &amp; Auth (E3/E4)</td>
+<td style="text-align: left;"><code>fix(ci): inject test database defaults, sanitize credentials, and harden oauth callback flow</code> (NFR-02, NFR-04)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>952d128</code></td>
+<td style="text-align: left;">Seed &amp; Audit (E3)</td>
+<td style="text-align: left;"><code>feat: enrich seed dataset and harden cryptographic audit trail</code> (FR-06, NFR-09)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>9ef3840</code></td>
+<td style="text-align: left;">RAG (E2)</td>
+<td style="text-align: left;"><code>feat: implement RAG milestone contract drafting with Groq LLM and vector retriever</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>0d0c2d4</code></td>
+<td style="text-align: left;">Security (E3/E4)</td>
+<td style="text-align: left;"><code>security: harden auth guards, webhook verification, and schema validation</code> (NFR-02, NFR-04)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>613fdf5</code></td>
+<td style="text-align: left;">Ledger &amp; WAL (E3)</td>
+<td style="text-align: left;"><code>fix: enforce integer paise conservation, audit serialization, and SQLite WAL</code> (FR-05, NFR-08)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>3f618ae</code></td>
+<td style="text-align: left;">UI Perf (E4)</td>
+<td style="text-align: left;"><code>perf: eliminate compositor blur and timer re-renders across UI views</code> (NFR-06, NFR-10)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>aa4aea2</code></td>
+<td style="text-align: left;">Voice &amp; RAG (E2/E4)</td>
+<td style="text-align: left;"><code>feat: add Whisper voice transcription and upgrade RAG contract drafting</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>2ced186</code></td>
+<td style="text-align: left;">Tests (QA)</td>
+<td style="text-align: left;"><code>test: isolate Vitest SQLite state and add security and RAG regressions</code> (NFR-02, NFR-07)</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Earlier history includes engine branch integrations <code>35635a1</code>, <code>71ecede</code>, <code>2e075e7</code>, <code>d99af03</code>, PR merges #1–#4 <code>bd142b1</code>–<code>6dad45c</code>, and Gate 1 personal workbooks <code>a351558</code>, <code>4c957a5</code>, <code>acd3b09</code>.)</em></p>
+        </div>
+      </section>
+      <section id="s5-4" class="portfolio-section" aria-labelledby="s5-4-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s5-4-heading">S5.4: Requirements-to-Code Traceability Matrix (RTM Summary)</h2>
+            <a href="#s5-4" class="anchor-link" aria-label="Permalink to S5.4: Requirements-to-Code Traceability Matrix (RTM Summary)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s5-4-body" data-title="S5.4: Requirements-to-Code Traceability Matrix (RTM Summary)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s5-4-body" class="section-content">
+<p>Authoritative mapping from <code>docs/development/implementation-traceability.md</code> and <code>src/core/</code>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="S5.4: Requirements-to-Code Traceability Matrix (RTM Summary) table"><table><caption class="sr-only">S5.4: Requirements-to-Code Traceability Matrix (RTM Summary) table</caption>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Req ID</th>
+<th scope="col" style="text-align: left;">Requirement</th>
+<th scope="col" style="text-align: left;">Implementing File(s)</th>
+<th scope="col" style="text-align: left;">Test / Benchmark Artifact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>FR-01</strong></td>
+<td style="text-align: left;">Escrow Fund Locking / FSM</td>
+<td style="text-align: left;"><code>src/core/engine-01-os/escrow-fsm.ts</code>, <code>src/core/engine-03-dbms/ledger.ts</code></td>
+<td style="text-align: left;"><code>tests/engine-01-os/escrow-fsm.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-02</strong></td>
+<td style="text-align: left;">Milestone Tracking &amp; 7-Day Watchdog</td>
+<td style="text-align: left;"><code>src/core/engine-01-os/watchdog.ts</code>, <code>escrow-fsm.ts</code></td>
+<td style="text-align: left;"><code>tests/engine-01-os/watchdog.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-03</strong></td>
+<td style="text-align: left;">SHA-256 Deliverable Checksums</td>
+<td style="text-align: left;"><code>src/core/engine-02-dsa-se/hasher.ts</code>, <code>src/lib/crypto-hash.ts</code></td>
+<td style="text-align: left;"><code>tests/engine-02-dsa-se/{hasher,crypto-hash}.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-04</strong></td>
+<td style="text-align: left;">Tamper-Evident <code>EvidenceTree</code></td>
+<td style="text-align: left;"><code>src/core/engine-02-dsa-se/evidence-tree.ts</code></td>
+<td style="text-align: left;"><code>tests/engine-02-dsa-se/{adversarial-dsa,merkle-inclusion-and-rtm}.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-05</strong></td>
+<td style="text-align: left;">ACID Payment Ledger Transfers</td>
+<td style="text-align: left;"><code>src/core/engine-03-dbms/ledger.ts</code></td>
+<td style="text-align: left;"><code>tests/engine-03-dbms/ledger.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-06</strong></td>
+<td style="text-align: left;">Append-Only Hash-Chained Audit Log</td>
+<td style="text-align: left;"><code>src/core/engine-03-dbms/audit-logger.ts</code></td>
+<td style="text-align: left;"><code>tests/engine-03-dbms/transaction-adversarial.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-07</strong></td>
+<td style="text-align: left;">Role-Based Workflow Dashboards</td>
+<td style="text-align: left;"><code>src/app/{dashboard,projects,contracts,gigs,disputes,audit,admin/finance}/page.tsx</code></td>
+<td style="text-align: left;"><code>tests/engine-04-web/{ui-interactions,phase1-4-ui-polish}.test.tsx</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-08</strong></td>
+<td style="text-align: left;">Auth &amp; Server-Side RBAC</td>
+<td style="text-align: left;"><code>src/core/engine-04-web/{rbac,session}.ts</code>, <code>src/middleware.ts</code></td>
+<td style="text-align: left;"><code>tests/engine-04-web/{rbac,auth-and-session,api-rbac-adversarial}.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-09</strong></td>
+<td style="text-align: left;">Evidence-Based Dispute Workflow</td>
+<td style="text-align: left;"><code>src/app/api/disputes/**</code>, <code>src/core/engine-03-dbms/contract-manager.ts</code></td>
+<td style="text-align: left;"><code>tests/engine-03-dbms/dispute-workflow.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-10</strong></td>
+<td style="text-align: left;">5-Second Real-Time State Poller</td>
+<td style="text-align: left;"><code>src/core/engine-04-web/poller.ts</code>, <code>src/app/api/contracts/[id]/milestones/route.ts</code></td>
+<td style="text-align: left;"><code>tests/integration/vertical-slice.test.ts</code>, <code>scripts/benchmark-nfr10-sync.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-11</strong></td>
+<td style="text-align: left;">Heuristic Semantic Proposal Matcher</td>
+<td style="text-align: left;"><code>src/core/engine-02-dsa-se/matcher.ts</code>, <code>src/app/api/proposals/route.ts</code></td>
+<td style="text-align: left;"><code>tests/engine-02-dsa-se/adversarial-dsa.test.ts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FR-12</strong></td>
+<td style="text-align: left;">Sequential Lifecycle &amp; <code>KeyedMutex</code></td>
+<td style="text-align: left;"><code>src/core/engine-01-os/mutex.ts</code>, <code>src/core/engine-03-dbms/contract-manager.ts</code></td>
+<td style="text-align: left;"><code>tests/engine-01-os/{contract-lifecycle,mutex-deadlock-recovery}.test.ts</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Live UI also exposes <code>GET /api/rtm</code> at <code>/rtm</code>, backed by <code>src/core/engine-02-dsa-se/rtm.ts</code>.)</em></p>
+        </div>
+      </section>
+      <section id="s5-5" class="portfolio-section" aria-labelledby="s5-5-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s5-5-heading">S5.5: Verification Suite, Benchmarks &amp; Quality Gates</h2>
+            <a href="#s5-5" class="anchor-link" aria-label="Permalink to S5.5: Verification Suite, Benchmarks &amp; Quality Gates">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s5-5-body" data-title="S5.5: Verification Suite, Benchmarks &amp; Quality Gates">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s5-5-body" class="section-content">
+<ul>
+<li><strong>Automated Test Suite (<code>tests/</code>, <code>vitest.config.ts</code>, <code>tests/setup.ts</code>)</strong>:<ul>
+<li>Uses isolated <code>DATABASE_URL=file:./test.db</code> (<code>fileParallelism: false</code>) across <strong>39 test files</strong> currently present in the working tree totaling <strong>286 static <code>it</code>/<code>test</code> cases</strong> (static scan; includes 4 uncommitted <code>phase1–4-ui-polish</code> / <code>landing-page</code> / <code>telemetry-route</code> test files in <code>tests/engine-04-web/</code>, whereas <code>PROJECT_AUDIT.md</code> at commit <code>2ced186</code> logged 35 committed test files; <code>npm test</code> was not re-run in this documentation pass):<ul>
+<li><code>tests/engine-01-os/</code> (4 files, 21 cases)</li>
+<li><code>tests/engine-02-dsa-se/</code> (6 files, 39 cases)</li>
+<li><code>tests/engine-03-dbms/</code> (5 files, 31 cases)</li>
+<li><code>tests/engine-04-web/</code> (14 files, 119 cases)</li>
+<li><code>tests/integration/</code> (4 files, 16 cases)</li>
+<li><code>tests/security/</code> (2 files, 14 cases)</li>
+<li><code>tests/unit/</code> (3 files, 45 cases — payment paise/Cashfree/UPI)</li>
+<li><code>tests/smoke.test.ts</code> (1 file, 1 case)</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Empirical NFR Benchmarks (<code>docs/development/performance-results.md</code>)</strong>:<ul>
+<li><code>NFR-01</code> (<code>scripts/benchmark-load.ts</code>): Reported P<sub>95</sub> = 7.17 ms–74.07 ms (&le; 500 ms target).</li>
+<li><code>NFR-09</code> (<code>scripts/benchmark-audit-latency.ts</code>): Reported P<sub>95</sub> &le; 3.42 ms across 100,000 synthetic <code>audit_logs</code> rows.</li>
+<li><code>NFR-10</code> (<code>scripts/benchmark-nfr10-sync.ts</code>): Reported <code>1.31 KB</code> snapshot payload, <code>1.70 ms</code> DB P<sub>95</sub>, <code>5.002s</code> sync cadence.</li>
+</ul>
+</li>
+<li><strong>Repository Quality Gate (<code>./scripts/verify</code>)</strong>: Runs <code>scripts/bootstrap</code> (15 directories), <code>scripts/lint</code> (<code>bash -n</code>, trailing whitespace, executable bits), <code>scripts/security-check</code> (secret regexes, tracked <code>.env</code>, file permissions), and required doc/artifact checks. Separate <code>npm</code> scripts cover <code>npm test</code> (Vitest), <code>npm run typecheck</code> (<code>tsc --noEmit</code>), and <code>npm run build</code> (<code>next build</code>).</li>
+</ul>
+        </div>
+      </section>
+      <section id="s5-6" class="portfolio-section" aria-labelledby="s5-6-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s5-6-heading">S5.6: Implementation Reality &amp; Audit Alignment (<code>PROJECT_AUDIT.md</code>)</h2>
+            <a href="#s5-6" class="anchor-link" aria-label="Permalink to S5.6: Implementation Reality &amp; Audit Alignment (PROJECT_AUDIT.md)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s5-6-body" data-title="S5.6: Implementation Reality &amp; Audit Alignment (PROJECT_AUDIT.md)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s5-6-body" class="section-content">
+<p>To keep S5 portfolio claims completely accurate during faculty/reviewer verification:</p>
+<ol>
+<li><strong>Test Count Update</strong>: Update Gate 2 doc references claiming <code>14 files / 75 tests</code> (and <code>PROJECT_AUDIT.md</code>'s committed count of <code>35</code> files / <code>31</code> UI components) to reflect the current working tree (<code>39</code> test files / <code>286</code> static <code>it</code>/<code>test</code> cases and <code>32</code> UI components under <code>src/components/</code>), and run <code>npm test</code> after finalizing uncommitted working-tree UI edits before submission.</li>
+<li><strong>Code RTM (<code>rtm.ts</code>) Alignment</strong>: <code>src/core/engine-02-dsa-se/rtm.ts</code> currently numbers <code>FR-01</code>–<code>FR-12</code> differently from <code>docs/requirements/functional-requirements.md</code> and omits <code>NFR-06</code>–<code>NFR-10</code> and Phase 2 RAG/Whisper additions.</li>
+<li><strong>Payment Rails &amp; Storage Reality</strong>: <code>src/</code> implements UPI manual verification (<code>UpiPaymentService</code>), Cashfree PG checkout (<code>/api/payments/create-order</code>), and simulated wallet fallback, while <code>SettlementService</code> and <code>DisputeRefundService</code> exist as tested modules not yet wired into live route handlers; deliverable uploads store client-computed SHA-256 hashes with metadata URLs rather than binary blob hosting.</li>
+</ol>
+        </div>
+      </section>
+
+      <nav class="stage-pager" aria-label="Stage navigation">
+        <a href="./S4-algorithm-and-business-logic.html" class="pager-card is-prev">
+          <span class="pager-dir">&larr; Previous Stage</span>
+          <span class="pager-title">S4 · Algorithm &amp; Logic</span>
+        </a>
+        <a href="./ai-mentor-prep.html" class="pager-card is-next">
+          <span class="pager-dir">Next Stage &rarr;</span>
+          <span class="pager-title">AI Mentor Prep</span>
+        </a>
+      </nav>
+
+      <footer class="page-footer">
+        <p>KLE Technological University (Dr. M. S. Sheshgiri Campus, Belagavi) · Dept. of CSE · Team 07 (<code>5C-T07</code>) · GigaFlow</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

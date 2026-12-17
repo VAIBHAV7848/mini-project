@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stage S2: System Architecture Design (7 Sections) — KLE 5th Sem Portfolio (5C-T07)</title>
+  <meta name="description" content="Stage S2: System Architecture Design (7 Sections) — Team 07 (5C-T07) KLE 5th Sem Mini Project Portfolio">
+  <link rel="stylesheet" href="./assets/portfolio.css">
+  <script defer src="./assets/portfolio.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="mobile-topbar">
+    <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Open portfolio navigation" aria-expanded="false" aria-controls="portfolio-sidebar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Menu</span>
+    </button>
+    <div class="mobile-brand">
+      <span class="brand-code">5C-T07</span>
+      <span class="brand-title">S2 · Architecture</span>
+    </div>
+    <button type="button" class="icon-btn js-print-btn" aria-label="Print or save PDF">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </button>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="app-shell">
+    <aside id="portfolio-sidebar" class="sidebar" aria-label="KLE 5th Sem Portfolio Navigation">
+      <div class="sidebar-header">
+        <div>
+          <div class="kle-badge">KLE Tech · CSE · 5th Sem</div>
+          <div class="project-brand">
+            <strong>GigaFlow</strong>
+            <span>Team 5C-T07 · Theme 01</span>
+          </div>
+        </div>
+        <button type="button" id="sidebar-close" class="icon-btn sidebar-close-btn" aria-label="Close navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="student-card">
+        <div><strong>Vaibhav Chavanpatil</strong></div>
+        <div class="muted">Roll 04 · 02FE24BCS013</div>
+      </div>
+
+      <nav class="stage-nav" aria-label="Portfolio stages">
+        <div class="nav-group-label">Portfolio Stages</div>
+        <ul class="stage-list">
+          <li>
+            <a href="./index.html" class="stage-link">
+              <span class="stage-name">Overview &amp; Index</span>
+              <span class="stage-pill">5C-T07</span>
+            </a>
+          </li>
+          <li>
+            <a href="./team-and-roles.html" class="stage-link">
+              <span class="stage-name">Team and Roles</span>
+              <span class="stage-pill is-pending">0/5 · Gate 0/1</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S0-problem-definition.html" class="stage-link">
+              <span class="stage-name">S0 · Problem Definition</span>
+              <span class="stage-pill is-done">6/6 · Done</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S1-functional-requirements.html" class="stage-link">
+              <span class="stage-name">S1 · Functional Reqs</span>
+              <span class="stage-pill is-done">5/5 · Done</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S2-system-architecture.html" class="stage-link" aria-current="page">
+              <span class="stage-name">S2 · System Architecture</span>
+              <span class="stage-pill is-pending">0/7 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S3-data-model-and-api.html" class="stage-link">
+              <span class="stage-name">S3 · Data Model &amp; API</span>
+              <span class="stage-pill is-pending">0/6 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S4-algorithm-and-business-logic.html" class="stage-link">
+              <span class="stage-name">S4 · Algorithm &amp; Logic</span>
+              <span class="stage-pill is-pending">0/6 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S5-implementation.html" class="stage-link">
+              <span class="stage-name">S5 · Implementation</span>
+              <span class="stage-pill is-pending">0/6 · Gate 3</span>
+            </a>
+          </li>
+          <li>
+            <a href="./ai-mentor-prep.html" class="stage-link">
+              <span class="stage-name">AI Mentor Prep</span>
+              <span class="stage-pill is-done">Study Cues</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="toc-nav" aria-label="On this page">
+        <div class="nav-group-label">Sections on This Page</div>
+        <ul class="toc-list">
+          <li><a href="#s2-1" class="toc-link">S2.1: Architectural Style &amp; 5-Layer Monol...</a></li>
+          <li><a href="#s2-2" class="toc-link">S2.2: C4 Architecture Views (Context, Con...</a></li>
+          <li><a href="#s2-3" class="toc-link">S2.3: Four-Engine Decomposition &amp; Unidire...</a></li>
+          <li><a href="#s2-4" class="toc-link">S2.4: Technology Stack &amp; 4-Tier Data Boun...</a></li>
+          <li><a href="#s2-5" class="toc-link">S2.5: Security, Authentication &amp; RBAC Arc...</a></li>
+          <li><a href="#s2-6" class="toc-link">S2.6: S1 → S2 Architectural Traceability ...</a></li>
+          <li><a href="#s2-7" class="toc-link">S2.7: S2 Adversarial Architecture Review ...</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-secondary btn-full js-print-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print / Save PDF</span>
+        </button>
+        <div class="portal-ref">Portal: <code>5miniprojectcse/home</code></div>
+      </div>
+    </aside>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <header class="page-header">
+        <div class="page-meta-row">
+          <span class="gate-badge">STAGE S2 · GATE 2 ARCHITECTURE</span>
+          <span class="count-badge is-pending">7 Sections</span>
+        </div>
+        <h1>Stage S2: System Architecture Design (7 Sections)</h1>
+        <div class="page-subtitle"><strong>Portal Card (<code>S2 · GATE 2 — ARCHITECTURE AND INTERFACE DESIGN</code>)</strong>: System Architecture Design (<code>0 of 7 sections documented</code>).
+<strong>Authoritative Sources</strong>: <code>docs/architecture/architecture.md</code>, <code>c4-context.md</code>, <code>c4-container.md</code>, <code>c4-component.md</code>, <code>engine-boundaries.md</code>, <code>dependency-map.md</code>, <code>s1-s2-traceability.md</code>, <code>s2-architecture-review.md</code>, <code>performance-architecture.md</code>, <code>docs/security/security-model.md</code>, <code>docs/decisions/ADR-001</code>..<code>ADR-011</code>.</div>
+        <div class="page-actions" role="group" aria-label="Page actions">
+          <button type="button" id="copy-all-btn" class="btn btn-primary js-copy-all">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="btn-label">Copy All Sections (Google Sites)</span>
+          </button>
+          <button type="button" class="btn btn-secondary js-print-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print / Export PDF</span>
+          </button>
+          <label class="copy-mode-toggle">
+            <input type="checkbox" id="copy-plain-mode">
+            <span>Plain text mode</span>
+          </label>
+        </div>
+      </header>
+
+      <section id="s2-1" class="portfolio-section" aria-labelledby="s2-1-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s2-1-heading">S2.1: Architectural Style &amp; 5-Layer Monolithic Topology (<code>ADR-001</code>, <code>ADR-002</code>)</h2>
+            <a href="#s2-1" class="anchor-link" aria-label="Permalink to S2.1: Architectural Style &amp; 5-Layer Monolithic Topology (ADR-001, ADR-002)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s2-1-body" data-title="S2.1: Architectural Style &amp; 5-Layer Monolithic Topology (ADR-001, ADR-002)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s2-1-body" class="section-content">
+<p>The system adopts a <strong>Modular Monolithic Architecture</strong> built on <strong>Next.js 16 (App Router)</strong>, <strong>React 19</strong>, <strong>TypeScript 5</strong>, <strong>Tailwind CSS 4</strong>, <strong>Zod 4</strong>, <strong>Prisma 5.22</strong>, <strong>SQLite 3 (WAL mode)</strong>, and <strong>Node.js <code>node:crypto</code></strong>. Choosing a modular monolith over distributed microservices avoids cross-network two-phase commit overhead while preserving strict academic modularity across the 4 engines inside a single ACID transaction boundary.</p>
+<figure class="diagram-figure"><pre class="ascii-diagram" role="img" aria-label="Diagram or code block for S2.1: Architectural Style &amp; 5-Layer Monolithic Topology (ADR-001, ADR-002)"><code>+------------------------------------------------------------------------------+
+| 1. PRESENTATION LAYER (Engine 04: src/app/**/page.tsx, src/components/)      |
+|    Client · Freelancer · Dispute Reviewer · Admin Dashboards + 5s Poller     |
++--------------------------------------+---------------------------------------+
+                                       | HTTPS / JSON + HMAC Cookie
+                                       v
++------------------------------------------------------------------------------+
+| 2. APPLICATION &amp; TRANSPORT LAYER (src/middleware.ts, src/app/api/*)          |
+|    Edge HMAC-SHA256 Gate -&gt; SessionService -&gt; RbacEnforcer -&gt; Zod 4 Schemas  |
++--------------------------------------+---------------------------------------+
+                                       | Typed Domain Calls
+                                       v
++------------------------------------------------------------------------------+
+| 3. DOMAIN ENGINE LAYER (src/core/)                                           |
+|    Engine 01 (OS): EscrowFsmValidator, KeyedMutex, WatchdogScheduler         |
+|    Engine 02 (DSA/SE): Sha256Hasher, EvidenceTreeManager, Matcher, RAG, RTM  |
+|    Engine 03 (DBMS): LedgerCoordinator, ContractManager, AuditLogger, Pay    |
++--------------------------------------+---------------------------------------+
+                                       | Prisma Client (prisma.$transaction)
+                                       v
++------------------------------------------------------------------------------+
+| 4. PERSISTENCE LAYER (src/lib/db.ts, prisma/schema.prisma)                   |
+|    Prisma 5.22 ORM + SQLite WAL PRAGMAs + 20 Normalized Models               |
++--------------------------------------+---------------------------------------+
+                                       | Disk I/O
+                                       v
++------------------------------------------------------------------------------+
+| 5. STORAGE &amp; INFRASTRUCTURE LAYER                                            |
+|    SQLite 3 WAL DB (prisma/dev.db) + Local / Gateway / Groq / OAuth Adapters |
++------------------------------------------------------------------------------+
+</code></pre><figcaption>Diagram or code block for S2.1: Architectural Style &amp; 5-Layer Monolithic Topology (ADR-001, ADR-002)</figcaption></figure>
+        </div>
+      </section>
+      <section id="s2-2" class="portfolio-section" aria-labelledby="s2-2-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s2-2-heading">S2.2: C4 Architecture Views (Context, Container &amp; Component)</h2>
+            <a href="#s2-2" class="anchor-link" aria-label="Permalink to S2.2: C4 Architecture Views (Context, Container &amp; Component)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s2-2-body" data-title="S2.2: C4 Architecture Views (Context, Container &amp; Component)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s2-2-body" class="section-content">
+<h3>C4 Level 1 — System Context</h3>
+<ul>
+<li><strong>Human Actors</strong>: <code>CLIENT</code>, <code>FREELANCER</code>, <code>REVIEWER</code>, <code>ADMIN</code>.</li>
+<li><strong>External Boundaries</strong>:<ul>
+<li><strong>GitHub REST API</strong> (<code>api.github.com</code>): Optional read-only developer reputation signal (neutral fallback <code>devScore = 50</code> if unavailable).</li>
+<li><strong>Authentication / AI / Payment Providers (Configured Adapters)</strong>: Supabase Google OAuth (<code>src/app/api/auth/google</code>), Groq LLM &amp; Whisper (<code>src/lib/groq.ts</code>), Cashfree PG/Payouts (<code>src/lib/cashfree.ts</code>, <code>src/core/engine-03-dbms/payments/cashfree-gateway.ts</code>), and NPCI UPI deep-link QR generation (<code>upi-payment-service.ts</code>).</li>
+</ul>
+</li>
+</ul>
+<h3>C4 Level 2 — Containers</h3>
+<ol>
+<li><strong>Browser Client SPA</strong> (React 19 + Web Crypto API <code>crypto.subtle</code> for client-side SHA-256 hashing + 5-second visibility-aware <code>StatePoller</code>).</li>
+<li><strong>Next.js 16 Node.js Server Runtime</strong> (Edge <code>middleware.ts</code>, 40 API Route Handlers, 4 Core Domain Engines).</li>
+<li><strong>Relational Persistence Container</strong> (SQLite 3 WAL database <code>prisma/dev.db</code> with <code>busy_timeout = 5000</code>; PostgreSQL 15+ schema parity via <code>prisma/schema.postgresql.prisma</code>).</li>
+</ol>
+<h3>C4 Level 3 — Key Components by Route Group</h3>
+<ul>
+<li><code>/api/auth/*</code>: <code>SessionService</code>, <code>auth-service.ts</code>, Supabase OAuth PKCE handler.</li>
+<li><code>/api/projects/*</code>, <code>/api/proposals</code>: <code>HeuristicSemanticMatcher</code> (E2), Project/Proposal persistence (E3).</li>
+<li><code>/api/contracts/*</code>: <code>KeyedMutex</code> (E1), <code>EscrowFsmValidator</code> (E1), <code>LedgerCoordinator</code> (E3), <code>ContractManager</code> (E3), <code>RagContractGenerator</code> (E2), <code>StatePoller</code> (E4).</li>
+<li><code>/api/disputes/*</code>: <code>ContractManager</code> (E3), <code>EvidenceTreeManager</code> (E2), <code>LedgerCoordinator</code> (E3).</li>
+<li><code>/api/audit-logs</code>, <code>/api/rtm</code>: <code>AuditLogger.verifyAuditChain()</code> (E3), <code>RequirementsTraceabilityMatrix</code> (E2).</li>
+</ul>
+        </div>
+      </section>
+      <section id="s2-3" class="portfolio-section" aria-labelledby="s2-3-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s2-3-heading">S2.3: Four-Engine Decomposition &amp; Unidirectional DAG (<code>ADR-003</code>)</h2>
+            <a href="#s2-3" class="anchor-link" aria-label="Permalink to S2.3: Four-Engine Decomposition &amp; Unidirectional DAG (ADR-003)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s2-3-body" data-title="S2.3: Four-Engine Decomposition &amp; Unidirectional DAG (ADR-003)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s2-3-body" class="section-content">
+<p>To prevent circular dependencies and cross-team regressions, the S2 architecture (<code>docs/architecture/dependency-map.md</code>, <code>ADR-003</code>) defines a <strong>unidirectional Acyclic Directed Graph (DAG)</strong>:</p>
+<div class="math-block">Level 0: Engine 04 (Web) &rarr; Level 1: Engine 01 (OS) &rarr; Level 2: Engine 02 (DSA/SE) &rarr; Level 3: Engine 03 (DBMS)</div>
+
+<ul>
+<li><strong>Engine 04 (<code>src/core/engine-04-web/</code>)</strong>: Owns HTTP auth (<code>SessionService</code>), role enforcement (<code>RbacEnforcer</code>), 5s polling (<code>StatePoller</code>), and progress view models (<code>calculateProjectProgress</code>).</li>
+<li><strong>Engine 01 (<code>src/core/engine-01-os/</code>)</strong>: Owns state-machine legality (<code>EscrowFsmValidator</code>), per-key mutual exclusion (<code>KeyedMutex</code>), and timeout scheduling (<code>WatchdogScheduler</code>).</li>
+<li><strong>Engine 02 (<code>src/core/engine-02-dsa-se/</code>)</strong>: Owns SHA-256 integrity (<code>Sha256Hasher</code>), N-ary Merkle trees (<code>EvidenceTreeManager</code>), deterministic matching (<code>HeuristicSemanticMatcher</code>), TF-IDF RAG milestone drafting (<code>VectorSpaceRetriever</code>, <code>RagContractGenerator</code>), and RTM (<code>RequirementsTraceabilityMatrix</code>).</li>
+<li><strong>Engine 03 (<code>src/core/engine-03-dbms/</code>)</strong>: Owns financial/contract persistence (<code>LedgerCoordinator</code>, <code>ContractManager</code>, <code>AuditLogger</code>, <code>payments/*</code>) and <code>prisma.$transaction</code> boundaries.</li>
+<li><em>(Implementation reality note: <code>watchdog.ts</code> imports <code>globalAuditLogger</code> from Engine 03 while Engine 03 modules import <code>KeyedMutex</code> from Engine 01, and <code>contract-manager.ts</code> imports <code>globalEvidenceTreeManager</code> from Engine 02.)</em></li>
+</ul>
+        </div>
+      </section>
+      <section id="s2-4" class="portfolio-section" aria-labelledby="s2-4-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s2-4-heading">S2.4: Technology Stack &amp; 4-Tier Data Boundary (<code>ADR-004</code>)</h2>
+            <a href="#s2-4" class="anchor-link" aria-label="Permalink to S2.4: Technology Stack &amp; 4-Tier Data Boundary (ADR-004)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s2-4-body" data-title="S2.4: Technology Stack &amp; 4-Tier Data Boundary (ADR-004)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s2-4-body" class="section-content">
+<div class="table-scroll" tabindex="0" role="region" aria-label="S2.4: Technology Stack &amp; 4-Tier Data Boundary (ADR-004) table"><table><caption class="sr-only">S2.4: Technology Stack &amp; 4-Tier Data Boundary (ADR-004) table</caption>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Layer</th>
+<th scope="col" style="text-align: left;">Technology</th>
+<th scope="col" style="text-align: left;">Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Presentation &amp; Routing</strong></td>
+<td style="text-align: left;">Next.js 16 App Router, React 19, Tailwind CSS 4, Lucide Icons</td>
+<td style="text-align: left;">Unified SSR/CSR routing, zero separate backend deployment</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Validation &amp; Typing</strong></td>
+<td style="text-align: left;">TypeScript 5 (<code>strict: true</code>), Zod 4</td>
+<td style="text-align: left;">Compile-time + runtime allowlist boundary validation</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Cryptography</strong></td>
+<td style="text-align: left;">Node.js <code>node:crypto</code> + Browser Web Crypto API</td>
+<td style="text-align: left;">Zero-dependency FIPS 180-4 SHA-256 &amp; HMAC-SHA256</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>ORM &amp; Database</strong></td>
+<td style="text-align: left;">Prisma 5.22 + SQLite 3 (WAL) / PostgreSQL parity</td>
+<td style="text-align: left;">Type-safe queries, ACID <code>$transaction</code>, non-blocking reads</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Testing &amp; QA</strong></td>
+<td style="text-align: left;">Vitest 3, Testing Library, <code>scripts/verify</code></td>
+<td style="text-align: left;">Isolated <code>test.db</code> runs, unit/integration/security tests</td>
+</tr>
+</tbody>
+</table></div>
+<p>Per <strong>ADR-004</strong>, data models are cleanly separated across four tiers: <strong>Domain Entities</strong> (<code>src/types/index.ts</code>), <strong>DB Models</strong> (<code>prisma/schema.prisma</code>), <strong>API DTOs</strong> (<code>src/lib/validation/*.ts</code>), and <strong>UI ViewModels</strong> (<code>src/core/engine-04-web/project-progress.ts</code>, <code>src/lib/dashboard-lifecycle.ts</code>).</p>
+        </div>
+      </section>
+      <section id="s2-5" class="portfolio-section" aria-labelledby="s2-5-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s2-5-heading">S2.5: Security, Authentication &amp; RBAC Architecture (<code>ADR-006</code>, <code>ADR-008</code>)</h2>
+            <a href="#s2-5" class="anchor-link" aria-label="Permalink to S2.5: Security, Authentication &amp; RBAC Architecture (ADR-006, ADR-008)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s2-5-body" data-title="S2.5: Security, Authentication &amp; RBAC Architecture (ADR-006, ADR-008)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s2-5-body" class="section-content">
+<ol>
+<li><strong>Edge Gate (<code>src/middleware.ts</code>)</strong>: Uses Web Crypto API <code>verifySessionToken</code> (HMAC-SHA256 + constant-time signature check + <code>exp</code> check) on the HTTP-only <code>escrow_session</code> cookie for <code>/dashboard</code>, <code>/projects</code>, <code>/gigs</code>, <code>/disputes</code>, <code>/contracts</code>, <code>/audit</code>, <code>/settings</code>, <code>/admin/*</code>, injecting <code>x-user-id</code>, <code>x-user-role</code>, and <code>x-user-email</code> headers.</li>
+<li><strong>Route-Handler Defense (<code>SessionService</code> + <code>RbacEnforcer</code>)</strong>: Every protected API handler re-validates session tokens via Node <code>crypto.timingSafeEqual</code>, checks role permission (<code>CLIENT</code>, <code>FREELANCER</code>, <code>REVIEWER</code>, <code>ADMIN</code>), and verifies resource ownership (<code>enforceContractAccess</code> ensures caller is <code>clientId</code>, <code>freelancerId</code>, <code>REVIEWER</code>, or <code>ADMIN</code>).</li>
+<li><strong>Password &amp; Webhook Security</strong>: Passwords hashed with <code>bcryptjs</code> (cost factor 10); Cashfree and UPI webhooks enforce HMAC-SHA256 signature verification with a <code>300s</code> timestamp replay window, with <code>WebhookLog</code> deduplication enforced on Cashfree PG/payout/refund webhooks (<code>/api/payments/webhook</code>, <code>payout-webhook</code>, <code>refund-webhook</code>).</li>
+</ol>
+        </div>
+      </section>
+      <section id="s2-6" class="portfolio-section" aria-labelledby="s2-6-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s2-6-heading">S2.6: S1 → S2 Architectural Traceability &amp; ADR Catalog (<code>ADR-001</code>–<code>ADR-011</code>)</h2>
+            <a href="#s2-6" class="anchor-link" aria-label="Permalink to S2.6: S1 → S2 Architectural Traceability &amp; ADR Catalog (ADR-001–ADR-011)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s2-6-body" data-title="S2.6: S1 → S2 Architectural Traceability &amp; ADR Catalog (ADR-001–ADR-011)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s2-6-body" class="section-content">
+<ul>
+<li><strong>Extended RTM (<code>docs/architecture/s1-s2-traceability.md</code>)</strong>: Maps 100% of <code>FR-01</code>–<code>FR-12</code> and <code>NFR-01</code>–<code>NFR-10</code> to exact engines, components, domain entities, invariants (<code>INV-01</code>–<code>INV-09</code>), API routes, and verification strategies.</li>
+<li><strong>Architectural Decision Records (<code>docs/decisions/</code>)</strong>:<ul>
+<li><code>ADR-001</code>: Modular Monolith over Microservices.</li>
+<li><code>ADR-002</code>: Next.js 16 + Prisma + SQLite WAL Stack.</li>
+<li><code>ADR-003</code>: Unidirectional 4-Engine Acyclic DAG.</li>
+<li><code>ADR-004</code>: 4-Tier Model Separation (Domain, DB, DTO, ViewModel).</li>
+<li><code>ADR-005</code>: Dual-Guard Concurrency (<code>KeyedMutex</code> + DB Atomic Updates).</li>
+<li><code>ADR-006</code>: Server-Side Signed HMAC Cookie Auth &amp; RBAC.</li>
+<li><code>ADR-007</code>: SQLite WAL Mode (<code>journal_mode = WAL</code>, <code>busy_timeout = 5000</code>).</li>
+<li><code>ADR-008</code>: Zero-Trust Client UI (never trust UI state hiding).</li>
+<li><code>ADR-009</code>: N-ary <code>EvidenceTree</code> with Bottom-Up Merkle Hashing.</li>
+<li><code>ADR-010</code>: Deterministic Heuristic Proposal Matching (<code>0.50</code> Skill + <code>0.30</code> Budget + <code>0.20</code> Reputation).</li>
+<li><code>ADR-011</code>: Non-Custodial Cashfree PG/Payouts Sandbox Extension (<code>PROPOSED</code> via <code>SCOPE-AMD-2026-01</code>).</li>
+</ul>
+</li>
+</ul>
+        </div>
+      </section>
+      <section id="s2-7" class="portfolio-section" aria-labelledby="s2-7-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s2-7-heading">S2.7: S2 Adversarial Architecture Review &amp; Performance Design</h2>
+            <a href="#s2-7" class="anchor-link" aria-label="Permalink to S2.7: S2 Adversarial Architecture Review &amp; Performance Design">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s2-7-body" data-title="S2.7: S2 Adversarial Architecture Review &amp; Performance Design">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s2-7-body" class="section-content">
+<ul>
+<li><strong>Adversarial Review (<code>docs/architecture/s2-architecture-review.md</code>, <code>2026-10-02</code>)</strong>: Evaluated 8 findings (<code>0</code> unresolved Critical, <code>3</code> Major resolved, <code>2</code> Minor resolved, <code>3</code> Observations governed) &rarr; <strong>Approved for Stage S3 Implementation</strong>:<ul>
+<li><code>S2-REV-01</code> (Circular dependency) &rarr; Enforced E<sub>4</sub> &rarr; E<sub>1</sub> &rarr; E<sub>2</sub> &rarr; E<sub>3</sub> DAG.</li>
+<li><code>S2-REV-02</code> (Release vs. Dispute TOCTOU race) &rarr; <code>KeyedMutex</code> + transactional state verification.</li>
+<li><code>S2-REV-03</code> (Polling vs. writer lock contention) &rarr; SQLite WAL + 5s <code>busy_timeout</code>.</li>
+<li><code>S2-REV-04</code> (Non-deterministic matching) &rarr; Deterministic <code>HeuristicSemanticMatcher</code>.</li>
+<li><code>S2-REV-05</code> (Flat evidence rows) &rarr; In-memory N-ary Merkle <code>EvidenceTree</code>.</li>
+<li><code>S2-REV-06</code> (Timer drift in watchdog) &rarr; Absolute <code>reviewDeadline &lt;= now</code> query.</li>
+<li><code>S2-REV-07</code> (Upload path traversal) &rarr; UUID-keyed storage paths / sanitized metadata.</li>
+<li><code>S2-REV-08</code> (Client UI spoofing) &rarr; 100% server-side <code>RbacEnforcer</code>.</li>
+</ul>
+</li>
+<li><strong>Performance Architecture (<code>docs/architecture/performance-architecture.md</code>)</strong>: Composite B-Tree indexes (<code>[status, reviewDeadline]</code>, <code>[contractId, createdAt]</code>, <code>[timestamp desc]</code>), visibility-aware 5s polling (<code>StatePoller</code>), and selective JSON snapshots keep payloads &le; 5 KB and DB reads &le; 15 ms.</li>
+</ul>
+        </div>
+      </section>
+
+      <nav class="stage-pager" aria-label="Stage navigation">
+        <a href="./S1-functional-requirements.html" class="pager-card is-prev">
+          <span class="pager-dir">&larr; Previous Stage</span>
+          <span class="pager-title">S1 · Functional Reqs</span>
+        </a>
+        <a href="./S3-data-model-and-api.html" class="pager-card is-next">
+          <span class="pager-dir">Next Stage &rarr;</span>
+          <span class="pager-title">S3 · Data Model &amp; API</span>
+        </a>
+      </nav>
+
+      <footer class="page-footer">
+        <p>KLE Technological University (Dr. M. S. Sheshgiri Campus, Belagavi) · Dept. of CSE · Team 07 (<code>5C-T07</code>) · GigaFlow</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

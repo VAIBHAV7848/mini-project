@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stage S3: Data Model and API Design (6 Sections) — KLE 5th Sem Portfolio (5C-T07)</title>
+  <meta name="description" content="Stage S3: Data Model and API Design (6 Sections) — Team 07 (5C-T07) KLE 5th Sem Mini Project Portfolio">
+  <link rel="stylesheet" href="./assets/portfolio.css">
+  <script defer src="./assets/portfolio.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="mobile-topbar">
+    <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Open portfolio navigation" aria-expanded="false" aria-controls="portfolio-sidebar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Menu</span>
+    </button>
+    <div class="mobile-brand">
+      <span class="brand-code">5C-T07</span>
+      <span class="brand-title">S3 · Data &amp; API</span>
+    </div>
+    <button type="button" class="icon-btn js-print-btn" aria-label="Print or save PDF">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </button>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="app-shell">
+    <aside id="portfolio-sidebar" class="sidebar" aria-label="KLE 5th Sem Portfolio Navigation">
+      <div class="sidebar-header">
+        <div>
+          <div class="kle-badge">KLE Tech · CSE · 5th Sem</div>
+          <div class="project-brand">
+            <strong>GigaFlow</strong>
+            <span>Team 5C-T07 · Theme 01</span>
+          </div>
+        </div>
+        <button type="button" id="sidebar-close" class="icon-btn sidebar-close-btn" aria-label="Close navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="student-card">
+        <div><strong>Vaibhav Chavanpatil</strong></div>
+        <div class="muted">Roll 04 · 02FE24BCS013</div>
+      </div>
+
+      <nav class="stage-nav" aria-label="Portfolio stages">
+        <div class="nav-group-label">Portfolio Stages</div>
+        <ul class="stage-list">
+          <li>
+            <a href="./index.html" class="stage-link">
+              <span class="stage-name">Overview &amp; Index</span>
+              <span class="stage-pill">5C-T07</span>
+            </a>
+          </li>
+          <li>
+            <a href="./team-and-roles.html" class="stage-link">
+              <span class="stage-name">Team and Roles</span>
+              <span class="stage-pill is-pending">0/5 · Gate 0/1</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S0-problem-definition.html" class="stage-link">
+              <span class="stage-name">S0 · Problem Definition</span>
+              <span class="stage-pill is-done">6/6 · Done</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S1-functional-requirements.html" class="stage-link">
+              <span class="stage-name">S1 · Functional Reqs</span>
+              <span class="stage-pill is-done">5/5 · Done</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S2-system-architecture.html" class="stage-link">
+              <span class="stage-name">S2 · System Architecture</span>
+              <span class="stage-pill is-pending">0/7 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S3-data-model-and-api.html" class="stage-link" aria-current="page">
+              <span class="stage-name">S3 · Data Model &amp; API</span>
+              <span class="stage-pill is-pending">0/6 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S4-algorithm-and-business-logic.html" class="stage-link">
+              <span class="stage-name">S4 · Algorithm &amp; Logic</span>
+              <span class="stage-pill is-pending">0/6 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S5-implementation.html" class="stage-link">
+              <span class="stage-name">S5 · Implementation</span>
+              <span class="stage-pill is-pending">0/6 · Gate 3</span>
+            </a>
+          </li>
+          <li>
+            <a href="./ai-mentor-prep.html" class="stage-link">
+              <span class="stage-name">AI Mentor Prep</span>
+              <span class="stage-pill is-done">Study Cues</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="toc-nav" aria-label="On this page">
+        <div class="nav-group-label">Sections on This Page</div>
+        <ul class="toc-list">
+          <li><a href="#s3-1" class="toc-link">S3.1: Relational Data Model (20 Prisma Mo...</a></li>
+          <li><a href="#s3-2" class="toc-link">S3.2: Keys, Composite Indexes, Integrity ...</a></li>
+          <li><a href="#s3-3" class="toc-link">S3.3: REST API Specification (40 Route Ha...</a></li>
+          <li><a href="#s3-4" class="toc-link">S3.4: Error Behaviour &amp; Standardized Resp...</a></li>
+          <li><a href="#s3-5" class="toc-link">S3.5: ACID Transaction Boundaries &amp; Doubl...</a></li>
+          <li><a href="#s3-6" class="toc-link">S3.6: API Contract Alignment &amp; Security C...</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-secondary btn-full js-print-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print / Save PDF</span>
+        </button>
+        <div class="portal-ref">Portal: <code>5miniprojectcse/home</code></div>
+      </div>
+    </aside>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <header class="page-header">
+        <div class="page-meta-row">
+          <span class="gate-badge">STAGE S3 · GATE 2 DATA &amp; API</span>
+          <span class="count-badge is-pending">6 Sections</span>
+        </div>
+        <h1>Stage S3: Data Model and API Design (6 Sections)</h1>
+        <div class="page-subtitle"><strong>Portal Card (<code>S3 · GATE 2 — ARCHITECTURE AND INTERFACE DESIGN</code>)</strong>: <em>"Design the data model, keys and integrity constraints, and specify APIs, error behaviour and transactions."</em> (<code>0 of 6 sections documented</code>).
+<strong>Authoritative Sources</strong>: <code>prisma/schema.prisma</code>, <code>postgres_freelance_ledger.sql</code>, <code>docs/database/*</code>, <code>docs/api/*</code>, <code>src/app/api/**</code>, <code>src/lib/errors.ts</code>, <code>src/core/engine-03-dbms/*</code>.</div>
+        <div class="page-actions" role="group" aria-label="Page actions">
+          <button type="button" id="copy-all-btn" class="btn btn-primary js-copy-all">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="btn-label">Copy All Sections (Google Sites)</span>
+          </button>
+          <button type="button" class="btn btn-secondary js-print-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print / Export PDF</span>
+          </button>
+          <label class="copy-mode-toggle">
+            <input type="checkbox" id="copy-plain-mode">
+            <span>Plain text mode</span>
+          </label>
+        </div>
+      </header>
+
+      <section id="s3-1" class="portfolio-section" aria-labelledby="s3-1-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s3-1-heading">S3.1: Relational Data Model (20 Prisma Models + Legacy PostgreSQL Reference)</h2>
+            <a href="#s3-1" class="anchor-link" aria-label="Permalink to S3.1: Relational Data Model (20 Prisma Models + Legacy PostgreSQL Reference)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s3-1-body" data-title="S3.1: Relational Data Model (20 Prisma Models + Legacy PostgreSQL Reference)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s3-1-body" class="section-content">
+<p>The authoritative runtime schema in <code>prisma/schema.prisma</code> (<code>sqlite</code>, with identical <code>12 + 8 = 20</code> models mirrored in <code>prisma/schema.postgresql.prisma</code>) expands the 10 core domain entities into 20 normalized tables supporting escrow, disputes, marketplace gigs, hash-chained audit logs, and dual-rail INR payments:</p>
+<h3>Core Escrow, Marketplace &amp; Governance Models (12)</h3>
+<ol>
+<li><strong><code>User</code> (<code>users</code>)</strong>: <code>id</code> (UUID PK), <code>email</code> (UNIQUE), <code>passwordHash</code>, <code>name</code>, <code>role</code> (<code>CLIENT | FREELANCER | REVIEWER | ADMIN</code>), <code>balance</code> (<code>Float</code>), <code>balancePaise</code> (<code>Int</code>), <code>githubProfile?</code>, <code>devScore</code> (<code>Int</code>, default <code>50</code>), timestamps.</li>
+<li><strong><code>Project</code> (<code>projects</code>)</strong>: <code>id</code> (PK), <code>clientId</code> (FK &rarr; <code>users</code>), <code>title</code>, <code>description</code>, <code>budget</code> (<code>Float</code>), <code>budgetPaise</code> (<code>Int</code>), <code>skillTags</code> (JSON string), <code>status</code> (<code>OPEN | IN_PROGRESS | COMPLETED | CANCELLED</code>), timestamps.</li>
+<li><strong><code>Proposal</code> (<code>proposals</code>)</strong>: <code>id</code> (PK), <code>projectId</code> (FK &rarr; <code>projects</code>, <code>CASCADE</code>), <code>freelancerId</code> (FK &rarr; <code>users</code>), <code>bidAmount</code>, <code>bidAmountPaise</code>, <code>coverLetter</code>, <code>aiMatchScore</code>, <code>status</code> (<code>PENDING | ACCEPTED | REJECTED</code>), <code>createdAt</code>.</li>
+<li><strong><code>Contract</code> (<code>contracts</code>)</strong>: <code>id</code> (PK), <code>projectId</code> (UNIQUE FK &rarr; <code>projects</code>), <code>clientId</code> (FK &rarr; <code>users</code>), <code>freelancerId</code> (FK &rarr; <code>users</code>), <code>totalAmount</code>, <code>totalAmountPaise</code>, <code>escrowBalance</code>, <code>escrowBalancePaise</code>, <code>status</code> (default <code>AWAITING_DEPOSIT</code>), timestamps.</li>
+<li><strong><code>Milestone</code> (<code>milestones</code>)</strong>: <code>id</code> (PK), <code>contractId</code> (FK &rarr; <code>contracts</code>), <code>title</code>, <code>description</code>, <code>amount</code>, <code>amountPaise</code>, <code>sequenceOrder</code> (<code>Int</code>), <code>status</code> (default <code>PENDING</code>), <code>dueDate</code>, <code>reviewDeadline?</code>, timestamps.</li>
+<li><strong><code>Deliverable</code> (<code>deliverables</code>)</strong>: <code>id</code> (PK), <code>milestoneId</code> (UNIQUE FK &rarr; <code>milestones</code>), <code>fileName</code>, <code>fileUrl</code>, <code>sha256Checksum</code> (64-char hex), <code>submissionNotes?</code>, <code>submittedAt</code>.</li>
+<li><strong><code>Dispute</code> (<code>disputes</code>)</strong>: <code>id</code> (PK), <code>milestoneId</code> (UNIQUE FK &rarr; <code>milestones</code>), <code>raisedById</code> (FK &rarr; <code>users</code>), <code>reviewerId?</code> (FK &rarr; <code>users</code>), <code>reason</code>, <code>status</code> (<code>OPEN | UNDER_REVIEW | RESOLVED | REJECTED</code>), <code>ruling?</code>, <code>rulingNotes?</code>, <code>createdAt</code>, <code>resolvedAt?</code>.</li>
+<li><strong><code>DisputeEvidence</code> (<code>dispute_evidence</code>)</strong>: <code>id</code> (PK), <code>disputeId</code> (FK &rarr; <code>disputes</code>, <code>CASCADE</code>), <code>submittedById</code> (FK &rarr; <code>users</code>), <code>fileUrl</code>, <code>sha256Checksum</code>, <code>description</code>, <code>submittedAt</code>.</li>
+<li><strong><code>EscrowTransaction</code> (<code>escrow_transactions</code>)</strong>: <code>id</code> (PK), <code>contractId?</code>, <code>milestoneId?</code>, <code>fromUserId?</code>, <code>toUserId?</code> (<code>NULL</code> = escrow pool / external rail), <code>amount</code>, <code>amountPaise</code>, <code>type</code> (<code>DEPOSIT | LOCK | RELEASE | REFUND</code>), <code>status</code> (<code>PENDING | COMPLETED | FAILED</code>), <code>providerPaymentId?</code> (UNIQUE), <code>createdAt</code>.</li>
+<li><strong><code>AuditLog</code> (<code>audit_logs</code>)</strong>: <code>id</code> (PK), <code>actorId</code>, <code>entityName</code>, <code>entityId</code>, <code>action</code>, <code>previousState?</code>, <code>newState</code>, <code>prevHash</code> (default <code>GENESIS</code>), <code>verificationHash</code>, <code>timestamp</code>.</li>
+<li><strong><code>Gig</code> (<code>gigs</code>)</strong> &amp; 12. <strong><code>Order</code> (<code>orders</code>)</strong>: 3-tier freelancer service catalog (<code>tiers</code> JSON string) and client service orders (<code>tierName</code>, <code>amount</code>, <code>status</code>).</li>
+</ol>
+<h3>Payment, Reconciliation &amp; Idempotency Models (8)</h3>
+<ol start="13">
+<li><strong><code>Payment</code> (<code>payments</code>)</strong>: <code>WALLET_TOPUP | CONTRACT_ESCROW</code>, <code>provider</code> (<code>UPI | CASHFREE</code>), <code>amountPaise</code>, unique <code>providerOrderId</code>, <code>idempotencyKey</code>, <code>upiOrderId</code>, <code>upiUtr</code>.</li>
+<li><strong><code>PaymentEvent</code> (<code>payment_events</code>)</strong>: Gateway/UPI event audit trail (<code>Cascade</code> on <code>paymentId</code>).</li>
+<li><strong><code>WebhookLog</code> (<code>webhook_logs</code>)</strong>: Raw webhook payload, <code>signature</code>, <code>isValid</code>, <code>processed</code> deduplication.</li>
+<li><strong><code>SettlementTransfer</code> (<code>settlement_transfers</code>)</strong>: Freelancer disbursement records (<code>grossAmountPaise</code>, <code>platformFeePaise</code>, <code>netDisbursedPaise</code>, unique <code>idempotencyKey</code> &amp; <code>gatewayTransferId</code>, <code>payoutMode</code>, <code>retryCount</code>, <code>nextRetryAt</code>).</li>
+<li><strong><code>Refund</code> (<code>refunds</code>)</strong>: Refund tracking (<code>paymentId</code>, <code>contractId</code>, <code>milestoneId?</code>, unique <code>providerRefundId</code>, <code>amountPaise</code>).</li>
+<li><strong><code>PaymentReconciliation</code> (<code>payment_reconciliations</code>)</strong>: Period rollups (<code>totalCollectedPaise</code>, <code>totalSettledPaise</code>, <code>totalRefundedPaise</code>, <code>discrepancyPaise</code>).</li>
+<li><strong><code>IdempotencyRecord</code> (<code>idempotency_records</code>)</strong>: Request key deduplication with <code>expiresAt</code>.</li>
+<li><strong><code>VendorPayoutProfile</code> (<code>vendor_payout_profiles</code>)</strong>: Unique <code>userId</code> and <code>beneficiaryId</code> (<code>vpa</code>, <code>accountNumberMasked</code>, <code>ifsc</code>, <code>status</code>).</li>
+</ol>
+<p><em>(Standalone SQL reference: <code>postgres_freelance_ledger.sql</code> defines an 8-table PostgreSQL 15+ schema with 6 ENUMs and stored procedure <code>approve_and_release_payment</code> using <code>FOR UPDATE</code> row locks.)</em></p>
+        </div>
+      </section>
+      <section id="s3-2" class="portfolio-section" aria-labelledby="s3-2-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s3-2-heading">S3.2: Keys, Composite Indexes, Integrity Constraints &amp; BCNF Proof</h2>
+            <a href="#s3-2" class="anchor-link" aria-label="Permalink to S3.2: Keys, Composite Indexes, Integrity Constraints &amp; BCNF Proof">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s3-2-body" data-title="S3.2: Keys, Composite Indexes, Integrity Constraints &amp; BCNF Proof">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s3-2-body" class="section-content">
+<h3>Primary, Unique &amp; Foreign Keys</h3>
+<ul>
+<li><strong>UUID Primary Keys</strong>: Every model uses single-column surrogate UUIDs (or <code>idempotency_records.key</code>), eliminating composite-key partial dependencies.</li>
+<li><strong>Unique Natural Keys</strong>:<ul>
+<li><code>users(email)</code></li>
+<li><code>proposals(project_id, freelancer_id)</code> (1 active proposal per freelancer per project)</li>
+<li><code>contracts(project_id)</code> (1:1 accepted project-to-contract)</li>
+<li><code>milestones(contract_id, sequence_order)</code> (strict deterministic milestone sequence)</li>
+<li><code>deliverables(milestone_id)</code> &amp; <code>disputes(milestone_id)</code> (1:1 per milestone)</li>
+<li><code>payments(upi_utr)</code>, <code>payments(provider_order_id)</code>, <code>payments(idempotency_key)</code>, <code>escrow_transactions(provider_payment_id)</code> (anti-replay / single-use UTR)</li>
+<li><code>settlement_transfers(idempotency_key)</code> &amp; <code>settlement_transfers(gateway_transfer_id)</code></li>
+</ul>
+</li>
+<li><strong>Referential Integrity</strong>: <code>onDelete: Restrict</code> on financial/contractual entities (<code>User</code>, <code>Contract</code>, <code>Milestone</code>, <code>Deliverable</code>, <code>Dispute</code>, <code>EscrowTransaction</code>, <code>Payment</code>, <code>SettlementTransfer</code>, <code>Refund</code>) prevents accidental orphan deletion of accounting records; <code>Cascade</code> is permitted only on <code>Proposal -&gt; Project</code>, <code>DisputeEvidence -&gt; Dispute</code>, and <code>PaymentEvent -&gt; Payment</code>.</li>
+</ul>
+<h3>Performance Indexes</h3>
+<ul>
+<li><code>projects(status, createdAt desc)</code>, <code>proposals(projectId, aiMatchScore desc)</code> (matcher ranking)</li>
+<li><code>milestones(status, reviewDeadline)</code> (Engine 01 Watchdog sweep)</li>
+<li><code>escrow_transactions(contractId, createdAt)</code> (ledger history)</li>
+<li><code>audit_logs(entityName, entityId)</code> &amp; <code>audit_logs(timestamp desc)</code> (NFR-09 audit inspection)</li>
+</ul>
+<h3>BCNF Verification (<code>docs/database/schema.md</code> §3)</h3>
+<ul>
+<li><strong>1NF/2NF/3NF</strong>: Single-attribute PKs eliminate partial and transitive non-prime dependencies.</li>
+<li><strong>BCNF</strong>: Every non-trivial functional dependency X &rarr; Y has a superkey on the left-hand side (<code>id</code>, <code>email</code>, <code>(projectId, freelancerId)</code>, <code>(contractId, sequenceOrder)</code>, <code>milestoneId</code>, <code>projectId</code>).</li>
+<li><strong>Practical Implementation Notes</strong>: <code>projects.skillTags</code> and <code>gigs.tiers</code> store JSON strings for SQLite simplicity; <code>balance</code>/<code>amount</code> Float columns coexist with <code>balancePaise</code>/<code>amountPaise</code> Int columns; range/enum/self-dealing checks and <code>AuditLog</code> append-only immutability are enforced in Zod/TypeScript (<code>LedgerCoordinator</code>, <code>AuditLogger</code>) rather than SQLite <code>CHECK</code> DDL in <code>prisma/schema.prisma</code>.</li>
+</ul>
+        </div>
+      </section>
+      <section id="s3-3" class="portfolio-section" aria-labelledby="s3-3-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s3-3-heading">S3.3: REST API Specification (40 Route Handlers &amp; Core Contract Protocol)</h2>
+            <a href="#s3-3" class="anchor-link" aria-label="Permalink to S3.3: REST API Specification (40 Route Handlers &amp; Core Contract Protocol)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s3-3-body" data-title="S3.3: REST API Specification (40 Route Handlers &amp; Core Contract Protocol)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s3-3-body" class="section-content">
+<h3>1. Authentication (<code>/api/auth/*</code>)</h3>
+<ul>
+<li><code>POST /api/auth/login</code> (Public): <code>{ email, password(&gt;=8) }</code> &rarr; sets <code>escrow_session</code> cookie + <code>{ token, user }</code>.</li>
+<li><code>POST /api/auth/logout</code> (Public): Clears session cookie.</li>
+<li><code>GET /api/auth/session</code> (Auth): Returns current authenticated user profile &amp; wallet balance.</li>
+<li><code>GET /api/auth/google</code>, <code>GET /api/auth/callback</code>, <code>POST /api/auth/oauth-callback</code> (Public): Supabase Google OAuth PKCE flow + interactive first-login role selection.</li>
+</ul>
+<h3>2. Marketplace &amp; Proposals (<code>/api/projects</code>, <code>/api/proposals</code>, <code>/api/gigs</code>, <code>/api/orders</code>)</h3>
+<ul>
+<li><code>GET /api/projects</code>, <code>GET /api/projects/[id]</code> (Public) · <code>POST /api/projects</code> (<code>CLIENT | ADMIN</code>).</li>
+<li><code>GET /api/proposals?projectId=</code> (Auth-scoped) · <code>POST /api/proposals</code> (<code>FREELANCER | ADMIN</code>, invokes Engine 02 <code>HeuristicSemanticMatcher</code>).</li>
+<li><code>GET /api/gigs</code>, <code>GET /api/gigs/[id]</code> (Public, paginated <code>limit&lt;=100</code>) · <code>POST /api/gigs</code> (<code>FREELANCER | ADMIN</code>).</li>
+<li><code>GET /api/orders</code> (Auth-scoped) · <code>POST /api/orders</code> (<code>CLIENT | ADMIN</code>, validates tier &amp; server-side price).</li>
+</ul>
+<h3>3. Contracts, Milestones, RAG &amp; Voice (<code>/api/contracts/*</code>)</h3>
+<ul>
+<li><code>GET /api/contracts</code> (Auth-scoped to contract parties / <code>REVIEWER</code> / <code>ADMIN</code>).</li>
+<li><code>POST /api/contracts</code>: Dual-mode endpoint:<ul>
+<li><strong>Contract Formation (<code>CLIENT | ADMIN</code>)</strong>: <code>formContractSchema { proposalId, transcriptHash?(64 hex), milestones[] }</code> &rarr; <code>201</code> Contract + Milestones.</li>
+<li><strong>Core Contract Action Protocol (<code>action</code> present)</strong>: <code>DEPOSIT</code>, <code>START_WORK</code>, <code>SUBMIT_DELIVERABLE</code>, <code>APPROVE_MILESTONE</code>, <code>RELEASE_ESCROW</code>, <code>RAISE_DISPUTE</code>.</li>
+</ul>
+</li>
+<li><code>GET /api/contracts/[id]/milestones</code>: 5-second polling snapshot (<code>StatePoller.pollContractState</code>).</li>
+<li><code>POST /api/contracts/[id]/milestones</code>: Scoped Core Contract Action execution under <code>globalKeyedMutex</code>.</li>
+<li><code>POST /api/contracts/[id]/fund-from-wallet</code> (<code>CLIENT | ADMIN</code>): Sequential wallet-to-escrow milestone lock (<code>LOCK</code>).</li>
+<li><code>POST /api/contracts/rag-generate</code>: Engine 02 <code>RagContractGenerator</code> milestone drafting from proposal + transcript.</li>
+<li><code>POST /api/contracts/transcribe</code>: <code>multipart/form-data</code> audio (&le; 10 MB) &rarr; Groq Whisper transcript + SHA-256 hash.</li>
+</ul>
+<h3>4. Disputes, Audit, RTM &amp; Telemetry</h3>
+<ul>
+<li><code>GET /api/disputes</code>, <code>POST /api/disputes</code> (<code>CLIENT | FREELANCER | ADMIN</code>): Freeze milestone &amp; contract in <code>DISPUTED</code>.</li>
+<li><code>GET /api/disputes/[id]</code>: Returns dispute + Engine 02 Merkle <code>EvidenceTree</code> &amp; integrity verification.</li>
+<li><code>POST /api/disputes/[id]/evidence</code> (<code>CLIENT | FREELANCER | ADMIN</code> party): Appends 64-char SHA-256 exhibit.</li>
+<li><code>POST /api/disputes/[id]/ruling</code> (<code>REVIEWER | ADMIN</code>): Executes <code>RELEASE_TO_FREELANCER</code> or <code>REFUND_TO_CLIENT</code>.</li>
+<li><code>GET /api/audit-logs</code> (<code>ADMIN | REVIEWER</code>): Latest 100 entries + <code>verifyAuditChain()</code> integrity status.</li>
+<li><code>GET /api/rtm</code> (Public): Engine 02 live RTM verification JSON.</li>
+<li><code>GET /api/telemetry</code> (Public, rate-limited <code>429</code>): Zero-PII protocol metrics snapshot.</li>
+</ul>
+<h3>5. Dual-Rail Payments &amp; Admin Finance (<code>/api/payments/*</code>, <code>/api/admin/*</code>)</h3>
+<ul>
+<li><strong>Cashfree PG</strong>: <code>POST /api/payments/create-order</code>, <code>GET|POST /api/payments/verify</code>, <code>POST /api/payments/webhook</code>, <code>POST /api/payments/payout-webhook</code>, <code>POST /api/payments/refund-webhook</code>, <code>GET|POST /api/payments/payout-settings</code>.</li>
+<li><strong>UPI Manual Verification</strong>: <code>POST /api/payments/upi/create-order</code>, <code>POST /api/payments/upi/submit-utr</code>, <code>GET /api/payments/upi/status</code>, <code>POST /api/payments/upi/webhook</code>.</li>
+<li><strong>Unified Payment History</strong>: <code>GET /api/payments/history</code> (returns both <code>CASHFREE</code> and <code>UPI</code> records scoped to user or <code>ADMIN</code>).</li>
+<li><strong>Admin Reconciliation (<code>ADMIN</code> only)</strong>: <code>GET /api/admin/deposits</code>, <code>POST /api/admin/deposits/approve</code>, <code>POST /api/admin/deposits/reject</code>, <code>GET /api/admin/settlements</code>, <code>POST /api/admin/settlements/confirm</code>.</li>
+</ul>
+        </div>
+      </section>
+      <section id="s3-4" class="portfolio-section" aria-labelledby="s3-4-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s3-4-heading">S3.4: Error Behaviour &amp; Standardized Response Envelopes (<code>src/lib/errors.ts</code>)</h2>
+            <a href="#s3-4" class="anchor-link" aria-label="Permalink to S3.4: Error Behaviour &amp; Standardized Response Envelopes (src/lib/errors.ts)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s3-4-body" data-title="S3.4: Error Behaviour &amp; Standardized Response Envelopes (src/lib/errors.ts)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s3-4-body" class="section-content">
+<p>Core domain routes wrap responses in the standard envelope from <code>src/lib/errors.ts</code> (note: a few gateway/status routes such as <code>/api/payments/webhook</code>, <code>/api/payments/upi/status</code>, and <code>/api/proposals</code> return simplified <code>{ success: false, error }</code> payloads without <code>meta</code> or use route-local codes like <code>VALIDATION_ERROR</code>, <code>PARAM_REQUIRED</code>, <code>UNAUTHORIZED</code>, <code>BAD_REQUEST</code>):</p>
+<ul>
+<li><strong>Success</strong>: <code>{ success: true, data: T, meta: { timestamp, requestId } }</code></li>
+<li><strong>Error</strong>: <code>{ success: false, error: { code, message, details? }, meta: { timestamp, requestId } }</code></li>
+</ul>
+<div class="table-scroll" tabindex="0" role="region" aria-label="S3.4: Error Behaviour &amp; Standardized Response Envelopes (src/lib/errors.ts) table"><table><caption class="sr-only">S3.4: Error Behaviour &amp; Standardized Response Envelopes (src/lib/errors.ts) table</caption>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">HTTP Status</th>
+<th scope="col" style="text-align: left;">Error Code</th>
+<th scope="col" style="text-align: left;">Domain Class / Trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><code>400</code></td>
+<td style="text-align: left;"><code>VALIDATION_FAILED</code> / <code>INVALID_STATE_TRANSITION</code></td>
+<td style="text-align: left;"><code>ValidationError</code>, <code>ZodError</code>, <code>InvalidStateTransitionError</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>401</code></td>
+<td style="text-align: left;"><code>UNAUTHENTICATED</code></td>
+<td style="text-align: left;">Missing, tampered, or expired HMAC session token / webhook sig</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>403</code></td>
+<td style="text-align: left;"><code>FORBIDDEN</code></td>
+<td style="text-align: left;"><code>AuthorizationError</code> (RBAC role or contract ownership violation)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>404</code></td>
+<td style="text-align: left;"><code>RESOURCE_NOT_FOUND</code></td>
+<td style="text-align: left;"><code>NotFoundError</code> (unknown contract, milestone, dispute, order)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>409</code></td>
+<td style="text-align: left;"><code>STATE_MUTEX_LOCKED</code> / <code>ESCROW_ALREADY_ALLOCATED</code></td>
+<td style="text-align: left;"><code>ConcurrencyMutexConflictError</code>, <code>DoubleAllocationError</code>, duplicate UTR</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>422</code></td>
+<td style="text-align: left;"><code>INSUFFICIENT_FUNDS</code> / <code>EVIDENCE_TAMPERING_DETECTED</code></td>
+<td style="text-align: left;"><code>InsufficientFundsError</code>, <code>EvidenceTamperedException</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>429</code></td>
+<td style="text-align: left;"><code>RATE_LIMITED</code></td>
+<td style="text-align: left;">Telemetry endpoint throttling</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>500</code></td>
+<td style="text-align: left;"><code>TRANSACTION_ROLLBACK</code> / <code>INTERNAL_SERVER_ERROR</code></td>
+<td style="text-align: left;"><code>TransactionRollbackError</code> or unhandled exception</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>503</code></td>
+<td style="text-align: left;"><code>TELEMETRY_UNAVAILABLE</code></td>
+<td style="text-align: left;">Telemetry snapshot fallback when DB metrics fail (<code>/api/telemetry</code>)</td>
+</tr>
+</tbody>
+</table></div>
+        </div>
+      </section>
+      <section id="s3-5" class="portfolio-section" aria-labelledby="s3-5-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s3-5-heading">S3.5: ACID Transaction Boundaries &amp; Double-Entry Ledger Design</h2>
+            <a href="#s3-5" class="anchor-link" aria-label="Permalink to S3.5: ACID Transaction Boundaries &amp; Double-Entry Ledger Design">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s3-5-body" data-title="S3.5: ACID Transaction Boundaries &amp; Double-Entry Ledger Design">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s3-5-body" class="section-content">
+<p>All state-mutating operations pair <strong>Engine 01 <code>KeyedMutex</code></strong> with <strong>Engine 03 <code>prisma.$transaction(..., { maxWait: 15000, timeout: 30000 })</code></strong>:</p>
+<ol>
+<li><strong>Escrow Deposit (<code>LedgerCoordinator.depositEscrow</code>)</strong>: Acquires <code>contract:&lt;id&gt;</code> mutex &rarr; asserts <code>AWAITING_DEPOSIT</code> &amp; <code>escrowBalance == 0</code> &rarr; debits <code>client.balance</code>/<code>balancePaise</code> &rarr; credits <code>contract.escrowBalance</code>/<code>escrowBalancePaise</code> &rarr; promotes Contract &amp; Milestone #1 to <code>FUNDED</code> &rarr; inserts <code>EscrowTransaction(DEPOSIT)</code> &rarr; appends chained <code>AuditLog</code>.</li>
+<li><strong>Escrow Release (<code>LedgerCoordinator.releaseMilestoneEscrow</code>)</strong>: Asserts milestone in <code>{APPROVED, DISPUTED, REVIEW_TIMEOUT}</code> &amp; sufficient escrow &rarr; debits <code>contract.escrowBalance</code> &rarr; credits <code>freelancer.balance</code> &rarr; marks milestone <code>RELEASED</code> &rarr; promotes next sequential <code>PENDING</code> milestone to <code>FUNDED</code> if covered &rarr; marks contract <code>RELEASED</code> when all milestones settle &rarr; logs <code>EscrowTransaction(RELEASE)</code> + <code>AuditLog</code>.</li>
+<li><strong>Escrow Refund (<code>LedgerCoordinator.refundMilestoneEscrow</code>)</strong>: Guards against refunding <code>RELEASED</code> milestones &rarr; debits <code>contract.escrowBalance</code> &rarr; credits <code>client.balance</code> &rarr; marks milestone/contract <code>REFUNDED</code> + <code>AuditLog</code>.</li>
+<li><strong>External Gateway Two-Phase Pattern (<code>SettlementService</code>, <code>DisputeRefundService</code>)</strong>: Designed and unit-tested in Engine 03 so external Cashfree HTTP calls execute strictly <strong>outside</strong> <code>prisma.$transaction</code> (preventing SQLite write locks across network I/O), with DB state transitions (<code>SETTLING</code> / <code>REFUND_PENDING</code>) and webhook finalizations executing inside short atomic transactions; note these two services are not yet wired into live <code>/api/</code> routes.</li>
+<li><strong>SQLite Concurrency Tuning (<code>src/lib/db.ts</code>)</strong>: Configures <code>PRAGMA journal_mode = WAL</code>, <code>synchronous = NORMAL</code>, <code>busy_timeout = 5000</code>, <code>temp_store = MEMORY</code> so concurrent 5s polling reads never block atomic writes.</li>
+</ol>
+        </div>
+      </section>
+      <section id="s3-6" class="portfolio-section" aria-labelledby="s3-6-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s3-6-heading">S3.6: API Contract Alignment &amp; Security Controls</h2>
+            <a href="#s3-6" class="anchor-link" aria-label="Permalink to S3.6: API Contract Alignment &amp; Security Controls">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s3-6-body" data-title="S3.6: API Contract Alignment &amp; Security Controls">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s3-6-body" class="section-content">
+<ul>
+<li><strong>Idempotency</strong>: <code>fund-from-wallet</code>, <code>approveDepositVerification</code>, <code>recordManualSettlement</code>, <code>SettlementTransfer.idempotencyKey</code>, and <code>WebhookLog</code> deduplication (on Cashfree PG/payout/refund webhooks) prevent duplicate credits/disbursements on network retries; <code>IdempotencyRecord</code> is provisioned in <code>prisma/schema.prisma</code> for general request-key deduplication.</li>
+<li><strong>Anti-Replay &amp; Single-Use UTR</strong>: Manual UPI deposits enforce <code>UpiPaymentService</code> bounds (<code>₹10</code>–<code>₹100,000</code>, 10-min TTL, <code>/^[A-Z0-9]{8,22}$/</code>), global UTR uniqueness across <code>payments.upiUtr</code> and <code>escrow_transactions.providerPaymentId</code>, and strict <code>ADMIN</code> approval before wallet credit.</li>
+<li><strong>Spec-vs-Code Note</strong>: <code>docs/api/api-design.md</code> lists legacy planned paths (<code>/api/auth/register</code>, <code>/api/developers</code>, <code>/api/analyze-github</code>, <code>/api/contracts/{id}</code>), whereas <code>src/app/api/</code> implements <code>/api/auth/oauth-callback</code>, <code>/api/contracts/[id]/milestones</code>, <code>/api/contracts/[id]/fund-from-wallet</code>, RAG/Whisper, payments, and admin routes.</li>
+</ul>
+        </div>
+      </section>
+
+      <nav class="stage-pager" aria-label="Stage navigation">
+        <a href="./S2-system-architecture.html" class="pager-card is-prev">
+          <span class="pager-dir">&larr; Previous Stage</span>
+          <span class="pager-title">S2 · System Architecture</span>
+        </a>
+        <a href="./S4-algorithm-and-business-logic.html" class="pager-card is-next">
+          <span class="pager-dir">Next Stage &rarr;</span>
+          <span class="pager-title">S4 · Algorithm &amp; Logic</span>
+        </a>
+      </nav>
+
+      <footer class="page-footer">
+        <p>KLE Technological University (Dr. M. S. Sheshgiri Campus, Belagavi) · Dept. of CSE · Team 07 (<code>5C-T07</code>) · GigaFlow</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

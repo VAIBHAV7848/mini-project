@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stage S0: Problem Definition and Need Identification (6 Sections) — KLE 5th Sem Portfolio (5C-T07)</title>
+  <meta name="description" content="Stage S0: Problem Definition and Need Identification (6 Sections) — Team 07 (5C-T07) KLE 5th Sem Mini Project Portfolio">
+  <link rel="stylesheet" href="./assets/portfolio.css">
+  <script defer src="./assets/portfolio.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="mobile-topbar">
+    <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Open portfolio navigation" aria-expanded="false" aria-controls="portfolio-sidebar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Menu</span>
+    </button>
+    <div class="mobile-brand">
+      <span class="brand-code">5C-T07</span>
+      <span class="brand-title">S0 · Problem Def</span>
+    </div>
+    <button type="button" class="icon-btn js-print-btn" aria-label="Print or save PDF">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </button>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="app-shell">
+    <aside id="portfolio-sidebar" class="sidebar" aria-label="KLE 5th Sem Portfolio Navigation">
+      <div class="sidebar-header">
+        <div>
+          <div class="kle-badge">KLE Tech · CSE · 5th Sem</div>
+          <div class="project-brand">
+            <strong>GigaFlow</strong>
+            <span>Team 5C-T07 · Theme 01</span>
+          </div>
+        </div>
+        <button type="button" id="sidebar-close" class="icon-btn sidebar-close-btn" aria-label="Close navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="student-card">
+        <div><strong>Vaibhav Chavanpatil</strong></div>
+        <div class="muted">Roll 04 · 02FE24BCS013</div>
+      </div>
+
+      <nav class="stage-nav" aria-label="Portfolio stages">
+        <div class="nav-group-label">Portfolio Stages</div>
+        <ul class="stage-list">
+          <li>
+            <a href="./index.html" class="stage-link">
+              <span class="stage-name">Overview &amp; Index</span>
+              <span class="stage-pill">5C-T07</span>
+            </a>
+          </li>
+          <li>
+            <a href="./team-and-roles.html" class="stage-link">
+              <span class="stage-name">Team and Roles</span>
+              <span class="stage-pill is-pending">0/5 · Gate 0/1</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S0-problem-definition.html" class="stage-link" aria-current="page">
+              <span class="stage-name">S0 · Problem Definition</span>
+              <span class="stage-pill is-done">6/6 · Done</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S1-functional-requirements.html" class="stage-link">
+              <span class="stage-name">S1 · Functional Reqs</span>
+              <span class="stage-pill is-done">5/5 · Done</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S2-system-architecture.html" class="stage-link">
+              <span class="stage-name">S2 · System Architecture</span>
+              <span class="stage-pill is-pending">0/7 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S3-data-model-and-api.html" class="stage-link">
+              <span class="stage-name">S3 · Data Model &amp; API</span>
+              <span class="stage-pill is-pending">0/6 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S4-algorithm-and-business-logic.html" class="stage-link">
+              <span class="stage-name">S4 · Algorithm &amp; Logic</span>
+              <span class="stage-pill is-pending">0/6 · Gate 2</span>
+            </a>
+          </li>
+          <li>
+            <a href="./S5-implementation.html" class="stage-link">
+              <span class="stage-name">S5 · Implementation</span>
+              <span class="stage-pill is-pending">0/6 · Gate 3</span>
+            </a>
+          </li>
+          <li>
+            <a href="./ai-mentor-prep.html" class="stage-link">
+              <span class="stage-name">AI Mentor Prep</span>
+              <span class="stage-pill is-done">Study Cues</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="toc-nav" aria-label="On this page">
+        <div class="nav-group-label">Sections on This Page</div>
+        <ul class="toc-list">
+          <li><a href="#s0-1" class="toc-link">S0.1: Problem Identification &amp; Supporting...</a></li>
+          <li><a href="#s0-2" class="toc-link">S0.2: Stakeholder Analysis</a></li>
+          <li><a href="#s0-3" class="toc-link">S0.3: AS-IS Workflow &amp; Bottleneck Analysis</a></li>
+          <li><a href="#s0-4" class="toc-link">S0.4: Problem Statement &amp; Measurable Proj...</a></li>
+          <li><a href="#s0-5" class="toc-link">S0.5: Baseline Scope, Assumptions &amp; Const...</a></li>
+          <li><a href="#s0-6" class="toc-link">S0.6: Feasibility Study &amp; Initial Risk Re...</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-secondary btn-full js-print-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print / Save PDF</span>
+        </button>
+        <div class="portal-ref">Portal: <code>5miniprojectcse/home</code></div>
+      </div>
+    </aside>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <header class="page-header">
+        <div class="page-meta-row">
+          <span class="gate-badge">STAGE S0 · GATE 0/1 BASELINE</span>
+          <span class="count-badge is-done">6 Sections</span>
+        </div>
+        <h1>Stage S0: Problem Definition and Need Identification (6 Sections)</h1>
+        <div class="page-subtitle"><strong>Authoritative Sources</strong>: <code>docs/source-material/Mini_Project_Gate_0_details_FILLED.docx</code>, <code>docs/requirements/project-scope.md</code>, <code>docs/requirements/GATE-1-PACKAGE.md</code>, <code>docs/requirements/team-project-overview.md</code>.
+<em>(Portal status from screenshot: <code>6/6</code> completed — archived here for completeness and continuity into S1–S5.)</em></div>
+        <div class="page-actions" role="group" aria-label="Page actions">
+          <button type="button" id="copy-all-btn" class="btn btn-primary js-copy-all">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="btn-label">Copy All Sections (Google Sites)</span>
+          </button>
+          <button type="button" class="btn btn-secondary js-print-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print / Export PDF</span>
+          </button>
+          <label class="copy-mode-toggle">
+            <input type="checkbox" id="copy-plain-mode">
+            <span>Plain text mode</span>
+          </label>
+        </div>
+      </header>
+
+      <section id="s0-1" class="portfolio-section" aria-labelledby="s0-1-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s0-1-heading">S0.1: Problem Identification &amp; Supporting Evidence</h2>
+            <a href="#s0-1" class="anchor-link" aria-label="Permalink to S0.1: Problem Identification &amp; Supporting Evidence">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s0-1-body" data-title="S0.1: Problem Identification &amp; Supporting Evidence">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s0-1-body" class="section-content">
+<h3>Five Core Problems in Freelance Contracting</h3>
+<ol>
+<li><strong>Unclear Requirements</strong>: Milestones lack structured acceptance checklists, causing frequent rework.</li>
+<li><strong>Delayed Deliverables</strong>: Absence of structured milestone deadlines and review SLA enforcement leads to stalled projects.</li>
+<li><strong>Payment Uncertainty</strong>: Freelancers risk non-payment after delivering work; clients risk paying upfront without verifiable quality guarantees.</li>
+<li><strong>Client–Freelancer Disputes</strong>: Conflicts over completeness and scope lack objective, reproducible verification criteria.</li>
+<li><strong>Lack of Centralized Evidence</strong>: Deliverables, test logs, and approvals are scattered across external drives, chats, and emails without tamper-evident integrity checks.</li>
+</ol>
+<h3>Empirical Evidence Cited</h3>
+<ul>
+<li><strong>Platform Support Analysis (Upwork/Fiverr)</strong>: Over 50% of freelance support tickets involve payment delays, scope ambiguity, or deliverable quality disagreements.</li>
+<li><strong>PayPal Freelance Insights</strong>: 58% of surveyed freelancers experienced payment uncertainty or delayed invoice approvals.</li>
+<li><strong>KLE Departmental Survey</strong>: Informal survey of 20+ student developers/clients highlighted lack of milestone tracking, scattered evidence, and opaque arbitration.</li>
+</ul>
+        </div>
+      </section>
+      <section id="s0-2" class="portfolio-section" aria-labelledby="s0-2-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s0-2-heading">S0.2: Stakeholder Analysis</h2>
+            <a href="#s0-2" class="anchor-link" aria-label="Permalink to S0.2: Stakeholder Analysis">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s0-2-body" data-title="S0.2: Stakeholder Analysis">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s0-2-body" class="section-content">
+<div class="table-scroll" tabindex="0" role="region" aria-label="S0.2: Stakeholder Analysis table"><table><caption class="sr-only">S0.2: Stakeholder Analysis table</caption>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Stakeholder</th>
+<th scope="col" style="text-align: left;">Category</th>
+<th scope="col" style="text-align: left;">Role in Workflow</th>
+<th scope="col" style="text-align: center;">Influence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Client</strong></td>
+<td style="text-align: left;">Primary</td>
+<td style="text-align: left;">Posts projects, selects proposals, funds milestone escrow, reviews deliverables, approves/releases or raises disputes</td>
+<td style="text-align: center;">High</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Freelancer</strong></td>
+<td style="text-align: left;">Primary</td>
+<td style="text-align: left;">Browses projects/gigs, submits proposals, executes milestones, uploads SHA-256 hashed deliverables, receives payouts</td>
+<td style="text-align: center;">High</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Escrow Officer / System</strong></td>
+<td style="text-align: left;">Primary</td>
+<td style="text-align: left;">Locks, holds, tracks, and releases/refunds escrow balances strictly per FSM state rules</td>
+<td style="text-align: center;">High</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Dispute Reviewer</strong></td>
+<td style="text-align: left;">Primary</td>
+<td style="text-align: left;">Neutral human arbiter inspecting <code>EvidenceTree</code> Merkle proofs and issuing binding <code>RELEASE</code> or <code>REFUND</code> rulings</td>
+<td style="text-align: center;">High</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Project Manager</strong></td>
+<td style="text-align: left;">Secondary</td>
+<td style="text-align: left;">Monitors milestone velocity, schedule adherence, and deliverable completeness</td>
+<td style="text-align: center;">Medium</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Admin / Auditor</strong></td>
+<td style="text-align: left;">Secondary</td>
+<td style="text-align: left;">Verifies append-only hash-chained <code>AuditLog</code>, oversees UPI deposit/settlement verification, enforces system governance</td>
+<td style="text-align: center;">Medium</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>End Users / Beneficiaries</strong></td>
+<td style="text-align: left;">Secondary</td>
+<td style="text-align: left;">Indirect consumers of software artifacts delivered through the platform</td>
+<td style="text-align: center;">Low</td>
+</tr>
+</tbody>
+</table></div>
+        </div>
+      </section>
+      <section id="s0-3" class="portfolio-section" aria-labelledby="s0-3-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s0-3-heading">S0.3: AS-IS Workflow &amp; Bottleneck Analysis</h2>
+            <a href="#s0-3" class="anchor-link" aria-label="Permalink to S0.3: AS-IS Workflow &amp; Bottleneck Analysis">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s0-3-body" data-title="S0.3: AS-IS Workflow &amp; Bottleneck Analysis">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s0-3-body" class="section-content">
+<h3>7-Step Legacy (AS-IS) Workflow</h3>
+<ol>
+<li><strong>Project Posting</strong>: Free-text description without structured skill tags or measurable milestone gates.</li>
+<li><strong>Proposal &amp; Selection</strong>: Manual bidding without deterministic skill/budget matching.</li>
+<li><strong>Informal Milestone Creation</strong>: Verbal or ad-hoc agreements without atomic fund locking.</li>
+<li><strong>Work &amp; Submission</strong>: Files shared over external links (Google Drive/email) without cryptographic checksums.</li>
+<li><strong>Review &amp; Payment</strong>: Unbounded client review time; manual payment transfers causing prolonged delays or withholding.</li>
+<li><strong>Dispute Escalation</strong>: Generic customer-support ticket with fragmented screenshots.</li>
+<li><strong>Arbitration</strong>: Subjective manual support decision with no formal evidence tree or immutable audit trail.</li>
+</ol>
+<h3>Six Identified Bottlenecks</h3>
+<ol>
+<li>Requirement ambiguity (estimated ~45% milestone rework).</li>
+<li>Untracked milestone deadlines and missing review timeouts.</li>
+<li>Subjective deliverable quality assessments.</li>
+<li>Client review and payment latency.</li>
+<li>Evidence fragmentation across third-party tools.</li>
+<li>Lack of formal role-segregated arbitration and audit logging.</li>
+</ol>
+        </div>
+      </section>
+      <section id="s0-4" class="portfolio-section" aria-labelledby="s0-4-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s0-4-heading">S0.4: Problem Statement &amp; Measurable Project Objectives</h2>
+            <a href="#s0-4" class="anchor-link" aria-label="Permalink to S0.4: Problem Statement &amp; Measurable Project Objectives">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s0-4-body" data-title="S0.4: Problem Statement &amp; Measurable Project Objectives">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s0-4-body" class="section-content">
+<h3>Verbatim Problem Statement (<code>Mini_Project_Gate_0_details_FILLED.docx</code>, Step 4)</h3>
+<blockquote class="callout">
+<p><em>"Existing freelance platforms lack a structured milestone-based escrow mechanism, centralized evidence management, and a transparent dispute resolution workflow, resulting in unclear requirements, missed deadlines, payment uncertainty, and unresolvable client-freelancer conflicts. This project develops a web-based system titled 'Milestone-Based Escrow &amp; Evidence-Based Dispute Resolution Workflow' that integrates milestone-based simulated escrow, verifiable evidence submission, role-based multi-tier arbitration, and complete audit history tracking to ensure a safe, fair, and transparent collaboration workflow for both clients and freelancers."</em></p>
+</blockquote>
+<h3>Five Measurable Objectives</h3>
+<ol>
+<li><strong>Milestone-Based Project Tracking Module</strong>: Track milestones sequentially (<code>Pending</code> / <code>In Progress</code> / <code>Completed</code> / <code>Disputed</code>) with explicit deadlines.</li>
+<li><strong>Simulated Escrow Engine</strong>: Atomically lock funds on contract initiation and enforce deterministic state-controlled release/refund transitions.</li>
+<li><strong>Evidence Management System</strong>: Centralize deliverable submissions and dispute exhibits with SHA-256 cryptographic checksums and hierarchical tree indexing.</li>
+<li><strong>Multi-Role Evidence-Based Dispute Resolution Workflow</strong>: Support counter-evidence submission and binding human Dispute Reviewer rulings.</li>
+<li><strong>RBAC &amp; Immutable Audit Logging</strong>: Enforce role-based access control across Client, Freelancer, Reviewer, and Admin with hash-chained audit history.</li>
+</ol>
+        </div>
+      </section>
+      <section id="s0-5" class="portfolio-section" aria-labelledby="s0-5-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s0-5-heading">S0.5: Baseline Scope, Assumptions &amp; Constraints</h2>
+            <a href="#s0-5" class="anchor-link" aria-label="Permalink to S0.5: Baseline Scope, Assumptions &amp; Constraints">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s0-5-body" data-title="S0.5: Baseline Scope, Assumptions &amp; Constraints">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s0-5-body" class="section-content">
+<ul>
+<li><strong>In-Scope (Baseline)</strong>: User RBAC (<code>CLIENT</code>, <code>FREELANCER</code>, <code>REVIEWER</code>, <code>ADMIN</code>), project posting, proposal bidding with deterministic matching, sequential milestone tracking, SHA-256 deliverable &amp; dispute evidence management, simulated escrow lock/release/refund, human dispute arbitration, hash-chained audit logs.</li>
+<li><strong>Out-of-Scope (Baseline)</strong>: Real production banking/card settlements without formal amendment, legally binding court contracts, native iOS/Android mobile apps, autonomous AI arbitration replacing human reviewers, unlimited video hosting, corporate tax/ERP accounting.<ul>
+<li><em>Amendment Note</em>: <code>docs/requirements/scope-amendment-real-payments.md</code> (<code>SCOPE-AMD-2026-01</code>, <code>PROPOSED</code>) documents Cashfree PG/Payouts sandbox &amp; manual UPI reconciliation extension in integer paise.</li>
+</ul>
+</li>
+<li><strong>Project Constraints</strong>:<ul>
+<li><strong>Timeline</strong>: 15-week academic semester schedule.</li>
+<li><strong>Team</strong>: 4 CSE undergraduates (Team 07).</li>
+<li><strong>Budget</strong>: Zero commercial budget (100% open-source stack: Next.js, TypeScript, Prisma, SQLite).</li>
+<li><strong>Hardware</strong>: Standard Ubuntu 24.04 LTS lab machines (8–16 GB RAM).</li>
+</ul>
+</li>
+</ul>
+        </div>
+      </section>
+      <section id="s0-6" class="portfolio-section" aria-labelledby="s0-6-heading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 id="s0-6-heading">S0.6: Feasibility Study &amp; Initial Risk Register (<code>R1</code>–<code>R8</code>)</h2>
+            <a href="#s0-6" class="anchor-link" aria-label="Permalink to S0.6: Feasibility Study &amp; Initial Risk Register (R1–R8)">#</a>
+          </div>
+          <div class="section-toolbar">
+            <button type="button" class="btn btn-copy js-copy-section" data-target="s0-6-body" data-title="S0.6: Feasibility Study &amp; Initial Risk Register (R1–R8)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Copy for Google Sites</span>
+            </button>
+          </div>
+        </div>
+        <div id="s0-6-body" class="section-content">
+<ul>
+<li><strong>Feasibility Verdict</strong>: <strong>GO</strong> across Technical (Next.js/Prisma/SQLite/Node Crypto), Operational (4-role dashboard), Schedule (15-week phased workstreams), and Resource (zero-cost OSS) dimensions.</li>
+<li><strong>Initial Risk Register</strong>:<ul>
+<li><strong>R1</strong>: Milestone acceptance criteria ambiguity (Owner: Vaibhav) &rarr; Mandatory structured checklists &amp; RAG drafting templates.</li>
+<li><strong>R2</strong>: FSM deadlock during dispute review (Owner: Darshan) &rarr; Strict <code>KeyedMutex</code> + 7-day timeout watchdog + terminal state guards.</li>
+<li><strong>R3</strong>: Evidence upload tampering/loss (Owner: Purvi) &rarr; Mandatory 64-char SHA-256 checksums + Merkle <code>EvidenceTree</code> verification.</li>
+<li><strong>R4</strong>: Unauthorized access to escrow/dispute actions (Owner: Vaishnavi) &rarr; 100% server-side RBAC + HMAC-SHA256 session cookies.</li>
+<li><strong>R5</strong>: Team illness/schedule conflicts (Owner: Vaibhav) &rarr; Independent 4-engine decomposition.</li>
+<li><strong>R6</strong>: Database migration inconsistency (Owner: Darshan) &rarr; Authoritative <code>prisma/schema.prisma</code> + versioned migrations.</li>
+<li><strong>R7</strong>: Scope creep into real banking compliance (Owner: Purvi) &rarr; Strict baseline boundary + gated <code>SCOPE-AMD-2026-01</code>.</li>
+<li><strong>R8</strong>: Responsive UI defects (Owner: Vaishnavi) &rarr; Tailwind CSS 4 responsive grid (<code>360px</code>–<code>1920px</code>) + Vitest component tests.</li>
+</ul>
+</li>
+</ul>
+        </div>
+      </section>
+
+      <nav class="stage-pager" aria-label="Stage navigation">
+        <a href="./team-and-roles.html" class="pager-card is-prev">
+          <span class="pager-dir">&larr; Previous Stage</span>
+          <span class="pager-title">Team and Roles</span>
+        </a>
+        <a href="./S1-functional-requirements.html" class="pager-card is-next">
+          <span class="pager-dir">Next Stage &rarr;</span>
+          <span class="pager-title">S1 · Functional Reqs</span>
+        </a>
+      </nav>
+
+      <footer class="page-footer">
+        <p>KLE Technological University (Dr. M. S. Sheshgiri Campus, Belagavi) · Dept. of CSE · Team 07 (<code>5C-T07</code>) · GigaFlow</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
