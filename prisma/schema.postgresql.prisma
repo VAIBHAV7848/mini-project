@@ -437,3 +437,33 @@ model VendorPayoutProfile {
 
   @@map("vendor_payout_profiles")
 }
+
+// ============================================================
+// RAG KNOWLEDGE CHUNK & VECTOR STORAGE
+// ============================================================
+
+model KnowledgeChunk {
+  id                String   @id @default(uuid())
+  sourceType        String   @map("source_type")
+  sourceId          String   @map("source_id")
+  chunkIndex        Int      @default(0) @map("chunk_index")
+  title             String
+  content           String
+  metadata          String   @default("{}")
+  visibility        String   @default("PUBLIC")
+  clientId          String?  @map("client_id")
+  freelancerId      String?  @map("freelancer_id")
+  contentHash       String   @map("content_hash")
+  embeddingJson     String   @map("embedding_json")
+  embeddingDim      Int      @default(256) @map("embedding_dim")
+  embeddingProvider String   @default("local-semantic-v1") @map("embedding_provider")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@unique([sourceType, sourceId, chunkIndex])
+  @@index([sourceType, visibility])
+  @@index([clientId])
+  @@index([freelancerId])
+  @@index([contentHash])
+  @@map("knowledge_chunks")
+}

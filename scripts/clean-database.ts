@@ -80,6 +80,7 @@ async function main() {
     { name: 'proposals', fn: () => prisma.proposal.deleteMany({}) },
     { name: 'projects', fn: () => prisma.project.deleteMany({}) },
     { name: 'gigs', fn: () => prisma.gig.deleteMany({}) },
+    { name: 'knowledge_chunks', fn: () => prisma.knowledgeChunk.deleteMany({}) },
     { name: 'vendor_payout_profiles', fn: () => prisma.vendorPayoutProfile.deleteMany({}) },
   ];
 

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { RagIndexer } from '../src/core/engine-02-dsa-se/rag-indexer';
 
 const prisma = new PrismaClient();
 
@@ -91,6 +92,7 @@ async function main() {
   await prisma.proposal.deleteMany({});
   await prisma.project.deleteMany({});
   await prisma.vendorPayoutProfile.deleteMany({});
+  await prisma.knowledgeChunk.deleteMany({});
   await prisma.user.deleteMany({});
   console.log('  [OK] Cleaned existing records.\n');
 
@@ -984,6 +986,12 @@ async function main() {
   });
 
   console.log(`  [OK] Seeded 2 open projects with 3 active proposals (AI match scores: 95.8%, 88.4%, 97.2%)`);
+
+  console.log('\nStep 6: Synchronizing RAG KnowledgeChunk vector index...');
+  const ragStats = await RagIndexer.syncAllFromDatabase();
+  console.log(
+    `  [OK] Indexed ${ragStats.totalChunks} knowledge chunks (corpus=${ragStats.corpusChunks}, projects=${ragStats.projectChunks}, gigs=${ragStats.gigChunks}, contracts=${ragStats.contractChunks}, disputes=${ragStats.disputeChunks}, audit=${ragStats.auditChunks}).`
+  );
 
   console.log('\n================================================================================');
   console.log('==> Database seed completed successfully with zero errors.');

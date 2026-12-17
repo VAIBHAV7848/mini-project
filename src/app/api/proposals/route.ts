@@ -4,9 +4,22 @@ import { submitProposalSchema } from '@/lib/validation';
 import { SessionService } from '@/core/engine-04-web/session';
 import { RbacEnforcer } from '@/core/engine-04-web/rbac';
 import { HeuristicSemanticMatcher } from '@/core/engine-02-dsa-se/matcher';
-import { formatSuccessResponse, formatErrorResponse, NotFoundError } from '@/lib/errors';
+import { formatSuccessResponse, formatErrorResponse, NotFoundError, InvalidStateTransitionError } from '@/lib/errors';
 
 const matcher = new HeuristicSemanticMatcher();
+
+function parseProjectSkillTags(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map((s) => String(s)) : [String(raw)];
+  } catch {
+    return String(raw)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+}
 
 export async function GET(request: Request) {
   try {
@@ -36,7 +49,7 @@ export async function GET(request: Request) {
       throw new NotFoundError('Project', projectId);
     }
 
-    const whereClause: any = { projectId };
+    const whereClause: Record<string, unknown> = { projectId };
     if (session.role === 'FREELANCER') {
       whereClause.freelancerId = session.userId;
     } else if (session.role === 'CLIENT' && project.clientId !== session.userId) {
@@ -50,13 +63,71 @@ export async function GET(request: Request) {
       where: whereClause,
       include: {
         freelancer: {
-          select: { id: true, name: true, devScore: true, githubProfile: true },
+          select: {
+            id: true,
+            name: true,
+            devScore: true,
+            githubProfile: true,
+            gigs: { select: { title: true, description: true, category: true }, take: 5 },
+            contractsAsFreelancer: {
+              where: { status: { in: ['RELEASED', 'COMPLETED'] } },
+              take: 5,
+              include: { project: { select: { title: true, description: true } } },
+            },
+          },
         },
       },
       orderBy: { aiMatchScore: 'desc' },
     });
 
-    return NextResponse.json(formatSuccessResponse(proposals));
+    const projectSkills = parseProjectSkillTags(project.skillTags);
+    const enrichedProposals = await Promise.all(
+      proposals.map(async (prop) => {
+        const pastGigsText = (prop.freelancer.gigs || []).map(
+          (g) => `${g.title} ${g.category} ${g.description}`
+        );
+        const pastContractsText = (prop.freelancer.contractsAsFreelancer || []).map(
+          (c) => `${c.project.title} ${c.project.description}`
+        );
+
+        const ragAnalysis = await matcher.calculateSemanticMatchScore({
+          projectTitle: project.title,
+          projectDescription: project.description,
+          projectSkillTags: projectSkills,
+          projectBudget: project.budget,
+          bidAmount: prop.bidAmount,
+          coverLetter: prop.coverLetter,
+          freelancerDevScore: prop.freelancer.devScore,
+          pastGigsText,
+          pastContractsText,
+        });
+
+        return {
+          id: prop.id,
+          projectId: prop.projectId,
+          freelancerId: prop.freelancerId,
+          bidAmount: prop.bidAmount,
+          bidAmountPaise: prop.bidAmountPaise,
+          coverLetter: prop.coverLetter,
+          aiMatchScore: prop.aiMatchScore,
+          status: prop.status,
+          createdAt: prop.createdAt,
+          freelancer: {
+            id: prop.freelancer.id,
+            name: prop.freelancer.name,
+            devScore: prop.freelancer.devScore,
+            githubProfile: prop.freelancer.githubProfile,
+          },
+          ragInsights: {
+            semanticSimilarity: ragAnalysis.semanticSimilarity,
+            matchedSignals: ragAnalysis.matchedSignals,
+            evidenceSummary: ragAnalysis.evidenceSummary,
+          },
+        };
+      })
+    );
+
+    return NextResponse.json(formatSuccessResponse(enrichedProposals));
   } catch (error) {
     const err = formatErrorResponse(error);
     return NextResponse.json(err.body, { status: err.status });
@@ -79,34 +150,50 @@ export async function POST(request: Request) {
       throw new NotFoundError('Project', validated.projectId);
     }
 
+    if (project.status !== 'OPEN') {
+      throw new InvalidStateTransitionError(
+        project.status,
+        'SUBMIT_PROPOSAL',
+        `Proposals can only be submitted to OPEN projects (current status: ${project.status}).`
+      );
+    }
+
     const freelancer = await prisma.user.findUnique({
       where: { id: session!.userId },
+      include: {
+        gigs: { select: { title: true, description: true, category: true }, take: 5 },
+        contractsAsFreelancer: {
+          where: { status: { in: ['RELEASED', 'COMPLETED'] } },
+          take: 5,
+          include: { project: { select: { title: true, description: true } } },
+        },
+      },
     });
 
     if (!freelancer) {
       throw new NotFoundError('User', session!.userId);
     }
 
-    // Parse project skill tags
-    let projectSkills: string[] = [];
-    try {
-      projectSkills = JSON.parse(project.skillTags);
-    } catch {
-      projectSkills = [project.skillTags];
-    }
-
-    // Calculate deterministic heuristic AI match score (Engine 02 · FR-11)
-    const matchAnalysis = matcher.calculateMatchScore(
-      {
-        budget: project.budget,
-        skillTags: projectSkills,
-      },
-      {
-        bidAmount: validated.bidAmount,
-        freelancerSkills: projectSkills.slice(0, 3), // Freelancer skill tags match sample
-        devScore: freelancer.devScore,
-      }
+    const projectSkills = parseProjectSkillTags(project.skillTags);
+    const pastGigsText = (freelancer.gigs || []).map(
+      (g) => `${g.title} ${g.category} ${g.description}`
     );
+    const pastContractsText = (freelancer.contractsAsFreelancer || []).map(
+      (c) => `${c.project.title} ${c.project.description}`
+    );
+
+    // Calculate semantic RAG-grounded match score (Engine 02 · FR-11)
+    const matchAnalysis = await matcher.calculateSemanticMatchScore({
+      projectTitle: project.title,
+      projectDescription: project.description,
+      projectSkillTags: projectSkills,
+      projectBudget: project.budget,
+      bidAmount: validated.bidAmount,
+      coverLetter: validated.coverLetter,
+      freelancerDevScore: freelancer.devScore,
+      pastGigsText,
+      pastContractsText,
+    });
 
     const proposal = await prisma.proposal.upsert({
       where: {

@@ -1,3 +1,5 @@
+import { cosineSimilarity, embedTexts, normalizeSemanticTokens } from '@/lib/embeddings';
+
 export interface ProjectMatchInput {
   budget: number;
   skillTags: string[];
@@ -29,6 +31,24 @@ export interface ProposalRankingItem {
   devScore: number;
   submittedAt: Date;
   [key: string]: unknown;
+}
+
+export interface SemanticProposalContextInput {
+  projectTitle: string;
+  projectDescription: string;
+  projectSkillTags: string[];
+  projectBudget: number;
+  bidAmount: number;
+  coverLetter: string;
+  freelancerDevScore: number;
+  pastGigsText?: string[];
+  pastContractsText?: string[];
+}
+
+export interface SemanticMatchResult extends MatchScoreResult {
+  semanticSimilarity: number;
+  matchedSignals: string[];
+  evidenceSummary: string;
 }
 
 export class HeuristicSemanticMatcher {
@@ -88,6 +108,89 @@ export class HeuristicSemanticMatcher {
         budgetWeight: HeuristicSemanticMatcher.WEIGHT_BUDGET,
         reputationWeight: HeuristicSemanticMatcher.WEIGHT_REPUTATION,
       },
+    };
+  }
+
+  /**
+   * Computes RAG-grounded semantic alignment between a project spec and a freelancer's
+   * cover letter + historical gig/contract track record.
+   */
+  async calculateSemanticMatchScore(
+    input: SemanticProposalContextInput
+  ): Promise<SemanticMatchResult> {
+    const projectText = `${input.projectTitle} ${input.projectDescription} ${input.projectSkillTags.join(' ')}`;
+    const freelancerCorpus = [
+      input.coverLetter,
+      ...(input.pastGigsText || []),
+      ...(input.pastContractsText || []),
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const { embeddings } = await embedTexts([projectText, freelancerCorpus]);
+    const semanticSimilarity = cosineSimilarity(embeddings[0] || [], embeddings[1] || []);
+
+    const projectTokens = new Set(normalizeSemanticTokens(projectText));
+    const freelancerTokens = new Set(normalizeSemanticTokens(freelancerCorpus));
+    const matchedSignals: string[] = [];
+    for (const tag of input.projectSkillTags) {
+      const norm = tag.trim().toLowerCase();
+      if (freelancerTokens.has(norm)) {
+        matchedSignals.push(tag.trim());
+      }
+    }
+    for (const tok of projectTokens) {
+      if (
+        tok.length > 2 &&
+        freelancerTokens.has(tok) &&
+        !matchedSignals.some((m) => m.toLowerCase() === tok)
+      ) {
+        matchedSignals.push(tok);
+      }
+      if (matchedSignals.length >= 6) break;
+    }
+
+    const baseMatch = this.calculateMatchScore(
+      {
+        budget: input.projectBudget,
+        skillTags: input.projectSkillTags,
+      },
+      {
+        bidAmount: input.bidAmount,
+        freelancerSkills: Array.from(freelancerTokens),
+        devScore: input.freelancerDevScore,
+      }
+    );
+
+    const semanticPercent = Number((semanticSimilarity * 100).toFixed(2));
+    const blendedSkillScore = Number(
+      Math.min(100, 0.35 * baseMatch.subScores.skillScore + 0.65 * semanticPercent).toFixed(2)
+    );
+    const compositeScore = Number(
+      (
+        HeuristicSemanticMatcher.WEIGHT_SKILL * blendedSkillScore +
+        HeuristicSemanticMatcher.WEIGHT_BUDGET * baseMatch.subScores.budgetScore +
+        HeuristicSemanticMatcher.WEIGHT_REPUTATION * baseMatch.subScores.reputationScore
+      ).toFixed(2)
+    );
+
+    const priorCount = (input.pastGigsText?.length || 0) + (input.pastContractsText?.length || 0);
+    const evidenceSummary =
+      matchedSignals.length > 0
+        ? `Semantic fit ${(semanticSimilarity * 100).toFixed(0)}% across cover letter${priorCount > 0 ? ` & ${priorCount} prior catalog/contract record(s)` : ''} · Matched: ${matchedSignals.slice(0, 4).join(', ')}`
+        : `Semantic fit ${(semanticSimilarity * 100).toFixed(0)}% based on domain alignment & budget ratio`;
+
+    return {
+      compositeScore,
+      subScores: {
+        skillScore: blendedSkillScore,
+        budgetScore: baseMatch.subScores.budgetScore,
+        reputationScore: baseMatch.subScores.reputationScore,
+      },
+      weights: baseMatch.weights,
+      semanticSimilarity,
+      matchedSignals: matchedSignals.slice(0, 6),
+      evidenceSummary,
     };
   }
 

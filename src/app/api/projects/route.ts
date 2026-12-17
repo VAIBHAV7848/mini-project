@@ -3,6 +3,7 @@ import prisma from '@/lib/db';
 import { createProjectSchema } from '@/lib/validation';
 import { SessionService } from '@/core/engine-04-web/session';
 import { RbacEnforcer } from '@/core/engine-04-web/rbac';
+import { RagIndexer } from '@/core/engine-02-dsa-se/rag-indexer';
 import { formatSuccessResponse, formatErrorResponse } from '@/lib/errors';
 
 export async function GET() {
@@ -47,6 +48,12 @@ export async function POST(request: Request) {
         client: { select: { id: true, name: true } },
       },
     });
+
+    try {
+      await RagIndexer.indexProject(project.id);
+    } catch {
+      // Non-fatal RAG indexing hook
+    }
 
     return NextResponse.json(formatSuccessResponse(project), { status: 201 });
   } catch (error) {

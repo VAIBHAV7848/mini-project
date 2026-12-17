@@ -3,6 +3,7 @@ import { AuditLogger, globalAuditLogger } from '@/core/engine-03-dbms/audit-logg
 import { LedgerCoordinator, globalLedgerCoordinator } from '@/core/engine-03-dbms/ledger';
 import { globalKeyedMutex } from '@/core/engine-01-os/mutex';
 import { globalEvidenceTreeManager, EvidenceNodeType } from '@/core/engine-02-dsa-se/evidence-tree';
+import { RagIndexer } from '@/core/engine-02-dsa-se/rag-indexer';
 import {
   NotFoundError,
   ValidationError,
@@ -24,6 +25,7 @@ export interface CreateContractInput {
   actorId: string;
   actorRole?: string;
   transcriptHash?: string;
+  transcriptSummary?: string;
 }
 
 export interface SubmitDeliverableInput {
@@ -71,7 +73,7 @@ export class ContractManager {
    * Forms a contract from an accepted proposal and provisions sequential milestones.
    */
   async createContractFromProposal(input: CreateContractInput) {
-    return await prisma.$transaction(async (tx) => {
+    const created = await prisma.$transaction(async (tx) => {
       const proposal = await tx.proposal.findUnique({
         where: { id: input.proposalId },
         include: { project: true },
@@ -191,6 +193,18 @@ export class ContractManager {
       maxWait: 15000,
       timeout: 30000,
     });
+
+    if (created) {
+      try {
+        await RagIndexer.indexContract(created.id, {
+          transcriptSummary: input.transcriptSummary,
+        });
+      } catch {
+        // Non-fatal RAG indexing hook
+      }
+    }
+
+    return created;
   }
 
   /**
@@ -294,7 +308,7 @@ export class ContractManager {
    * Enforces 7-calendar-day review window timer.
    */
   async submitMilestoneDeliverable(input: SubmitDeliverableInput) {
-    return await prisma.$transaction(async (tx) => {
+    const updated = await prisma.$transaction(async (tx) => {
       const milestone = await tx.milestone.findUnique({
         where: { id: input.milestoneId },
         include: { contract: true },
@@ -364,6 +378,14 @@ export class ContractManager {
       maxWait: 15000,
       timeout: 30000,
     });
+
+    try {
+      await RagIndexer.indexContract(updated.contractId);
+    } catch {
+      // Non-fatal RAG indexing hook
+    }
+
+    return updated;
   }
 
   /**
@@ -445,7 +467,7 @@ export class ContractManager {
    * Raises a formal dispute on a milestone, freezing escrow.
    */
   async raiseMilestoneDispute(input: RaiseDisputeInput) {
-    return await prisma.$transaction(async (tx) => {
+    const createdDispute = await prisma.$transaction(async (tx) => {
       const milestone = await tx.milestone.findUnique({
         where: { id: input.milestoneId },
         include: { contract: true },
@@ -512,6 +534,14 @@ export class ContractManager {
       maxWait: 15000,
       timeout: 30000,
     });
+
+    try {
+      await RagIndexer.indexDispute(createdDispute.id);
+    } catch {
+      // Non-fatal RAG indexing hook
+    }
+
+    return createdDispute;
   }
 
   /**
@@ -592,6 +622,12 @@ export class ContractManager {
         );
       });
 
+      try {
+        await RagIndexer.indexDispute(input.disputeId);
+      } catch {
+        // Non-fatal RAG indexing hook
+      }
+
       return receipt;
     });
   }
@@ -663,6 +699,12 @@ export class ContractManager {
       previousState: dispute.status,
       newState: dispute.status,
     });
+
+    try {
+      await RagIndexer.indexDispute(input.disputeId);
+    } catch {
+      // Non-fatal RAG indexing hook
+    }
 
     return evidence;
   }

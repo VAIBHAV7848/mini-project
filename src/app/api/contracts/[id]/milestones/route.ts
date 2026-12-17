@@ -7,6 +7,7 @@ import { globalKeyedMutex } from '@/core/engine-01-os/mutex';
 import { globalEscrowFsm } from '@/core/engine-01-os/escrow-fsm';
 import { globalLedgerCoordinator } from '@/core/engine-03-dbms/ledger';
 import { globalContractManager } from '@/core/engine-03-dbms/contract-manager';
+import { RagIndexer } from '@/core/engine-02-dsa-se/rag-indexer';
 import { formatSuccessResponse, formatErrorResponse, NotFoundError, ValidationError, AuthorizationError } from '@/lib/errors';
 import { contractActionSchema } from '@/lib/validation';
 import { ContractAction, EscrowStatus } from '@/types';
@@ -167,6 +168,11 @@ export async function POST(
             amount: milestone.amount,
             actorId: session.userId,
           });
+          try {
+            await RagIndexer.indexContract(contractId);
+          } catch {
+            // Non-fatal RAG indexing hook
+          }
           return NextResponse.json(formatSuccessResponse(receipt));
         }
 

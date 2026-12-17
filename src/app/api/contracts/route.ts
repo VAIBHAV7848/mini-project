@@ -7,6 +7,7 @@ import { globalKeyedMutex } from '@/core/engine-01-os/mutex';
 import { globalEscrowFsm } from '@/core/engine-01-os/escrow-fsm';
 import { globalLedgerCoordinator } from '@/core/engine-03-dbms/ledger';
 import { globalContractManager } from '@/core/engine-03-dbms/contract-manager';
+import { RagIndexer } from '@/core/engine-02-dsa-se/rag-indexer';
 import {
   formatSuccessResponse,
   formatErrorResponse,
@@ -23,6 +24,7 @@ const formContractSchema = z.object({
     .string()
     .regex(/^[a-f0-9]{64}$/i, 'Invalid transcript hash')
     .optional(),
+  transcriptSummary: z.string().max(12000).optional(),
   milestones: z
     .array(
       z.object({
@@ -214,6 +216,11 @@ export async function POST(request: Request) {
               amount: milestone.amount,
               actorId: session.userId,
             });
+            try {
+              await RagIndexer.indexContract(contractId);
+            } catch {
+              // Non-fatal RAG indexing hook
+            }
             return NextResponse.json(formatSuccessResponse(receipt));
           }
 
@@ -244,6 +251,7 @@ export async function POST(request: Request) {
       actorId: session.userId,
       actorRole: session.role,
       transcriptHash: validated.transcriptHash,
+      transcriptSummary: validated.transcriptSummary,
       milestones: validated.milestones.map((m) => ({
         title: m.title,
         description: m.description,
