@@ -57,7 +57,7 @@ function generatePseudorandomHash(seed: number): string {
   return hash;
 }
 
-export function MechanicalEscrowVault({
+export const MechanicalEscrowVault = React.memo(function MechanicalEscrowVault({
   state = 'idle',
   hashPreview,
   progress = 0,
@@ -76,7 +76,14 @@ export function MechanicalEscrowVault({
   const initialHash =
     hashPreview || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
-  // Handle pointer parallax tilt via direct DOM transform (0 React re-renders)
+  // Keep hash text readout synced when prop changes without running a 40fps loop
+  useEffect(() => {
+    if (hashReadoutRef.current) {
+      hashReadoutRef.current.textContent = `${initialHash.substring(0, 10)}...${initialHash.substring(58)}`;
+    }
+  }, [initialHash]);
+
+  // Handle pointer parallax tilt via direct DOM transform (reflow-free pointermove + rAF batching)
   useEffect(() => {
     if (!interactive) return;
     const container = containerRef.current;
@@ -86,94 +93,115 @@ export function MechanicalEscrowVault({
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let tiltRaf: number | null = null;
-    let nextTilt = { x: 0, y: 0 };
+    let clientX = 0;
+    let clientY = 0;
 
     const handlePointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      const x = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-      const y = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-      nextTilt = {
-        x: Math.max(-6, Math.min(6, x * 6)),
-        y: Math.max(-6, Math.min(6, -y * 6)),
-      };
+      if (document.hidden) return;
+      clientX = e.clientX;
+      clientY = e.clientY;
       if (tiltRaf !== null) return;
       tiltRaf = requestAnimationFrame(() => {
         tiltRaf = null;
-        if (tumblerRef.current) {
-          tumblerRef.current.style.transform = `rotateY(${nextTilt.x}deg) rotateX(${nextTilt.y}deg)`;
-        }
+        if (!containerRef.current || !tumblerRef.current) return;
+        const rect = containerRef.current.getBoundingClientRect();
+        const x = (clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        const y = (clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        const rx = Math.max(-5, Math.min(5, x * 5));
+        const ry = Math.max(-5, Math.min(5, -y * 5));
+        tumblerRef.current.style.transform = `rotateY(${rx.toFixed(2)}deg) rotateX(${ry.toFixed(2)}deg)`;
       });
     };
 
     const handlePointerLeave = () => {
+      if (tiltRaf !== null) {
+        cancelAnimationFrame(tiltRaf);
+        tiltRaf = null;
+      }
       if (tumblerRef.current) {
         tumblerRef.current.style.transform = 'rotateY(0deg) rotateX(0deg)';
       }
     };
 
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    container.addEventListener('pointermove', handlePointerMove, { passive: true });
     container.addEventListener('pointerleave', handlePointerLeave);
 
     return () => {
       if (tiltRaf !== null) cancelAnimationFrame(tiltRaf);
-      window.removeEventListener('pointermove', handlePointerMove);
+      container.removeEventListener('pointermove', handlePointerMove);
       container.removeEventListener('pointerleave', handlePointerLeave);
     };
   }, [interactive]);
 
-  // Dynamic mechanical physics loop via direct SVG attribute mutations (0 React re-renders/sec)
+  // Run rAF physics loop ONLY during active states (idle renders cleanly with 0 background loops)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (state === 'idle') return;
+
     let animId: number;
     let seed = 1337;
     let lastFrame = 0;
+    let active = true;
 
     const updatePhysics = (now: number) => {
-      animId = requestAnimationFrame(updatePhysics);
-      if (document.hidden || now - lastFrame < 24) return; // Cap at ~40fps smoothly without starving CPU
-      lastFrame = now;
+      if (!active) return;
+      if (!document.hidden && now - lastFrame >= 24) {
+        lastFrame = now;
+        const cur = anglesRef.current;
 
-      const cur = anglesRef.current;
-      if (state === 'verifying') {
-        cur.ring1 = (cur.ring1 + 3.4) % 360;
-        cur.ring2 = (cur.ring2 - 4.8) % 360;
-        cur.ring3 = (cur.ring3 + 6.2) % 360;
-      } else if (state === 'unlocked') {
-        cur.ring1 += (0 - cur.ring1) * 0.12;
-        cur.ring2 += (0 - cur.ring2) * 0.12;
-        cur.ring3 += (0 - cur.ring3) * 0.12;
-      } else if (state === 'typing') {
-        cur.ring1 = (cur.ring1 + 0.35) % 360;
-        cur.ring2 = (cur.ring2 - 0.5) % 360;
-        cur.ring3 = (cur.ring3 + 0.8) % 360;
-      } else if (state === 'error') {
-        const jitter = (Math.random() - 0.5) * 4;
-        cur.ring1 += jitter;
-        cur.ring2 -= jitter;
-        cur.ring3 += jitter * 1.5;
-      } else {
-        cur.ring1 = (cur.ring1 + 0.04) % 360;
-        cur.ring2 = (cur.ring2 - 0.06) % 360;
-        cur.ring3 = (cur.ring3 + 0.08) % 360;
-      }
-
-      ring1Ref.current?.setAttribute('transform', `rotate(${cur.ring1.toFixed(2)} 220 220)`);
-      ring2Ref.current?.setAttribute('transform', `rotate(${cur.ring2.toFixed(2)} 220 220)`);
-      ring3Ref.current?.setAttribute('transform', `rotate(${cur.ring3.toFixed(2)} 220 220)`);
-
-      if ((state === 'verifying' || state === 'typing') && hashReadoutRef.current) {
-        seed++;
-        if (seed % 4 === 0) {
-          const next = hashPreview || generatePseudorandomHash(seed);
-          hashReadoutRef.current.textContent = `${next.substring(0, 10)}...${next.substring(58)}`;
+        if (state === 'verifying') {
+          cur.ring1 = (cur.ring1 + 3.4) % 360;
+          cur.ring2 = (cur.ring2 - 4.8) % 360;
+          cur.ring3 = (cur.ring3 + 6.2) % 360;
+        } else if (state === 'unlocked') {
+          cur.ring1 += (0 - cur.ring1) * 0.16;
+          cur.ring2 += (0 - cur.ring2) * 0.16;
+          cur.ring3 += (0 - cur.ring3) * 0.16;
+        } else if (state === 'typing') {
+          cur.ring1 = (cur.ring1 + 0.45) % 360;
+          cur.ring2 = (cur.ring2 - 0.6) % 360;
+          cur.ring3 = (cur.ring3 + 0.9) % 360;
+        } else if (state === 'error') {
+          const jitter = (Math.random() - 0.5) * 4;
+          cur.ring1 += jitter;
+          cur.ring2 -= jitter;
+          cur.ring3 += jitter * 1.5;
         }
-      } else if (hashReadoutRef.current && hashPreview) {
-        hashReadoutRef.current.textContent = `${hashPreview.substring(0, 10)}...${hashPreview.substring(58)}`;
+
+        ring1Ref.current?.setAttribute('transform', `rotate(${cur.ring1.toFixed(2)} 220 220)`);
+        ring2Ref.current?.setAttribute('transform', `rotate(${cur.ring2.toFixed(2)} 220 220)`);
+        ring3Ref.current?.setAttribute('transform', `rotate(${cur.ring3.toFixed(2)} 220 220)`);
+
+        if (state === 'verifying' && hashReadoutRef.current) {
+          seed++;
+          if (seed % 4 === 0) {
+            const next = hashPreview || generatePseudorandomHash(seed);
+            hashReadoutRef.current.textContent = `${next.substring(0, 10)}...${next.substring(58)}`;
+          }
+        }
+
+        if (
+          state === 'unlocked' &&
+          Math.abs(cur.ring1) < 0.1 &&
+          Math.abs(cur.ring2) < 0.1 &&
+          Math.abs(cur.ring3) < 0.1
+        ) {
+          ring1Ref.current?.setAttribute('transform', 'rotate(0 220 220)');
+          ring2Ref.current?.setAttribute('transform', 'rotate(0 220 220)');
+          ring3Ref.current?.setAttribute('transform', 'rotate(0 220 220)');
+          active = false;
+          return;
+        }
       }
+
+      animId = requestAnimationFrame(updatePhysics);
     };
 
     animId = requestAnimationFrame(updatePhysics);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [state, hashPreview]);
 
   // Mechanical Iris Shutter Geometry
@@ -241,14 +269,12 @@ export function MechanicalEscrowVault({
       role="img"
       aria-label={`Industrial Escrow Vault Tumbler - State: ${state.toUpperCase()}`}
     >
-      {/* Dynamic Atmospheric Floor Glow (Pure Black & Orange) */}
+      {/* Lightweight Composited Glow (No costly CSS blur re-rasterization) */}
       <div
-        className="absolute inset-0 rounded-full pointer-events-none transition-all duration-500 ease-out"
+        className="absolute inset-0 rounded-full pointer-events-none transition-opacity duration-300 ease-out"
         style={{
-          background: `radial-gradient(circle at 50% 50%, ${primaryGlow} 0%, rgba(252, 108, 0, 0.04) 55%, transparent 75%)`,
-          filter: isUnlocked ? 'blur(32px)' : 'blur(24px)',
-          transform: isUnlocked ? 'scale(1.2)' : 'scale(1)',
-          opacity: isUnlocked ? 0.9 : 0.6,
+          background: `radial-gradient(circle at 50% 50%, ${primaryGlow} 0%, rgba(252, 108, 0, 0.04) 48%, transparent 72%)`,
+          opacity: isUnlocked ? 0.5 : 0.28,
         }}
       />
 
@@ -260,11 +286,11 @@ export function MechanicalEscrowVault({
           transformStyle: 'preserve-3d',
           transition: 'transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1)',
         }}
-        className={`w-full h-full relative ${isError ? 'animate-[shake_0.35s_ease-in-out_infinite]' : ''}`}
+        className={`w-full h-full relative ${isError ? 'animate-[ui-shake_0.35s_ease-in-out_infinite]' : ''}`}
       >
         <svg
           viewBox="0 0 440 440"
-          className="w-full h-full drop-shadow-[0_20px_45px_rgba(0,0,0,0.85)]"
+          className="w-full h-full"
         >
           <defs>
             {/* Dark Tungsten & Carbon Steel Gradients */}
@@ -294,9 +320,9 @@ export function MechanicalEscrowVault({
             </linearGradient>
 
             <radialGradient id="irisCoreGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#ff9d47" stopOpacity={isUnlocked ? 0.95 : 0.65} />
-              <stop offset="40%" stopColor="#fc6c00" stopOpacity={isUnlocked ? 0.75 : 0.35} />
-              <stop offset="80%" stopColor="#c2410c" stopOpacity="0.15" />
+              <stop offset="0%" stopColor="var(--brand-light, #818cf8)" stopOpacity={isUnlocked ? 0.95 : 0.65} />
+              <stop offset="40%" stopColor="var(--brand-base, #4f46e5)" stopOpacity={isUnlocked ? 0.75 : 0.35} />
+              <stop offset="80%" stopColor="var(--brand-hover, #4338ca)" stopOpacity="0.15" />
               <stop offset="100%" stopColor="#0a0a0a" stopOpacity="0.95" />
             </radialGradient>
 
@@ -385,7 +411,7 @@ export function MechanicalEscrowVault({
                   y1={y1}
                   x2={x2}
                   y2={y2}
-                  stroke={isMajor ? '#fc6c00' : '#404040'}
+                  stroke={isMajor ? 'var(--brand-base, #4f46e5)' : '#404040'}
                   strokeWidth={isMajor ? 1.6 : 0.8}
                   opacity={isMajor ? 0.9 : 0.6}
                 />
@@ -435,9 +461,9 @@ export function MechanicalEscrowVault({
                 stroke="#2a2a2a"
                 strokeWidth="1.5"
               />
-              <line x1="214" y1="44" x2="226" y2="44" stroke="#fc6c00" strokeWidth="1" opacity="0.6" />
-              <line x1="214" y1="52" x2="226" y2="52" stroke="#fc6c00" strokeWidth="1" opacity="0.6" />
-              <line x1="214" y1="60" x2="226" y2="60" stroke="#fc6c00" strokeWidth="1" opacity="0.6" />
+              <line x1="214" y1="44" x2="226" y2="44" stroke="var(--brand-base, #4f46e5)" strokeWidth="1" opacity="0.6" />
+              <line x1="214" y1="52" x2="226" y2="52" stroke="var(--brand-base, #4f46e5)" strokeWidth="1" opacity="0.6" />
+              <line x1="214" y1="60" x2="226" y2="60" stroke="var(--brand-base, #4f46e5)" strokeWidth="1" opacity="0.6" />
 
               <g
                 style={{
@@ -448,12 +474,12 @@ export function MechanicalEscrowVault({
                 <path
                   d="M 211 68 L 229 68 L 227 92 L 213 92 Z"
                   fill="url(#boltSteel)"
-                  stroke={isUnlocked ? '#fc6c00' : '#333333'}
+                  stroke={isUnlocked ? 'var(--brand-base, #4f46e5)' : '#333333'}
                   strokeWidth="1.5"
                 />
                 <polygon
                   points="215,92 225,92 220,98"
-                  fill={isUnlocked ? '#fc6c00' : '#1f1f1f'}
+                  fill={isUnlocked ? 'var(--brand-base, #4f46e5)' : '#1f1f1f'}
                 />
               </g>
             </g>
@@ -502,7 +528,7 @@ export function MechanicalEscrowVault({
                     x={tx}
                     y={ty + 3}
                     textAnchor="middle"
-                    fill={isUnlocked ? '#ff9d47' : '#888888'}
+                    fill={isUnlocked ? 'var(--brand-light, #818cf8)' : '#888888'}
                     fontSize="9"
                     fontWeight="bold"
                     fontFamily="var(--font-mono, monospace)"
@@ -560,7 +586,7 @@ export function MechanicalEscrowVault({
                   height="5"
                   rx="1"
                   fill="#0a0a0a"
-                  stroke={i % 3 === 0 ? '#fc6c00' : '#333333'}
+                  stroke={i % 3 === 0 ? 'var(--brand-base, #4f46e5)' : '#333333'}
                   strokeWidth="0.8"
                   transform={`rotate(${deg} ${gx} ${gy})`}
                 />
@@ -601,12 +627,11 @@ export function MechanicalEscrowVault({
 
             <polygon
               points="220,86 216,94 224,94"
-              fill="#fc6c00"
-              filter="url(#bloomGlow)"
+              fill="var(--brand-base, #4f46e5)"
             />
             <polygon
               points="220,106 216,98 224,98"
-              fill="#ff9d47"
+              fill="var(--brand-light, #818cf8)"
             />
           </g>
 
@@ -625,15 +650,15 @@ export function MechanicalEscrowVault({
             cy="220"
             r="60"
             fill="none"
-            stroke="#fc6c00"
+            stroke="var(--brand-base, #4f46e5)"
             strokeWidth="0.8"
             strokeDasharray="4 6"
             opacity={isUnlocked ? 0.9 : 0.4}
           />
-          <line x1="160" y1="220" x2="185" y2="220" stroke="#fc6c00" strokeWidth="1" opacity="0.6" />
-          <line x1="255" y1="220" x2="280" y2="220" stroke="#fc6c00" strokeWidth="1" opacity="0.6" />
-          <line x1="220" y1="160" x2="220" y2="185" stroke="#fc6c00" strokeWidth="1" opacity="0.6" />
-          <line x1="220" y1="255" x2="220" y2="280" stroke="#fc6c00" strokeWidth="1" opacity="0.6" />
+          <line x1="160" y1="220" x2="185" y2="220" stroke="var(--brand-base, #4f46e5)" strokeWidth="1" opacity="0.6" />
+          <line x1="255" y1="220" x2="280" y2="220" stroke="var(--brand-base, #4f46e5)" strokeWidth="1" opacity="0.6" />
+          <line x1="220" y1="160" x2="220" y2="185" stroke="var(--brand-base, #4f46e5)" strokeWidth="1" opacity="0.6" />
+          <line x1="220" y1="255" x2="220" y2="280" stroke="var(--brand-base, #4f46e5)" strokeWidth="1" opacity="0.6" />
 
           {/* LAYER 7: ARTICULATED IRIS DIAPHRAGM (8 Mechanical Blades) */}
           <g>
@@ -664,15 +689,15 @@ export function MechanicalEscrowVault({
               cx="220"
               cy="220"
               r="34"
-              fill={isUnlocked ? '#1a1005' : '#0d0d0d'}
-              stroke={isUnlocked ? '#fc6c00' : '#2b2b2b'}
+              fill={isUnlocked ? '#0b101b' : '#0d0d0d'}
+              stroke={isUnlocked ? 'var(--brand-base, #4f46e5)' : '#2b2b2b'}
               strokeWidth="2"
               filter={isUnlocked ? 'url(#bloomGlow)' : undefined}
             />
 
             {isUnlocked ? (
               <g transform="translate(204, 204)">
-                <Unlock className="w-8 h-8 text-[#fc6c00] animate-bounce" />
+                <Unlock className="w-8 h-8 text-brand-base animate-bounce" />
               </g>
             ) : isError ? (
               <g transform="translate(204, 204)">
@@ -680,11 +705,11 @@ export function MechanicalEscrowVault({
               </g>
             ) : isVerifying ? (
               <g transform="translate(205, 205)">
-                <ShieldCheck className="w-7 h-7 text-[#ff9d47] animate-spin" style={{ animationDuration: '3s' }} />
+                <ShieldCheck className="w-7 h-7 text-brand-light animate-spin" style={{ animationDuration: '3s' }} />
               </g>
             ) : isArmed ? (
               <g transform="translate(206, 206)">
-                <KeyRound className="w-7 h-7 text-[#fc6c00]" />
+                <KeyRound className="w-7 h-7 text-brand-base" />
               </g>
             ) : (
               <g transform="translate(206, 206)">
@@ -703,12 +728,12 @@ export function MechanicalEscrowVault({
             const ledFill = isError
               ? '#ef4444'
               : isUnlocked
-              ? '#ff9d47'
+              ? 'var(--brand-light, #818cf8)'
               : isVerifying
-              ? (i % 2 === 0 ? '#fc6c00' : '#ff9d47')
+              ? (i % 2 === 0 ? 'var(--brand-base, #4f46e5)' : 'var(--brand-light, #818cf8)')
               : isArmed
-              ? '#fc6c00'
-              : '#3a200a';
+              ? 'var(--brand-base, #4f46e5)'
+              : '#262626';
 
             return (
               <g key={`led-${i}`}>
@@ -727,18 +752,18 @@ export function MechanicalEscrowVault({
         </svg>
 
         {/* LOWER TACTILE TELEMETRY READOUT STRIP */}
-        <div className="absolute -bottom-7 left-1/2 -translate-x-1/2 w-[92%] bg-[#0a0a0a]/95 border border-white/10 rounded-lg px-2.5 py-1 backdrop-blur-md shadow-lg flex items-center justify-between font-mono text-[10px]">
+        <div className="absolute -bottom-7 left-1/2 -translate-x-1/2 w-[92%] bg-[#0a0a0a]/95 border border-white/10 rounded-lg px-2.5 py-1 shadow-md flex items-center justify-between font-mono2 text-[10px] tabular-nums">
           <div className="flex items-center gap-1.5 overflow-hidden">
             <span
               className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                 isError
                   ? 'bg-red-500 animate-ping'
                   : isUnlocked
-                  ? 'bg-[#fc6c00]'
+                  ? 'bg-brand-base'
                   : isVerifying
-                  ? 'bg-[#ff9d47] animate-pulse'
+                  ? 'bg-brand-light animate-pulse'
                   : isArmed
-                  ? 'bg-[#fc6c00]'
+                  ? 'bg-brand-base'
                   : 'bg-neutral-500'
               }`}
             />
@@ -751,11 +776,11 @@ export function MechanicalEscrowVault({
             </span>
           </div>
 
-          <span ref={hashReadoutRef} className="text-[#ff9d47] font-mono text-[9px] shrink-0 ml-2">
+          <span ref={hashReadoutRef} className="text-brand-light font-mono2 text-[9px] shrink-0 ml-2">
             {initialHash.substring(0, 10)}...{initialHash.substring(58)}
           </span>
         </div>
       </div>
     </div>
   );
-}
+});

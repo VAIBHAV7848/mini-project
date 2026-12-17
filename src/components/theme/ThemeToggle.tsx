@@ -24,7 +24,7 @@ export function ThemeToggle({ size = 'md', className = '' }: ThemeToggleProps) {
       aria-label="Toggle light or dark theme"
       aria-pressed={isMounted ? !isDark : undefined}
       title={isMounted ? `Switch to ${isDark ? 'light' : 'dark'} mode` : 'Toggle light or dark theme'}
-      className={`relative inline-flex items-center justify-center rounded-xl border border-line bg-surface-elevated text-paper-muted hover:text-paper hover:border-brand-base/50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-base focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer select-none ${sizeClasses} ${className}`}
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-xl border border-line bg-surface-elevated text-paper-muted hover:text-paper hover:border-brand-base/50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-base focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer select-none ${sizeClasses} ${className}`}
     >
       <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
         {/* Sun Icon (Visible in Dark Mode) */}

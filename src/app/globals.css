@@ -19,11 +19,12 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
 
-  /* ---- GigaFlow Brand Accent ---- */
-  --color-brand-base: #fc6c00;
-  --color-brand-light: #ff9d47;
-  --color-brand-dark: #c2410c;
-  --color-brand-tint: rgba(252, 108, 0, 0.1);
+  /* ---- Dynamic Brand Accent (Switched via data-palette) ---- */
+  --color-brand-base: var(--brand-base);
+  --color-brand-light: var(--brand-light);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-fg: var(--btn-primary-fg);
 
   /* ---- Semantic ---- */
   --color-success: #15803d;
@@ -38,21 +39,20 @@
   --color-danger-light: #f87171;
   --color-danger-tint: rgba(185, 28, 28, 0.15);
 
-  /* ---- Radius ---- */
-  --radius-card: 20px;
-  --radius-panel: 24px;
-  --radius-hero: 28px;
+  /* ---- Radius (Crisp Architectural Geometry) ---- */
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --radius-hero: 20px;
 
   /* ---- Motion: snappy and mechanical ---- */
   --ease-forge: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* ---- Shadows ---- */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.2);
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.4), 0 12px 28px rgba(0, 0, 0, 0.5);
+  /* ---- Shadows (Theme-Aware Elevation Tokens) ---- */
+  --shadow-xs: var(--elev-xs);
+  --shadow-sm: var(--elev-sm);
+  --shadow-md: var(--elev-md);
 
-  /* ---- Backwards compatibility variables to avoid breaking existing pages entirely,
-          though we will refactor them heavily ---- */
+  /* ---- Backwards compatibility variables ---- */
   --color-text-primary: var(--color-paper);
   --color-text-secondary: var(--color-paper-muted);
   --color-text-muted: var(--color-paper-faint);
@@ -61,32 +61,134 @@
 }
 
 /* ==========================================================================
-   Base
+   Base & Multi-Palette Theme Architecture
    ========================================================================== */
 @layer base {
-  :root, html.dark {
-    --charcoal: #0a0a0a;
-    --surface: #121212;
-    --surface-elevated: #1a1a1a;
-    --surface-highlight: #222222;
-    --paper: #ffffff;
-    --paper-muted: #a3a3a3;
-    --paper-faint: #9a9a9a;
-    --line: rgba(255, 255, 255, 0.12);
-    --line-strong: rgba(255, 255, 255, 0.25);
+  /* ------------------------------------------------------------------------
+     1. DEFAULT PALETTE: Sapphire Atelier (Light Mode)
+     ------------------------------------------------------------------------ */
+  :root,
+  html.light,
+  html.light[data-palette="atelier"] {
+    --charcoal: #f5f7fc;
+    --surface: #ffffff;
+    --surface-elevated: #eef2fb;
+    --surface-highlight: #e1e8f6;
+    --paper: #0b1224;
+    --paper-muted: #475569;
+    --paper-faint: #5b677c;
+    --line: rgba(15, 23, 42, 0.085);
+    --line-strong: rgba(30, 41, 59, 0.17);
 
-    --color-charcoal: #0a0a0a;
-    --color-surface: #121212;
-    --color-surface-elevated: #1a1a1a;
-    --color-surface-highlight: #222222;
-    --color-paper: #ffffff;
-    --color-paper-muted: #a3a3a3;
-    --color-paper-faint: #9a9a9a;
-    --color-line: rgba(255, 255, 255, 0.12);
-    --color-line-strong: rgba(255, 255, 255, 0.25);
-    --grid-line-color: rgba(255, 255, 255, 0.04);
+    --brand-base: #4f46e5;
+    --brand-light: #818cf8;
+    --brand-dark: #3730a3;
+    --brand-tint: rgba(79, 70, 229, 0.1);
 
-    /* Mascot palette — dark mode keeps the original near-black fur. */
+    --btn-primary-fg: #ffffff;
+    --btn-primary-bg: linear-gradient(180deg, #6366f1 0%, #4f46e5 55%, #4338ca 100%);
+    --btn-primary-bg-hover: linear-gradient(180deg, #818cf8 0%, #5b52f0 55%, #4f46e5 100%);
+    --btn-primary-bg-active: linear-gradient(180deg, #4338ca 0%, #4f46e5 100%);
+    --btn-primary-border: rgba(55, 48, 163, 0.45);
+    --btn-primary-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
+      inset 0 -1.5px 0 0 rgba(30, 27, 75, 0.35),
+      0 1px 3px 0 rgba(15, 23, 42, 0.1),
+      0 6px 18px -3px rgba(79, 70, 229, 0.38);
+    --btn-primary-shadow-hover:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
+      inset 0 -1.5px 0 0 rgba(30, 27, 75, 0.45),
+      0 3px 8px 0 rgba(15, 23, 42, 0.14),
+      0 10px 26px -3px rgba(79, 70, 229, 0.5);
+
+    --ambient-aura: radial-gradient(ellipse 85% 48% at 50% -12%, rgba(99, 102, 241, 0.085), transparent 72%);
+    --card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+    --color-charcoal: var(--charcoal);
+    --color-surface: var(--surface);
+    --color-surface-elevated: var(--surface-elevated);
+    --color-surface-highlight: var(--surface-highlight);
+    --color-paper: var(--paper);
+    --color-paper-muted: var(--paper-muted);
+    --color-paper-faint: var(--paper-faint);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --grid-line-color: rgba(55, 48, 163, 0.045);
+
+    --elev-xs: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(79, 70, 229, 0.03);
+    --elev-sm: 0 2px 6px rgba(15, 23, 42, 0.05), 0 8px 24px -6px rgba(55, 48, 163, 0.09);
+    --elev-md: 0 6px 14px rgba(15, 23, 42, 0.06), 0 18px 40px -10px rgba(55, 48, 163, 0.15);
+    --scrollbar-thumb: rgba(55, 48, 163, 0.18);
+    --scrollbar-thumb-hover: rgba(55, 48, 163, 0.34);
+
+    /* Mascot palette (Light Mode) */
+    --monkey-fur: #ffffff;
+    --monkey-fur-shade: #e2e8f0;
+    --monkey-skin-warm: #e5e7eb;
+    --monkey-skin-cool: #e2e8f0;
+    --monkey-housing-top: #ffffff;
+    --monkey-housing-mid: #f1f5f9;
+    --monkey-housing-base: #e2e8f0;
+    --monkey-housing-border: #94a3b8;
+    --monkey-housing-shadow: rgba(15, 23, 42, 0.14);
+    color-scheme: light;
+  }
+
+  /* Sapphire Atelier (Dark Mode) */
+  html.dark,
+  html.dark[data-palette="atelier"] {
+    --charcoal: #060913;
+    --surface: #0c1120;
+    --surface-elevated: #12192e;
+    --surface-highlight: #1a2440;
+    --paper: #f1f5f9;
+    --paper-muted: #94a3b8;
+    --paper-faint: #7c8ca3;
+    --line: rgba(148, 163, 184, 0.12);
+    --line-strong: rgba(148, 163, 184, 0.24);
+
+    --brand-base: #6366f1;
+    --brand-light: #a5b4fc;
+    --brand-dark: #4f46e5;
+    --brand-tint: rgba(99, 102, 241, 0.16);
+
+    --btn-primary-fg: #ffffff;
+    --btn-primary-bg: linear-gradient(180deg, #818cf8 0%, #6366f1 55%, #4f46e5 100%);
+    --btn-primary-bg-hover: linear-gradient(180deg, #a5b4fc 0%, #7377f6 55%, #5b52f0 100%);
+    --btn-primary-bg-active: linear-gradient(180deg, #4f46e5 0%, #6366f1 100%);
+    --btn-primary-border: rgba(165, 180, 252, 0.28);
+    --btn-primary-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1.5px 0 0 rgba(30, 27, 75, 0.5),
+      0 2px 6px 0 rgba(0, 0, 0, 0.35),
+      0 6px 20px -2px rgba(99, 102, 241, 0.45);
+    --btn-primary-shadow-hover:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+      inset 0 -1.5px 0 0 rgba(30, 27, 75, 0.55),
+      0 4px 10px 0 rgba(0, 0, 0, 0.4),
+      0 10px 28px -2px rgba(99, 102, 241, 0.58);
+
+    --ambient-aura: radial-gradient(ellipse 85% 48% at 50% -12%, rgba(99, 102, 241, 0.16), transparent 72%);
+    --card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+    --color-charcoal: var(--charcoal);
+    --color-surface: var(--surface);
+    --color-surface-elevated: var(--surface-elevated);
+    --color-surface-highlight: var(--surface-highlight);
+    --color-paper: var(--paper);
+    --color-paper-muted: var(--paper-muted);
+    --color-paper-faint: var(--paper-faint);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --grid-line-color: rgba(165, 180, 252, 0.04);
+
+    --elev-xs: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.25);
+    --elev-sm: 0 2px 6px rgba(0, 0, 0, 0.45), 0 8px 20px rgba(0, 0, 0, 0.35);
+    --elev-md: 0 6px 12px rgba(0, 0, 0, 0.5), 0 16px 36px rgba(0, 0, 0, 0.6);
+    --scrollbar-thumb: rgba(165, 180, 252, 0.2);
+    --scrollbar-thumb-hover: rgba(165, 180, 252, 0.36);
+
+    /* Mascot palette (Dark Mode) */
     --monkey-fur: #1c212d;
     --monkey-fur-shade: #242b3a;
     --monkey-skin-warm: #f5ebe1;
@@ -99,40 +201,247 @@
     color-scheme: dark;
   }
 
-  html.light {
+  /* ------------------------------------------------------------------------
+     2. PALETTE: Mercury Emerald (Institutional Fintech)
+     ------------------------------------------------------------------------ */
+  html.light[data-palette="emerald"] {
+    --charcoal: #f4f7f5;
+    --surface: #ffffff;
+    --surface-elevated: #ebf2ee;
+    --surface-highlight: #dce8e1;
+    --paper: #0b1914;
+    --paper-muted: #455951;
+    --paper-faint: #5c7068;
+    --line: rgba(6, 78, 59, 0.09);
+    --line-strong: rgba(6, 78, 59, 0.19);
+
+    --brand-base: #059669;
+    --brand-light: #34d399;
+    --brand-dark: #065f46;
+    --brand-tint: rgba(5, 150, 105, 0.11);
+
+    --btn-primary-fg: #ffffff;
+    --btn-primary-bg: linear-gradient(180deg, #10b981 0%, #059669 55%, #047857 100%);
+    --btn-primary-bg-hover: linear-gradient(180deg, #34d399 0%, #10b981 55%, #059669 100%);
+    --btn-primary-bg-active: linear-gradient(180deg, #047857 0%, #059669 100%);
+    --btn-primary-border: rgba(4, 120, 87, 0.45);
+    --btn-primary-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
+      inset 0 -1.5px 0 0 rgba(6, 78, 59, 0.35),
+      0 1px 3px 0 rgba(15, 23, 42, 0.1),
+      0 6px 18px -3px rgba(5, 150, 105, 0.36);
+    --btn-primary-shadow-hover:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.48),
+      inset 0 -1.5px 0 0 rgba(6, 78, 59, 0.45),
+      0 3px 8px 0 rgba(15, 23, 42, 0.14),
+      0 10px 26px -3px rgba(5, 150, 105, 0.48);
+
+    --ambient-aura: radial-gradient(ellipse 85% 48% at 50% -12%, rgba(16, 185, 129, 0.085), transparent 72%);
+    --elev-xs: 0 1px 2px rgba(6, 78, 59, 0.04), 0 1px 1px rgba(5, 150, 105, 0.03);
+    --elev-sm: 0 2px 6px rgba(6, 78, 59, 0.05), 0 8px 24px -6px rgba(5, 150, 105, 0.09);
+    --elev-md: 0 6px 14px rgba(6, 78, 59, 0.06), 0 18px 40px -10px rgba(5, 150, 105, 0.15);
+    --scrollbar-thumb: rgba(4, 120, 87, 0.18);
+    --scrollbar-thumb-hover: rgba(4, 120, 87, 0.34);
+  }
+
+  html.dark[data-palette="emerald"] {
+    --charcoal: #060d0b;
+    --surface: #0b1613;
+    --surface-elevated: #11211c;
+    --surface-highlight: #182e27;
+    --paper: #ecfdf5;
+    --paper-muted: #93b0a4;
+    --paper-faint: #759487;
+    --line: rgba(52, 211, 153, 0.12);
+    --line-strong: rgba(52, 211, 153, 0.24);
+
+    --brand-base: #10b981;
+    --brand-light: #6ee7b7;
+    --brand-dark: #059669;
+    --brand-tint: rgba(16, 185, 129, 0.16);
+
+    --btn-primary-fg: #032219;
+    --btn-primary-bg: linear-gradient(180deg, #34d399 0%, #10b981 55%, #059669 100%);
+    --btn-primary-bg-hover: linear-gradient(180deg, #6ee7b7 0%, #24c68e 55%, #10b981 100%);
+    --btn-primary-bg-active: linear-gradient(180deg, #059669 0%, #10b981 100%);
+    --btn-primary-border: rgba(110, 231, 183, 0.3);
+    --btn-primary-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+      inset 0 -1.5px 0 0 rgba(6, 78, 59, 0.5),
+      0 2px 6px 0 rgba(0, 0, 0, 0.35),
+      0 6px 20px -2px rgba(16, 185, 129, 0.42);
+    --btn-primary-shadow-hover:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1.5px 0 0 rgba(6, 78, 59, 0.55),
+      0 4px 10px 0 rgba(0, 0, 0, 0.4),
+      0 10px 28px -2px rgba(16, 185, 129, 0.55);
+
+    --ambient-aura: radial-gradient(ellipse 85% 48% at 50% -12%, rgba(16, 185, 129, 0.15), transparent 72%);
+    --scrollbar-thumb: rgba(110, 231, 183, 0.2);
+    --scrollbar-thumb-hover: rgba(110, 231, 183, 0.36);
+  }
+
+  /* ------------------------------------------------------------------------
+     3. PALETTE: Prism Velvet (Studio Violet & Obsidian)
+     ------------------------------------------------------------------------ */
+  html.light[data-palette="amethyst"] {
+    --charcoal: #f7f6fb;
+    --surface: #ffffff;
+    --surface-elevated: #f1eef9;
+    --surface-highlight: #e5dff4;
+    --paper: #161026;
+    --paper-muted: #524b69;
+    --paper-faint: #6b6384;
+    --line: rgba(88, 28, 135, 0.085);
+    --line-strong: rgba(88, 28, 135, 0.18);
+
+    --brand-base: #7c3aed;
+    --brand-light: #a78bfa;
+    --brand-dark: #5b21b6;
+    --brand-tint: rgba(124, 58, 237, 0.1);
+
+    --btn-primary-fg: #ffffff;
+    --btn-primary-bg: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 55%, #6d28d9 100%);
+    --btn-primary-bg-hover: linear-gradient(180deg, #a78bfa 0%, #8b5cf6 55%, #7c3aed 100%);
+    --btn-primary-bg-active: linear-gradient(180deg, #6d28d9 0%, #7c3aed 100%);
+    --btn-primary-border: rgba(91, 33, 182, 0.45);
+    --btn-primary-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
+      inset 0 -1.5px 0 0 rgba(76, 29, 149, 0.35),
+      0 1px 3px 0 rgba(15, 23, 42, 0.1),
+      0 6px 18px -3px rgba(124, 58, 237, 0.38);
+    --btn-primary-shadow-hover:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.48),
+      inset 0 -1.5px 0 0 rgba(76, 29, 149, 0.45),
+      0 3px 8px 0 rgba(15, 23, 42, 0.14),
+      0 10px 26px -3px rgba(124, 58, 237, 0.5);
+
+    --ambient-aura: radial-gradient(ellipse 85% 48% at 50% -12%, rgba(139, 92, 246, 0.085), transparent 72%);
+    --elev-xs: 0 1px 2px rgba(22, 16, 38, 0.04), 0 1px 1px rgba(124, 58, 237, 0.03);
+    --elev-sm: 0 2px 6px rgba(22, 16, 38, 0.05), 0 8px 24px -6px rgba(109, 40, 217, 0.09);
+    --elev-md: 0 6px 14px rgba(22, 16, 38, 0.06), 0 18px 40px -10px rgba(109, 40, 217, 0.15);
+    --scrollbar-thumb: rgba(109, 40, 217, 0.18);
+    --scrollbar-thumb-hover: rgba(109, 40, 217, 0.34);
+  }
+
+  html.dark[data-palette="amethyst"] {
+    --charcoal: #090711;
+    --surface: #110e1f;
+    --surface-elevated: #19142c;
+    --surface-highlight: #231c3d;
+    --paper: #f5f3ff;
+    --paper-muted: #a69ec2;
+    --paper-faint: #897fad;
+    --line: rgba(167, 139, 250, 0.13);
+    --line-strong: rgba(167, 139, 250, 0.25);
+
+    --brand-base: #8b5cf6;
+    --brand-light: #c4b5fd;
+    --brand-dark: #7c3aed;
+    --brand-tint: rgba(139, 92, 246, 0.17);
+
+    --btn-primary-fg: #ffffff;
+    --btn-primary-bg: linear-gradient(180deg, #a78bfa 0%, #8b5cf6 55%, #7c3aed 100%);
+    --btn-primary-bg-hover: linear-gradient(180deg, #c4b5fd 0%, #9b70fa 55%, #8b5cf6 100%);
+    --btn-primary-bg-active: linear-gradient(180deg, #7c3aed 0%, #8b5cf6 100%);
+    --btn-primary-border: rgba(196, 181, 253, 0.3);
+    --btn-primary-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1.5px 0 0 rgba(76, 29, 149, 0.5),
+      0 2px 6px 0 rgba(0, 0, 0, 0.35),
+      0 6px 20px -2px rgba(139, 92, 246, 0.45);
+    --btn-primary-shadow-hover:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+      inset 0 -1.5px 0 0 rgba(76, 29, 149, 0.55),
+      0 4px 10px 0 rgba(0, 0, 0, 0.4),
+      0 10px 28px -2px rgba(139, 92, 246, 0.58);
+
+    --ambient-aura: radial-gradient(ellipse 85% 48% at 50% -12%, rgba(139, 92, 246, 0.16), transparent 72%);
+    --scrollbar-thumb: rgba(196, 181, 253, 0.2);
+    --scrollbar-thumb-hover: rgba(196, 181, 253, 0.36);
+  }
+
+  /* ------------------------------------------------------------------------
+     4. PALETTE: GigaFlow Forge (Classic Burnt Orange)
+     ------------------------------------------------------------------------ */
+  html.light[data-palette="forge"] {
     --charcoal: #f8fafc;
     --surface: #ffffff;
     --surface-elevated: #f1f5f9;
     --surface-highlight: #e2e8f0;
-    --paper: #09090b;
-    --paper-muted: #334155;
-    --paper-faint: #475569;
-    --line: rgba(0, 0, 0, 0.08);
-    --line-strong: rgba(0, 0, 0, 0.16);
+    --paper: #0f172a;
+    --paper-muted: #475569;
+    --paper-faint: #4b5563;
+    --line: rgba(15, 23, 42, 0.09);
+    --line-strong: rgba(15, 23, 42, 0.18);
 
-    --color-charcoal: #f8fafc;
-    --color-surface: #ffffff;
-    --color-surface-elevated: #f1f5f9;
-    --color-surface-highlight: #e2e8f0;
-    --color-paper: #09090b;
-    --color-paper-muted: #334155;
-    --color-paper-faint: #475569;
-    --color-line: rgba(0, 0, 0, 0.08);
-    --color-line-strong: rgba(0, 0, 0, 0.16);
-    --grid-line-color: rgba(0, 0, 0, 0.04);
+    --brand-base: #fc6c00;
+    --brand-light: #ff9d47;
+    --brand-dark: #c2410c;
+    --brand-tint: rgba(252, 108, 0, 0.1);
 
-    /* Mascot palette — light mode flips the fur to white and lightens the
-       housing, while the backdrop disc stays dark for contrast. */
-    --monkey-fur: #ffffff;
-    --monkey-fur-shade: #e2e8f0;
-    --monkey-skin-warm: #e5e7eb;
-    --monkey-skin-cool: #e2e8f0;
-    --monkey-housing-top: #ffffff;
-    --monkey-housing-mid: #f1f5f9;
-    --monkey-housing-base: #e2e8f0;
-    --monkey-housing-border: #94a3b8;
-    --monkey-housing-shadow: rgba(15, 23, 42, 0.18);
-    color-scheme: light;
+    --btn-primary-fg: #09090b;
+    --btn-primary-bg: linear-gradient(180deg, #ff7b20 0%, #fc6c00 50%, #e65100 100%);
+    --btn-primary-bg-hover: linear-gradient(180deg, #ff8935 0%, #ff7306 50%, #ea580c 100%);
+    --btn-primary-bg-active: linear-gradient(180deg, #ea580c 0%, #fc6c00 65%, #e65600 100%);
+    --btn-primary-border: rgba(194, 65, 12, 0.4);
+    --btn-primary-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1.5px 0 0 rgba(194, 65, 12, 0.55),
+      0 1px 3px 0 rgba(0, 0, 0, 0.12),
+      0 4px 14px -1px rgba(234, 88, 12, 0.32);
+    --btn-primary-shadow-hover:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.7),
+      inset 0 -1.5px 0 0 rgba(194, 65, 12, 0.65),
+      0 3px 8px 0 rgba(0, 0, 0, 0.14),
+      0 8px 24px -2px rgba(234, 88, 12, 0.42);
+
+    --ambient-aura: none;
+    --elev-xs: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.03);
+    --elev-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --elev-md: 0 4px 10px rgba(15, 23, 42, 0.06), 0 12px 28px rgba(15, 23, 42, 0.08);
+    --scrollbar-thumb: rgba(15, 23, 42, 0.16);
+    --scrollbar-thumb-hover: rgba(15, 23, 42, 0.28);
+  }
+
+  html.dark[data-palette="forge"] {
+    --charcoal: #0a0a0a;
+    --surface: #121212;
+    --surface-elevated: #1a1a1a;
+    --surface-highlight: #222222;
+    --paper: #ffffff;
+    --paper-muted: #a3a3a3;
+    --paper-faint: #9a9a9a;
+    --line: rgba(255, 255, 255, 0.12);
+    --line-strong: rgba(255, 255, 255, 0.25);
+
+    --brand-base: #fc6c00;
+    --brand-light: #ff9d47;
+    --brand-dark: #c2410c;
+    --brand-tint: rgba(252, 108, 0, 0.1);
+
+    --btn-primary-fg: #09090b;
+    --btn-primary-bg: linear-gradient(180deg, #ff8228 0%, #fc6c00 50%, #e65600 100%);
+    --btn-primary-bg-hover: linear-gradient(180deg, #ff8f3e 0%, #ff740a 50%, #ea580c 100%);
+    --btn-primary-bg-active: linear-gradient(180deg, #ea580c 0%, #fc6c00 65%, #e65600 100%);
+    --btn-primary-border: rgba(255, 255, 255, 0.22);
+    --btn-primary-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1.5px 0 0 rgba(194, 65, 12, 0.5),
+      0 1px 2px 0 rgba(0, 0, 0, 0.2),
+      0 4px 14px -1px rgba(252, 108, 0, 0.38);
+    --btn-primary-shadow-hover:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.65),
+      inset 0 -1.5px 0 0 rgba(194, 65, 12, 0.6),
+      0 2px 6px 0 rgba(0, 0, 0, 0.2),
+      0 8px 24px -2px rgba(252, 108, 0, 0.52);
+
+    --ambient-aura: none;
+    --elev-xs: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.2);
+    --elev-sm: 0 2px 4px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+    --elev-md: 0 4px 8px rgba(0, 0, 0, 0.4), 0 12px 28px rgba(0, 0, 0, 0.5);
+    --scrollbar-thumb: rgba(255, 255, 255, 0.16);
+    --scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
   }
 
   html {
@@ -143,6 +452,8 @@
 
   body {
     background-color: var(--color-charcoal);
+    background-image: var(--ambient-aura, none);
+    background-attachment: fixed;
     color: var(--color-paper);
     font-family: var(--font-sans);
     overflow-x: hidden;
@@ -163,20 +474,19 @@
 
   ::selection {
     background-color: var(--color-brand-base);
-    color: #0a0a0a;
+    color: var(--btn-primary-fg);
   }
 
   :focus-visible {
     outline: 2px solid var(--color-brand-base);
     outline-offset: 2px;
-
   }
 
   :focus:not(:focus-visible) {
     outline: none;
   }
 
-  /* Custom Scrollbar for Dark Theme */
+  /* Custom Scrollbar (Theme-Aware) */
   ::-webkit-scrollbar {
     width: 11px;
     height: 11px;
@@ -185,12 +495,12 @@
     background: var(--color-charcoal);
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255,255,255,0.15);
+    background: var(--scrollbar-thumb, rgba(15, 23, 42, 0.16));
     border-radius: 99px;
     border: 3px solid var(--color-charcoal);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255,255,255,0.25);
+    background: var(--scrollbar-thumb-hover, rgba(15, 23, 42, 0.28));
   }
 
   select {
@@ -213,6 +523,10 @@
   letter-spacing: -0.01em;
 }
 
+@utility tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 @utility eyebrow {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -231,9 +545,6 @@
 
 /* ==========================================================================
    Motion utilities
-   Replaces the classes that used to depend on an uninstalled animation
-   plugin (animate-in / fade-in / zoom-in-95 / slide-in-*), plus the two
-   bespoke entrance helpers used on the login screen.
    ========================================================================== */
 @keyframes ui-enter {
   from {
@@ -285,15 +596,12 @@
   animation: ui-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
-/* Tailwind's outline-none removes the visible focus ring. Restore it for
-   keyboard users while keeping the utility's intent for pointer users. */
 .outline-none:focus-visible {
   outline: 2px solid var(--color-brand-base);
   outline-offset: 2px;
 }
 
-/* Theme-aware mascot: fill/stroke tokens animate so the fur flips smoothly
-   between white (light mode) and near-black (dark mode). */
+/* Theme-aware mascot transitions */
 .monkey-themed path,
 .monkey-themed rect,
 .monkey-themed circle,
@@ -303,87 +611,178 @@
 }
 
 /* ==========================================================================
-   Components (Migrating to the Reference Project's constraint model)
+   Components
    ========================================================================== */
 @layer components {
-  /* Panels and Cards (With Reference Project Geometry) */
+  /* Connected Hairline Bento Strips */
+  .bento-strip {
+    @apply bg-surface border border-line rounded-[var(--radius-panel)] overflow-hidden;
+    box-shadow: var(--card-specular, none), var(--elev-xs);
+  }
+
+  /* Panels and Cards (Crisp Architectural Hairlines + Specular Bevel) */
   .panel {
-    @apply bg-surface border border-line rounded-[var(--radius-panel)] p-6 sm:p-8;
+    @apply bg-surface border border-line rounded-[var(--radius-panel)] p-5 sm:p-6 shadow-xs;
+    box-shadow: var(--card-specular, none), var(--elev-xs);
   }
 
   .card {
-    @apply bg-surface border border-line rounded-[var(--radius-card)] p-5 transition-all duration-[160ms] ease-[var(--ease-forge)] hover:-translate-y-0.5 hover:border-brand-base/40 hover:shadow-md;
+    @apply bg-surface border border-line rounded-[var(--radius-card)] p-5 shadow-xs transition-[transform,border-color,box-shadow] duration-[160ms] ease-[var(--ease-forge)] hover:-translate-y-0.5 hover:border-brand-base/45 hover:shadow-sm;
+    box-shadow: var(--card-specular, none), var(--elev-xs);
   }
 
   /* Buttons */
   .btn {
-    @apply relative inline-flex items-center justify-center font-bold whitespace-nowrap select-none transition-all duration-[180ms] ease-[var(--ease-forge)] active:scale-[0.975] disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed outline-none cursor-pointer;
-    /* Default size fallback */
-    @apply h-11 px-5 text-sm rounded-xl gap-2 min-w-[44px];
+    @apply relative inline-flex items-center justify-center font-bold whitespace-nowrap select-none transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-[180ms] ease-[var(--ease-forge)] active:scale-[0.975] disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed outline-none cursor-pointer;
+    @apply h-10 px-4.5 text-sm rounded-lg gap-2 min-w-[44px];
   }
-  .btn-sm { @apply h-9 px-3.5 text-[13px] rounded-xl gap-1.5 min-w-[36px]; }
-  .btn-md { @apply h-11 px-5 text-sm rounded-xl gap-2 min-w-[44px]; }
-  .btn-lg { @apply h-12 px-6 text-[15px] rounded-2xl gap-2.5 min-w-[48px]; }
+  .btn-sm { @apply h-8.5 px-3 text-[13px] rounded-lg gap-1.5 min-w-[34px]; }
+  .btn-md { @apply h-10 px-4.5 text-sm rounded-lg gap-2 min-w-[44px]; }
+  .btn-lg { @apply h-11.5 px-5.5 text-[15px] rounded-xl gap-2.5 min-w-[48px]; }
 
   .btn-primary {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, #ff8228 0%, #fc6c00 50%, #e65600 100%);
-    color: #09090b !important;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.45),
-      inset 0 -1.5px 0 0 rgba(194, 65, 12, 0.5),
-      0 1px 2px 0 rgba(0, 0, 0, 0.2),
-      0 4px 14px -1px rgba(252, 108, 0, 0.38);
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg) !important;
+    border: 1px solid var(--btn-primary-border);
+    box-shadow: var(--btn-primary-shadow);
     font-weight: 700;
     letter-spacing: -0.015em;
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: linear-gradient(180deg, #ff8f3e 0%, #ff740a 50%, #ea580c 100%);
+    background: var(--btn-primary-bg-hover);
     transform: translateY(-1.5px);
-    border-color: rgba(255, 255, 255, 0.38);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.65),
-      inset 0 -1.5px 0 0 rgba(194, 65, 12, 0.6),
-      0 2px 6px 0 rgba(0, 0, 0, 0.2),
-      0 8px 24px -2px rgba(252, 108, 0, 0.52);
+    box-shadow: var(--btn-primary-shadow-hover);
   }
 
   .btn-primary:active:not(:disabled) {
     transform: translateY(0.5px) scale(0.98);
-    background: linear-gradient(180deg, #ea580c 0%, #fc6c00 65%, #e65600 100%);
+    background: var(--btn-primary-bg-active);
     box-shadow:
-      inset 0 2px 4px 0 rgba(0, 0, 0, 0.35),
-      inset 0 -0.5px 0 0 rgba(255, 255, 255, 0.1),
-      0 1px 2px 0 rgba(0, 0, 0, 0.25);
+      inset 0 2px 4px 0 rgba(0, 0, 0, 0.3),
+      0 1px 2px 0 rgba(0, 0, 0, 0.2);
   }
+
   .btn-secondary {
-    @apply bg-surface-elevated text-paper border border-line hover:border-brand-base hover:text-brand-light;
+    @apply bg-surface-elevated text-paper border border-line hover:border-brand-base hover:text-brand-dark dark:hover:text-brand-light;
   }
   .btn-ghost {
     @apply bg-transparent text-paper-muted hover:bg-surface-elevated hover:text-paper;
   }
   .btn-danger {
-    @apply bg-transparent text-danger-light border border-danger/40 hover:bg-danger-tint hover:border-danger;
+    @apply bg-transparent text-danger dark:text-danger-light border border-danger/40 hover:bg-danger-tint hover:border-danger;
   }
   .btn-danger-solid {
-    @apply bg-danger text-paper hover:bg-danger-light;
+    @apply bg-danger text-white hover:bg-red-800 dark:hover:bg-red-600;
   }
   .btn-success {
-    @apply bg-success text-white shadow-xs hover:bg-success-light disabled:hover:bg-success;
+    @apply bg-success text-white shadow-xs hover:bg-emerald-800 dark:hover:bg-emerald-600 disabled:hover:bg-success;
   }
 
   /* Badges */
   .badge {
-    @apply px-2.5 py-1 rounded-lg text-[11px] font-mono2 font-bold inline-flex items-center gap-1.5 transition-colors border;
+    @apply px-2.5 py-0.5 rounded-full text-[11px] leading-5 font-mono2 font-semibold inline-flex items-center gap-1.5 transition-[background-color,border-color,color] duration-150 border whitespace-nowrap tabular-nums;
   }
   .badge-default { @apply bg-surface-elevated border-line text-paper-muted; }
-  .badge-brand { @apply bg-brand-tint border-brand-base/30 text-brand-light; }
-  .badge-success { @apply bg-success-tint border-success/30 text-success-light; }
-  .badge-warning { @apply bg-warning-tint border-warning/30 text-warning-light; }
-  .badge-danger { @apply bg-danger-tint border-danger/30 text-danger-light; }
+  .badge-brand { @apply bg-brand-tint border-brand-base/30 text-brand-dark dark:text-brand-light; }
+  .badge-success { @apply bg-success-tint border-success/30 text-success dark:text-success-light; }
+  .badge-warning { @apply bg-warning-tint border-warning/30 text-warning dark:text-warning-light; }
+  .badge-danger { @apply bg-danger-tint border-danger/30 text-danger dark:text-danger-light; }
+
+  /* Standardized Escrow FSM State Pills */
+  .badge-fsm-awaiting {
+    background-color: #fffbeb;
+    border-color: rgba(217, 119, 6, 0.35);
+    color: #92400e;
+  }
+  .badge-fsm-funded {
+    background-color: #eef2ff;
+    border-color: rgba(79, 70, 229, 0.3);
+    color: #3730a3;
+  }
+  .badge-fsm-progress {
+    background-color: #ecfeff;
+    border-color: rgba(8, 145, 178, 0.3);
+    color: #155e75;
+  }
+  .badge-fsm-submitted {
+    background-color: #f5f3ff;
+    border-color: rgba(124, 58, 237, 0.3);
+    color: #5b21b6;
+  }
+  .badge-fsm-approved {
+    background-color: #ecfdf5;
+    border-color: rgba(5, 150, 105, 0.3);
+    color: #065f46;
+  }
+  .badge-fsm-released {
+    background-color: #f0fdf4;
+    border-color: rgba(22, 163, 74, 0.32);
+    color: #166534;
+  }
+  .badge-fsm-disputed {
+    background-color: #fef2f2;
+    border-color: rgba(220, 38, 38, 0.32);
+    color: #991b1b;
+  }
+  .badge-fsm-timeout {
+    background-color: #fff7ed;
+    border-color: rgba(234, 88, 12, 0.35);
+    color: #9a3412;
+  }
+  .badge-fsm-refunded {
+    background-color: #f1f5f9;
+    border-color: rgba(100, 116, 139, 0.3);
+    color: #334155;
+  }
+}
+
+html.dark .badge-fsm-awaiting {
+  background-color: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.32);
+  color: #fcd34d;
+}
+html.dark .badge-fsm-funded {
+  background-color: rgba(99, 102, 241, 0.14);
+  border-color: rgba(129, 140, 248, 0.32);
+  color: #a5b4fc;
+}
+html.dark .badge-fsm-progress {
+  background-color: rgba(6, 182, 212, 0.14);
+  border-color: rgba(34, 211, 238, 0.3);
+  color: #67e8f9;
+}
+html.dark .badge-fsm-submitted {
+  background-color: rgba(139, 92, 246, 0.14);
+  border-color: rgba(167, 139, 250, 0.32);
+  color: #c4b5fd;
+}
+html.dark .badge-fsm-approved {
+  background-color: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.3);
+  color: #6ee7b7;
+}
+html.dark .badge-fsm-released {
+  background-color: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.32);
+  color: #86efac;
+}
+html.dark .badge-fsm-disputed {
+  background-color: rgba(239, 68, 68, 0.15);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+}
+html.dark .badge-fsm-timeout {
+  background-color: rgba(252, 108, 0, 0.16);
+  border-color: rgba(255, 157, 71, 0.36);
+  color: #fdba74;
+}
+html.dark .badge-fsm-refunded {
+  background-color: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -401,12 +800,8 @@
 
 /* ==========================================================================
    Light Mode Text Contrast Fallback & WCAG AA/AAA Readability System
-   Ensures text-white inside light mode renders in readable dark ink (#09090b),
-   while preserving white text on solid buttons, badges, and dark containers.
-   Also maps pastel badge and status utility colors to rich high-contrast tones.
    ========================================================================== */
 
-/* 1. Global text-white safety fallback for light mode (excluding dark surfaces and colored buttons) */
 html.light .text-white:not(.btn-primary):not(.btn-primary *):not(.btn-success):not(.btn-success *):not(.btn-danger-solid):not(.btn-danger-solid *):not([class*="bg-emerald-6"]):not([class*="bg-emerald-6"] *):not([class*="bg-red-6"]):not([class*="bg-red-6"] *):not([class*="bg-blue-6"]):not([class*="bg-blue-6"] *):not([class*="bg-[#0"]):not([class*="bg-[#0"] *):not([class*="bg-[#1"]):not([class*="bg-[#1"] *):not([class*="bg-black"]):not([class*="bg-black"] *),
 html.light .text-zinc-100:not(.btn-primary):not(.btn-primary *):not([class*="bg-black"]):not([class*="bg-black"] *),
 html.light .text-zinc-200:not(.btn-primary):not(.btn-primary *):not([class*="bg-black"]):not([class*="bg-black"] *),
@@ -414,34 +809,11 @@ html.light .text-slate-100:not(.btn-primary):not(.btn-primary *):not([class*="bg
   color: var(--color-paper) !important;
 }
 
-/* 2. Primary Button Styling in Light Mode */
-html.light .btn-primary {
-  background: linear-gradient(180deg, #ff7b20 0%, #fc6c00 50%, #e65100 100%);
-  color: #09090b !important;
-  border: 1px solid rgba(194, 65, 12, 0.4);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
-    inset 0 -1.5px 0 0 rgba(194, 65, 12, 0.55),
-    0 1px 3px 0 rgba(0, 0, 0, 0.12),
-    0 4px 14px -1px rgba(234, 88, 12, 0.32);
-}
-
-html.light .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #ff8935 0%, #ff7306 50%, #ea580c 100%);
-  border-color: rgba(194, 65, 12, 0.55);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.7),
-    inset 0 -1.5px 0 0 rgba(194, 65, 12, 0.65),
-    0 3px 8px 0 rgba(0, 0, 0, 0.14),
-    0 8px 24px -2px rgba(234, 88, 12, 0.42);
-}
-
 html.light .btn-primary *,
-html.light [class*="bg-brand-base"]:not(.badge):not(.badge *):not(button *) {
-  color: #09090b !important;
+html.dark .btn-primary * {
+  color: var(--btn-primary-fg) !important;
 }
 
-/* 3. Solid colored buttons with dark backing retain crisp white text */
 html.light .btn-success,
 html.light .btn-success *,
 html.light .btn-danger-solid,
@@ -455,11 +827,10 @@ html.light [class*="bg-blue-600"] * {
   color: #ffffff !important;
 }
 
-/* 4. Light mode high-contrast status tokens & badges (WCAG 4.5:1+ compliant) */
 html.light .badge-brand {
-  background-color: rgba(252, 108, 0, 0.12);
-  border-color: rgba(252, 108, 0, 0.35);
-  color: var(--color-brand-dark) !important;
+  background-color: var(--brand-tint);
+  border-color: color-mix(in srgb, var(--brand-base) 35%, transparent);
+  color: var(--brand-dark) !important;
 }
 
 html.light .badge-success {
@@ -480,9 +851,8 @@ html.light .badge-danger {
   color: var(--color-danger) !important;
 }
 
-/* 5. Map brand and pastel text utilities to rich dark semantic colors in light mode (WCAG AA/AAA) */
-html.light .text-brand-base { color: var(--color-brand-dark) !important; }
-html.light .text-brand-light { color: var(--color-brand-dark) !important; }
+html.light .text-brand-base { color: var(--brand-dark) !important; }
+html.light .text-brand-light { color: var(--brand-dark) !important; }
 html.light .text-success-light { color: var(--color-success) !important; }
 html.light .text-warning-light { color: var(--color-warning) !important; }
 html.light .text-danger-light { color: var(--color-danger) !important; }
@@ -514,9 +884,6 @@ html.light .text-teal-500 { color: #0f766e !important; }
 html.light .text-red-400,
 html.light .text-red-500 { color: var(--color-danger) !important; }
 
-/* 6. Ensure text-charcoal utility always renders dark ink in light mode */
 html.light .text-charcoal {
-  color: #09090b !important;
+  color: var(--paper) !important;
 }
-
-

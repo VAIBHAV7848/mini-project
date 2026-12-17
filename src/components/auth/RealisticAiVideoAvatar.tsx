@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Sparkles, CheckCircle2, Shield } from 'lucide-react';
+import { Bot, Pause, Play } from 'lucide-react';
 
 export type VideoAvatarState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'working';
 
@@ -28,108 +28,122 @@ const STATE_MESSAGES: Record<VideoAvatarState, string> = {
   speaking: 'AI Guardian: Identity authenticated! Welcome.',
 };
 
-export function RealisticAiVideoAvatar({
+export const RealisticAiVideoAvatar = React.memo(function RealisticAiVideoAvatar({
   state = 'idle',
   size = 220,
   className = '',
   caption,
 }: RealisticAiVideoAvatarProps) {
-  const [activeState, setActiveState] = useState<VideoAvatarState>(state);
-  const videoRefs = useRef<Record<VideoAvatarState, HTMLVideoElement | null>>({
-    idle: null,
-    listening: null,
-    thinking: null,
-    working: null,
-    speaking: null,
-  });
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoEnabled, setVideoEnabled] = useState(true);
+  const [videoError, setVideoError] = useState(false);
 
-  // Handle smooth state transitions and play active clip
+  // Respect prefers-reduced-motion automatically so low-power or reduced-motion browsers stay static
   useEffect(() => {
-    setActiveState(state);
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches) {
+      setVideoEnabled(false);
+    }
+    const handleChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setVideoEnabled(false);
+    };
+    mq.addEventListener?.('change', handleChange);
+    return () => mq.removeEventListener?.('change', handleChange);
+  }, []);
 
-    const activeVideo = videoRefs.current[state];
-    if (activeVideo) {
-      activeVideo.currentTime = 0;
-      activeVideo.play().catch(() => {
-        // Handle browser autoplay policy restrictions gracefully
+  // Sync single active <video> playback without preloading all 5 clips simultaneously
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl || !videoEnabled || videoError) return;
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        videoEl.pause();
+      } else {
+        void videoEl.play().catch(() => {});
+      }
+    };
+
+    if (!document.hidden) {
+      void videoEl.play().catch(() => {
+        // Autoplay restriction handled gracefully via poster fallback
       });
     }
 
-    // Pause non-active videos after crossfade duration (350ms) to save CPU/GPU cycles
-    const timer = setTimeout(() => {
-      Object.entries(videoRefs.current).forEach(([key, video]) => {
-        if (key !== state && video) {
-          video.pause();
-        }
-      });
-    }, 400);
-
+    document.addEventListener('visibilitychange', handleVisibility);
     return () => {
-      clearTimeout(timer);
-      Object.values(videoRefs.current).forEach((video) => {
-        if (video) video.pause();
-      });
+      document.removeEventListener('visibilitychange', handleVisibility);
+      videoEl.pause();
     };
-  }, [state]);
+  }, [state, videoEnabled, videoError]);
+
+  const showStaticFallback = !videoEnabled || videoError;
 
   return (
     <div className={`flex flex-col items-center justify-center select-none ${className}`}>
       {/* Outer Housing Container */}
-      <div className="relative p-2.5 rounded-full bg-gradient-to-b from-[#1c212c] via-[#12151b] to-[#0a0c10] border-2 border-[#2b3345] shadow-[0_16px_50px_rgba(0,0,0,0.9)]">
-        {/* Ambient Laser Orange Pulse Ring */}
+      <div className="relative p-2 rounded-full bg-surface-elevated border border-line-strong shadow-sm">
+        {/* Lightweight Composited Ring Accent */}
         <div
-          className={`absolute inset-0 rounded-full blur-xl pointer-events-none transition-all duration-500 ${
-            activeState === 'thinking'
-              ? 'bg-[#fc6c00]/35 scale-110 animate-pulse'
-              : activeState === 'speaking'
-              ? 'bg-[#4ade80]/30 scale-105'
-              : activeState === 'working'
-              ? 'bg-[#ff9d47]/25 scale-100'
-              : 'bg-[#fc6c00]/15'
+          className={`pointer-events-none absolute -inset-1 rounded-full border transition-opacity duration-300 ${
+            state === 'thinking'
+              ? 'border-brand-base/60 opacity-100'
+              : state === 'speaking'
+              ? 'border-emerald-500/60 opacity-100'
+              : 'border-brand-base/25 opacity-70'
           }`}
         />
 
-        {/* Video Circle Mask */}
+        {/* Video Circle Mask — mounts ONLY a single active <video> or static poster */}
         <div
           style={{ width: size, height: size }}
-          className="relative rounded-full overflow-hidden border border-[#fc6c00]/40 shadow-inner bg-[#0a0c10]"
+          className="relative rounded-full overflow-hidden border border-line-strong bg-[#0a0c10]"
         >
-          {(Object.keys(CLIPS) as VideoAvatarState[]).map((clipKey) => (
+          {showStaticFallback ? (
+            <img
+              src="/avatar/poster.jpg"
+              alt="AI Security Guardian Avatar"
+              className="w-full h-full object-cover"
+            />
+          ) : (
             <video
-              key={clipKey}
-              ref={(el) => {
-                videoRefs.current[clipKey] = el;
-              }}
-              src={CLIPS[clipKey]}
+              ref={videoRef}
+              src={CLIPS[state]}
               poster="/avatar/poster.jpg"
               muted
               loop
               playsInline
-              preload={clipKey === 'idle' ? 'auto' : 'metadata'}
+              preload="metadata"
               aria-hidden="true"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                opacity: clipKey === activeState ? 1 : 0,
-                transition: 'opacity 350ms ease-in-out',
-                pointerEvents: 'none',
-              }}
+              onError={() => setVideoError(true)}
+              className="w-full h-full object-cover pointer-events-none"
             />
-          ))}
+          )}
 
           {/* Precision Crosshair HUD Overlay */}
-          <div className="absolute inset-0 pointer-events-none border border-[#fc6c00]/20 rounded-full" />
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 w-4 h-[1px] bg-[#fc6c00]/40 pointer-events-none" />
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-4 h-[1px] bg-[#fc6c00]/40 pointer-events-none" />
+          <div className="absolute inset-0 pointer-events-none border border-brand-base/20 rounded-full" />
         </div>
 
-        {/* Floating Verified AI Badge */}
-        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#12151b] border border-[#fc6c00]/50 text-[10px] font-mono text-[#ff9d47] flex items-center gap-1 shadow-md whitespace-nowrap">
-          <Bot className="w-3 h-3 text-[#fc6c00]" />
-          <span>REACT-AI-AVATAR</span>
+        {/* Floating Verified AI Badge + Lightweight Video Fallback Toggle */}
+        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-surface border border-line-strong px-2.5 py-0.5 shadow-xs whitespace-nowrap">
+          <Bot className="w-3 h-3 text-brand-base shrink-0" aria-hidden="true" />
+          <span className="text-[10px] font-mono2 font-semibold text-paper">AI-AVATAR</span>
+          {!videoError && (
+            <button
+              type="button"
+              onClick={() => setVideoEnabled((prev) => !prev)}
+              aria-label={videoEnabled ? 'Pause avatar video for static mode' : 'Play avatar video'}
+              title={videoEnabled ? 'Switch to lightweight static mode' : 'Enable live video mode'}
+              className="ml-1 pl-1.5 border-l border-line text-paper-muted hover:text-paper cursor-pointer inline-flex items-center"
+            >
+              {videoEnabled ? (
+                <Pause className="w-2.5 h-2.5" aria-hidden="true" />
+              ) : (
+                <Play className="w-2.5 h-2.5" aria-hidden="true" />
+              )}
+            </button>
+          )}
         </div>
       </div>
 
@@ -137,23 +151,20 @@ export function RealisticAiVideoAvatar({
       <div
         role="status"
         aria-live="polite"
-        className="mt-4 px-3.5 py-1.5 rounded-full bg-[#12151b] border border-[#242934] text-xs font-mono text-[#ff9d47] flex items-center gap-2 shadow-sm"
+        className="mt-5 px-3.5 py-1.5 rounded-full bg-surface-elevated border border-line text-xs font-mono2 text-paper-muted flex items-center gap-2 shadow-xs"
       >
         <span
-          className={`w-2 h-2 rounded-full ${
-            activeState === 'thinking'
-              ? 'bg-[#fc6c00] animate-ping'
-              : activeState === 'speaking'
-              ? 'bg-[#4ade80]'
-              : activeState === 'working'
-              ? 'bg-[#ff9d47] animate-pulse'
-              : activeState === 'listening'
-              ? 'bg-[#ff9d47]'
-              : 'bg-[#fc6c00]'
+          className={`w-2 h-2 rounded-full shrink-0 ${
+            state === 'speaking'
+              ? 'bg-emerald-500'
+              : state === 'thinking' || state === 'working'
+              ? 'bg-brand-base animate-pulse'
+              : 'bg-brand-base/75'
           }`}
+          aria-hidden="true"
         />
-        <span>{caption || STATE_MESSAGES[activeState]}</span>
+        <span>{caption || STATE_MESSAGES[state]}</span>
       </div>
     </div>
   );
-}
+});

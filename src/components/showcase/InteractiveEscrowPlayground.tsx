@@ -223,7 +223,7 @@ export function InteractiveEscrowPlayground() {
               <button
                 type="button"
                 onClick={handleDeposit}
-                className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs text-white bg-brand-base hover:bg-brand-light transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs text-brand-fg bg-brand-base hover:brightness-110 transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Lock className="w-4 h-4" />
                 Deposit ₹{milestoneAmount.toLocaleString('en-IN')} (Client Action)
@@ -329,7 +329,7 @@ export function InteractiveEscrowPlayground() {
                       <div
                         className={`w-7 h-7 rounded-lg flex items-center justify-center ${
                           isCurrent
-                            ? 'bg-brand-base text-white'
+                            ? 'bg-brand-base text-brand-fg'
                             : isPassed
                             ? 'bg-emerald-500/20 text-emerald-400'
                             : 'bg-surface text-paper-faint'
@@ -344,7 +344,7 @@ export function InteractiveEscrowPlayground() {
                     </div>
 
                     {isCurrent && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono2 font-bold bg-brand-base text-charcoal">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono2 font-bold bg-brand-base text-brand-fg">
                         ACTIVE STATE
                       </span>
                     )}

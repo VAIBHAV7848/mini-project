@@ -7,6 +7,8 @@ import {
   Check,
   Printer,
   X,
+  ExternalLink,
+  Lock,
 } from 'lucide-react';
 import { PaymentReceipt } from '@/hooks/useCashfreeCheckout';
 
@@ -17,14 +19,22 @@ interface ReceiptModalProps {
 }
 
 export function ReceiptModal({ isOpen, onClose, receipt }: ReceiptModalProps) {
-  const [copied, setCopied] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(JSON.stringify(receipt, null, 2));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopyText = async (text: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2000);
+    } catch {
+      // fallback
+    }
+  };
+
+  const handleCopyJson = () => {
+    handleCopyText(JSON.stringify(receipt, null, 2), 'json');
   };
 
   const handlePrint = () => {
@@ -44,7 +54,7 @@ export function ReceiptModal({ isOpen, onClose, receipt }: ReceiptModalProps) {
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-line bg-surface-elevated/40">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand-base flex items-center justify-center font-bold text-white text-xs shadow-xs">
+            <div className="w-8 h-8 rounded-lg bg-brand-base flex items-center justify-center font-bold text-brand-fg text-xs shadow-xs">
               GF
             </div>
             <div>
@@ -68,44 +78,88 @@ export function ReceiptModal({ isOpen, onClose, receipt }: ReceiptModalProps) {
         <div className="p-6 overflow-y-auto space-y-6">
           {/* Badge & Total */}
           <div className="text-center py-4 bg-surface-elevated rounded-2xl border border-line space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-tint border border-brand-base/30 text-brand-light font-mono2 text-[11px]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-tint border border-brand-base/30 text-brand-dark dark:text-brand-light font-mono2 text-[11px] font-bold">
               <ShieldCheck className="w-3.5 h-3.5 text-brand-base" /> Escrow Protected & Locked
             </div>
-            <p className="font-bold text-3xl text-paper">
+            <p className="font-bold text-3xl text-paper font-display tabular-nums">
               ₹{receipt.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </p>
-            <p className="text-xs font-mono2 text-brand-light">
+            <p className="text-xs font-mono2 text-brand-dark dark:text-brand-light tabular-nums">
               Equivalent to {receipt.amount.toFixed(2)} GF Tokens
             </p>
           </div>
 
           {/* Transaction Metadata Grid */}
           <div className="space-y-3 text-xs font-mono2">
-            <div className="flex justify-between py-2 border-b border-line">
-              <span className="text-paper-muted">Cashfree Order ID</span>
-              <span className="text-paper font-bold">{receipt.orderId}</span>
+            <div className="flex items-center justify-between py-2 border-b border-line">
+              <span className="text-paper-muted">Order ID</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-paper font-bold">{receipt.orderId}</span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyText(receipt.orderId, 'orderId')}
+                  className="p-1 rounded hover:bg-surface-highlight transition-colors"
+                  title="Copy Order ID"
+                >
+                  {copiedKey === 'orderId' ? (
+                    <Check className="w-3 h-3 text-success dark:text-success-light" />
+                  ) : (
+                    <Copy className="w-3 h-3 text-paper-faint" />
+                  )}
+                </button>
+              </div>
             </div>
-            <div className="flex justify-between py-2 border-b border-line">
-              <span className="text-paper-muted">Provider Reference</span>
-              <span className="text-paper">{receipt.providerReferenceId || 'CF_ACKNOWLEDGED'}</span>
+
+            <div className="flex items-center justify-between py-2 border-b border-line">
+              <span className="text-paper-muted">Bank UTR / Ref</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-paper">{receipt.providerReferenceId || 'PAY_VERIFIED'}</span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyText(receipt.providerReferenceId || '', 'ref')}
+                  className="p-1 rounded hover:bg-surface-highlight transition-colors"
+                  title="Copy reference"
+                >
+                  {copiedKey === 'ref' ? (
+                    <Check className="w-3 h-3 text-success dark:text-success-light" />
+                  ) : (
+                    <Copy className="w-3 h-3 text-paper-faint" />
+                  )}
+                </button>
+              </div>
             </div>
-            <div className="flex justify-between py-2 border-b border-line">
-              <span className="text-paper-muted">Payment Method</span>
-              <span className="text-paper">{receipt.paymentMethod || 'UPI / Gateway'}</span>
+
+            <div className="flex items-center justify-between py-2 border-b border-line">
+              <span className="text-paper-muted">Payment Rail</span>
+              <span className="text-paper">{receipt.paymentMethod || 'UPI Intent / QR'}</span>
             </div>
-            <div className="flex justify-between py-2 border-b border-line">
+
+            <div className="flex items-center justify-between py-2 border-b border-line">
               <span className="text-paper-muted">Timestamp</span>
-              <span className="text-paper">{new Date(receipt.timestamp).toUTCString()}</span>
+              <span className="text-paper tabular-nums">{new Date(receipt.timestamp).toUTCString()}</span>
             </div>
-            <div className="flex justify-between py-2 border-b border-line">
+
+            <div className="flex items-center justify-between py-2 border-b border-line">
               <span className="text-paper-muted">Contract ID</span>
               <span className="text-paper truncate max-w-[200px]">{receipt.contractId}</span>
             </div>
 
             {/* SHA-256 Ledger Hash */}
             <div className="pt-2">
-              <span className="text-[11px] uppercase tracking-wider text-paper-faint block mb-1">SHA-256 Verification Hash</span>
-              <div className="p-3 bg-surface-highlight rounded-lg border border-line break-all select-all text-[11px] text-paper-muted font-mono2">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[11px] uppercase tracking-wider text-paper-faint flex items-center gap-1">
+                  <Lock className="w-3 h-3" /> SHA-256 Verification Hash
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyText(receipt.transactionHash, 'hash')}
+                  className="text-[10px] text-brand-dark dark:text-brand-light flex items-center gap-1 hover:underline cursor-pointer"
+                >
+                  {copiedKey === 'hash' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  <span>{copiedKey === 'hash' ? 'Copied' : 'Copy Hash'}</span>
+                </button>
+              </div>
+              <div className="p-3 bg-charcoal rounded-lg border border-line break-all select-all text-[11px] text-paper-muted font-mono2">
                 {receipt.transactionHash}
               </div>
             </div>
@@ -116,16 +170,16 @@ export function ReceiptModal({ isOpen, onClose, receipt }: ReceiptModalProps) {
         <div className="p-4 border-t border-line bg-surface-elevated/40 flex items-center justify-between gap-3">
           <button
             type="button"
-            onClick={handleCopy}
-            className="py-2 px-3 rounded-lg border border-line bg-surface-elevated hover:bg-surface-highlight text-paper text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+            onClick={handleCopyJson}
+            className="btn btn-sm btn-secondary"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? 'Copied JSON' : 'Copy JSON'}</span>
+            {copiedKey === 'json' ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedKey === 'json' ? 'Copied JSON' : 'Copy JSON'}</span>
           </button>
           <button
             type="button"
             onClick={handlePrint}
-            className="py-2 px-3 rounded-lg border border-line bg-surface-elevated hover:bg-surface-highlight text-paper text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="btn btn-sm btn-secondary"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print Receipt</span>

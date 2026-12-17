@@ -186,8 +186,8 @@ export function PersonaQuickLaunchpad() {
                   onClick={() => handleLaunchPersona(persona)}
                   className={`w-full py-2.5 px-4 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
                     isLoading
-                      ? 'bg-brand-base text-charcoal opacity-80'
-                      : 'bg-surface-elevated hover:bg-brand-base text-paper hover:text-charcoal border border-line hover:border-brand-base shadow-sm'
+                      ? 'bg-brand-base text-brand-fg opacity-80'
+                      : 'bg-surface-elevated hover:bg-brand-base text-paper hover:text-brand-fg border border-line hover:border-brand-base shadow-sm'
                   }`}
                 >
                   {isLoading ? (

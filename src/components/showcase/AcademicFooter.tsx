@@ -20,7 +20,7 @@ export function AcademicFooter() {
           {/* Col 1: Platform Identity */}
           <div className="space-y-3">
             <div className="flex items-center space-x-2.5">
-              <div className="w-7 h-7 rounded-md bg-brand-base flex items-center justify-center font-display font-bold text-charcoal text-xs">
+              <div className="w-7 h-7 rounded-md bg-brand-base flex items-center justify-center font-display font-bold text-brand-fg text-xs">
                 GF
               </div>
               <span className="font-display font-bold text-paper text-base">GigaFlow Protocol</span>

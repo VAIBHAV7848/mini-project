@@ -306,7 +306,7 @@ export function UpiTopUpModal({ isOpen, onClose, onSuccess }: UpiTopUpModalProps
                       onClick={() => setAmount(preset.toString())}
                       className={`py-2 px-2 rounded-xl text-xs font-mono2 font-bold transition-all border ${
                         amount === preset.toString()
-                          ? 'bg-brand-base text-charcoal border-brand-base shadow-xs'
+                          ? 'bg-brand-base text-brand-fg border-brand-base shadow-xs'
                           : 'bg-surface-elevated hover:bg-surface-highlight text-paper border-line'
                       }`}
                     >

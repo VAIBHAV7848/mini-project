@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Landmark,
   CheckCircle2,
@@ -9,6 +9,8 @@ import {
   RefreshCw,
   Smartphone,
   CreditCard,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { useRole } from '@/components/layout/RoleContext';
 
@@ -40,8 +42,9 @@ export function AdminSettlementDashboard() {
   const [bankUtrInputs, setBankUtrInputs] = useState<Record<string, string>>({});
   const [railInputs, setRailInputs] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const fetchSettlements = async () => {
+  const fetchSettlements = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch('/api/admin/settlements', {
@@ -56,11 +59,21 @@ export function AdminSettlementDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPersona.id]);
 
   useEffect(() => {
     fetchSettlements();
-  }, []);
+  }, [fetchSettlements]);
+
+  const handleCopyText = async (text: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2000);
+    } catch {
+      // ignore
+    }
+  };
 
   const handleUtrChange = (id: string, val: string) => {
     setBankUtrInputs((prev) => ({ ...prev, [id]: val.toUpperCase() }));
@@ -75,7 +88,10 @@ export function AdminSettlementDashboard() {
     const rail = railInputs[settlement.id] || 'MANUAL_UPI';
 
     if (!utr || utr.trim().length < 8) {
-      setFeedback({ message: 'Please input a valid Bank UTR / IMPS reference before confirming payout.', type: 'error' });
+      setFeedback({
+        message: 'Please input a valid Bank UTR / IMPS reference before confirming payout.',
+        type: 'error',
+      });
       return;
     }
 
@@ -112,19 +128,22 @@ export function AdminSettlementDashboard() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-display text-lg font-bold text-paper flex items-center gap-2">
-            <Landmark className="w-5 h-5 text-brand-base" /> Freelancer Manual Payout Settlements
+          <h2 className="font-display text-base font-bold text-paper flex items-center gap-2">
+            <Landmark className="w-4 h-4 text-brand-dark dark:text-brand-light" />
+            Freelancer Manual Payout Settlements
           </h2>
-          <p className="text-xs text-paper-muted">Confirm external bank disbursements for released milestone deliverables.</p>
+          <p className="text-xs text-paper-muted">
+            Confirm external bank disbursements for released milestone deliverables.
+          </p>
         </div>
         <button
           type="button"
           onClick={fetchSettlements}
           disabled={loading}
-          className="btn btn-sm btn-ghost cursor-pointer"
+          className="btn btn-sm btn-secondary cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-brand-base' : ''}`} />
           <span>Refresh</span>
@@ -133,40 +152,46 @@ export function AdminSettlementDashboard() {
 
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-xs ${
+          className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-xs animate-in fade-in ${
             feedback.type === 'success'
-              ? 'bg-success-tint border-success/30 text-success-light'
-              : 'bg-danger-tint border-danger/30 text-danger-light'
+              ? 'bg-success-tint border-success/30 text-success dark:text-success-light'
+              : 'bg-danger-tint border-danger/30 text-danger dark:text-danger-light'
           }`}
         >
-          {feedback.type === 'success' ? <CheckCircle2 className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+          {feedback.type === 'success' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
           <span>{feedback.message}</span>
         </div>
       )}
 
       {loading && settlements.length === 0 ? (
-        <div className="py-16 flex flex-col items-center justify-center text-paper-muted bg-surface rounded-panel border border-line">
-          <Loader2 className="w-7 h-7 animate-spin text-brand-base mb-2" />
-          <p className="text-sm font-medium">Scanning pending settlement requests...</p>
+        <div className="card overflow-hidden p-0 border border-line bg-surface">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="p-4 border-b border-line flex items-center gap-4">
+              <div className="h-4 w-40 bg-surface-highlight rounded animate-pulse" />
+              <div className="h-4 w-28 bg-surface-highlight rounded animate-pulse" />
+              <div className="h-4 w-20 bg-surface-highlight rounded animate-pulse flex-1" />
+              <div className="h-8 w-24 bg-surface-highlight rounded-lg animate-pulse" />
+            </div>
+          ))}
         </div>
       ) : settlements.length === 0 ? (
-        <div className="py-12 px-6 bg-surface border border-dashed border-line rounded-panel text-center">
+        <div className="py-14 px-6 bg-surface border border-dashed border-line rounded-panel text-center">
           <CheckCircle2 className="w-8 h-8 text-paper-faint mx-auto mb-2" />
           <p className="text-sm font-bold text-paper">No Pending Settlements</p>
           <p className="text-xs text-paper-muted mt-0.5">All approved freelancer milestones are fully settled.</p>
         </div>
       ) : (
-        <div className="bg-surface border border-line rounded-panel overflow-hidden">
+        <div className="card overflow-hidden p-0 border border-line bg-surface">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-left border-collapse" aria-label="Pending Freelancer Settlements">
               <thead>
                 <tr className="border-b border-line bg-surface-elevated text-[11px] font-mono2 uppercase tracking-wider text-paper-faint">
-                  <th className="p-4">Milestone / Project</th>
-                  <th className="p-4">Freelancer Beneficiary</th>
-                  <th className="p-4">Net Payout</th>
-                  <th className="p-4">Payout Rail</th>
-                  <th className="p-4">Bank UTR / Reference</th>
-                  <th className="p-4 text-right">Confirmation</th>
+                  <th scope="col" className="p-3.5 px-4 font-semibold">Milestone / Project</th>
+                  <th scope="col" className="p-3.5 px-4 font-semibold">Freelancer Beneficiary</th>
+                  <th scope="col" className="p-3.5 px-4 font-semibold">Net Payout</th>
+                  <th scope="col" className="p-3.5 px-4 font-semibold">Payout Rail</th>
+                  <th scope="col" className="p-3.5 px-4 font-semibold">Bank UTR / Reference</th>
+                  <th scope="col" className="p-3.5 px-4 text-right font-semibold">Confirmation</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line text-xs font-mono2">
@@ -177,57 +202,71 @@ export function AdminSettlementDashboard() {
 
                   return (
                     <tr key={s.id} className="hover:bg-surface-elevated/40 transition-colors">
-                      <td className="p-4">
+                      <td className="p-3.5 px-4">
                         <p className="font-bold text-paper font-sans">{s.milestoneTitle}</p>
                         <p className="text-paper-muted text-[11px] mt-0.5 font-sans">{s.projectTitle}</p>
                       </td>
-                      <td className="p-4">
+                      <td className="p-3.5 px-4">
                         <p className="font-bold text-paper font-sans">{s.freelancerName}</p>
                         {s.beneficiaryVpa ? (
-                          <span className="badge badge-brand mt-1 inline-flex items-center gap-1">
-                            <Smartphone className="w-3 h-3" /> {s.beneficiaryVpa}
-                          </span>
+                          <div className="flex items-center gap-1 mt-1">
+                            <span className="badge badge-brand inline-flex items-center gap-1 text-[10px]">
+                              <Smartphone className="w-3 h-3" /> {s.beneficiaryVpa}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyText(s.beneficiaryVpa!, `vpa-${s.id}`)}
+                              className="p-0.5 rounded hover:bg-surface-highlight transition-colors"
+                              title="Copy VPA"
+                            >
+                              {copiedKey === `vpa-${s.id}` ? (
+                                <Check className="w-3 h-3 text-success dark:text-success-light" />
+                              ) : (
+                                <Copy className="w-3 h-3 text-paper-faint" />
+                              )}
+                            </button>
+                          </div>
                         ) : s.beneficiaryAccountMasked ? (
-                          <span className="badge badge-neutral mt-1 inline-flex items-center gap-1">
+                          <span className="badge badge-default mt-1 inline-flex items-center gap-1 text-[10px]">
                             <CreditCard className="w-3 h-3" /> A/C: {s.beneficiaryAccountMasked} ({s.beneficiaryIfsc})
                           </span>
                         ) : (
-                          <span className="text-warning-light text-[11px]">No Payout Method Set</span>
+                          <span className="text-warning dark:text-warning-light text-[11px]">No Payout Method Set</span>
                         )}
                       </td>
-                      <td className="p-4">
-                        <p className="text-base font-bold text-paper">₹{s.netDisbursed.toFixed(2)}</p>
+                      <td className="p-3.5 px-4 tabular-nums">
+                        <p className="text-sm font-bold text-paper">₹{s.netDisbursed.toFixed(2)}</p>
                         <p className="text-[10px] text-paper-faint">Fee: ₹{s.platformFee.toFixed(2)}</p>
                       </td>
-                      <td className="p-4">
+                      <td className="p-3.5 px-4">
                         <select
                           value={currentRail}
                           onChange={(e) => handleRailChange(s.id, e.target.value)}
-                          className="bg-surface-elevated border border-line focus:border-brand-base rounded-lg px-2.5 py-1 text-xs text-paper focus:outline-none"
+                          className="bg-surface-elevated border border-line focus:border-brand-base rounded-lg px-2.5 py-1 text-xs text-paper focus:outline-none cursor-pointer"
                         >
                           <option value="MANUAL_UPI">UPI Transfer</option>
                           <option value="MANUAL_IMPS">IMPS</option>
                           <option value="MANUAL_NEFT">NEFT</option>
                         </select>
                       </td>
-                      <td className="p-4">
+                      <td className="p-3.5 px-4">
                         <input
                           type="text"
                           maxLength={22}
                           value={currentUtr}
                           onChange={(e) => handleUtrChange(s.id, e.target.value)}
                           placeholder="e.g. 428190382910"
-                          className="w-48 bg-surface-elevated border border-line focus:border-brand-base rounded-lg px-2.5 py-1 text-xs text-paper placeholder-paper-faint focus:outline-none"
+                          className="w-44 bg-surface-elevated border border-line focus:border-brand-base rounded-lg px-2.5 py-1 text-xs text-paper placeholder:text-paper-faint focus:outline-none"
                         />
                       </td>
-                      <td className="p-4 text-right">
+                      <td className="p-3.5 px-4 text-right">
                         <button
                           type="button"
                           disabled={isProcessing || !currentUtr.trim()}
                           onClick={() => handleConfirmPayout(s)}
-                          className="btn btn-sm btn-primary inline-flex items-center gap-1 shadow-xs cursor-pointer"
+                          className="btn btn-sm btn-primary cursor-pointer disabled:opacity-40"
                         >
-                          {isProcessing ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                          {isProcessing ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <CheckCircle2 className="w-3 h-3 mr-1" />}
                           <span>Confirm Disbursed</span>
                         </button>
                       </td>

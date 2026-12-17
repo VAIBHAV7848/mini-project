@@ -41,12 +41,10 @@ export function DepositButton({
   const [activeReceipt, setActiveReceipt] = useState<PaymentReceipt | null>(null);
 
   const getButtonClasses = () => {
-    let base = 'inline-flex items-center justify-center font-bold transition-all rounded-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ';
-    if (variant === 'sm') base += 'py-1.5 px-3 text-xs bg-orange-500 hover:bg-orange-400 text-black ';
-    else if (variant === 'lg') base += 'py-3.5 px-6 text-base bg-orange-500 hover:bg-orange-400 text-black shadow-lg ';
-    else if (variant === 'secondary') base += 'py-2 px-4 text-sm bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-700 ';
-    else base += 'py-2.5 px-4 text-sm bg-orange-500 hover:bg-orange-400 text-black shadow-md ';
-    return `${base} ${className}`.trim();
+    if (variant === 'sm') return `btn btn-sm btn-primary ${className}`.trim();
+    if (variant === 'lg') return `btn btn-lg btn-primary ${className}`.trim();
+    if (variant === 'secondary') return `btn btn-md btn-secondary ${className}`.trim();
+    return `btn btn-md btn-primary ${className}`.trim();
   };
 
   return (

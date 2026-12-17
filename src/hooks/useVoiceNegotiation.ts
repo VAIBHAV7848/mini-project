@@ -79,9 +79,19 @@ export function useVoiceNegotiation({
   const rafRef = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const speechRef = useRef<SpeechRecognitionInstance | null>(null);
+  const uploadAbortRef = useRef<AbortController | null>(null);
   const activeSpeakerRef = useRef<{ role: SpeakerRole; name?: string }>({ role: 'CLIENT' });
+  const onTranscribedRef = useRef(onTranscribed);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    onTranscribedRef.current = onTranscribed;
+    onErrorRef.current = onError;
+  }, [onTranscribed, onError]);
 
   const cleanupMediaResources = useCallback(() => {
+    uploadAbortRef.current?.abort();
+    uploadAbortRef.current = null;
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
@@ -108,6 +118,7 @@ export function useVoiceNegotiation({
     }
     recorderRef.current = null;
     setIsRecording(false);
+    setIsTranscribing(false);
     setAudioLevels([12, 18, 22, 16, 10]);
   }, []);
 
@@ -120,9 +131,13 @@ export function useVoiceNegotiation({
   const uploadAudioForTranscription = useCallback(
     async (audioBlob: Blob, fileName: string, speakerRole: SpeakerRole, speakerName?: string) => {
       if (audioBlob.size <= 0) {
-        onError('No audio captured. Please speak for at least 1 second and try again.');
+        onErrorRef.current('No audio captured. Please speak for at least 1 second and try again.');
         return;
       }
+
+      uploadAbortRef.current?.abort();
+      const controller = new AbortController();
+      uploadAbortRef.current = controller;
 
       setIsTranscribing(true);
       try {
@@ -140,33 +155,38 @@ export function useVoiceNegotiation({
             'x-user-id': currentUserId,
           },
           body: formData,
+          signal: controller.signal,
         });
 
         const data = await res.json();
+        if (controller.signal.aborted) return;
         if (!res.ok || !data.success) {
           throw new Error(data?.error?.message || 'Groq Whisper could not transcribe the audio clip.');
         }
 
-        onTranscribed(data.data as VoiceTranscriptionTurn);
+        onTranscribedRef.current(data.data as VoiceTranscriptionTurn);
         setLiveCaptions('');
       } catch (err: unknown) {
-        onError(err instanceof Error ? err.message : 'Failed to transcribe recorded audio.');
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        onErrorRef.current(err instanceof Error ? err.message : 'Failed to transcribe recorded audio.');
       } finally {
-        setIsTranscribing(false);
+        if (!controller.signal.aborted) {
+          setIsTranscribing(false);
+        }
       }
     },
-    [proposalId, currentUserId, onTranscribed, onError]
+    [proposalId, currentUserId]
   );
 
   const startRecording = useCallback(
     async (speakerRole: SpeakerRole, speakerName?: string) => {
       if (isRecording || isTranscribing) return;
       if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-        onError('Microphone capture requires a modern browser on localhost/HTTPS. You can upload an audio file instead.');
+        onErrorRef.current('Microphone capture requires a modern browser on localhost/HTTPS. You can upload an audio file instead.');
         return;
       }
       if (typeof MediaRecorder === 'undefined') {
-        onError('MediaRecorder is unavailable in this browser. Try uploading a recorded audio file instead.');
+        onErrorRef.current('MediaRecorder is unavailable in this browser. Try uploading a recorded audio file instead.');
         return;
       }
 
@@ -284,10 +304,10 @@ export function useVoiceNegotiation({
             : err instanceof Error
               ? err.message
               : 'Unable to access microphone.';
-        onError(msg);
+        onErrorRef.current(msg);
       }
     },
-    [isRecording, isTranscribing, cleanupMediaResources, uploadAudioForTranscription, onError]
+    [isRecording, isTranscribing, cleanupMediaResources, uploadAudioForTranscription]
   );
 
   const stopAndTranscribe = useCallback(() => {

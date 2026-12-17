@@ -25,7 +25,7 @@ export default function NotFound() {
         <div className="pt-4">
           <Link
             href="/dashboard"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-brand-base text-white hover:bg-brand-light transition-colors shadow-lg shadow-brand-base/10"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-brand-base text-brand-fg hover:brightness-110 transition-colors shadow-lg shadow-brand-base/10"
           >
             <ArrowLeft className="w-4 h-4" />
             Return to Dashboard

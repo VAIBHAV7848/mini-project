@@ -318,7 +318,7 @@ export default function AuthCallbackPage() {
                 <button
                   type="button"
                   onClick={() => processOAuthCallback()}
-                  className="py-2.5 px-6 rounded-xl font-mono text-xs font-bold bg-brand-base text-charcoal hover:bg-brand-light transition-all shadow-md cursor-pointer"
+                  className="py-2.5 px-6 rounded-xl font-mono text-xs font-bold bg-brand-base text-brand-fg hover:brightness-110 transition-all shadow-md cursor-pointer"
                 >
                   Retry Verification
                 </button>

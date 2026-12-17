@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useTransition, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useTransition, useMemo, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import {
   Shield,
@@ -22,12 +23,12 @@ import {
   VolumeX,
   Server,
   CheckCircle2,
+  Video,
 } from 'lucide-react';
 import { useRole, Role } from '@/components/layout/RoleContext';
-import { MechanicalEscrowVault, VaultState } from '@/components/auth/MechanicalEscrowVault';
-import { InteractiveMonkeyAvatar } from '@/components/auth/InteractiveMonkeyAvatar';
-import { AiAvatarSecurityAgent } from '@/components/auth/AiAvatarSecurityAgent';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
+import { ThemePalettePicker } from '@/components/theme/ThemePalettePicker';
+import type { VaultState } from '@/components/auth/MechanicalEscrowVault';
 import type { VideoAvatarState as AvatarState } from '@/components/auth/RealisticAiVideoAvatar';
 import {
   playTumblerClick,
@@ -37,30 +38,64 @@ import {
   setMuted,
 } from '@/lib/vault-audio';
 
+function VisualizerPlaceholder() {
+  return (
+    <div className="flex flex-col items-center justify-center">
+      <div className="w-[220px] h-[220px] rounded-full bg-surface-elevated border border-line animate-pulse" />
+      <div className="mt-4 h-7 w-52 rounded-full bg-surface-elevated border border-line animate-pulse" />
+    </div>
+  );
+}
+
+const DynamicMonkeyAvatar = dynamic(
+  () => import('@/components/auth/InteractiveMonkeyAvatar').then((m) => m.InteractiveMonkeyAvatar),
+  { ssr: false, loading: () => <VisualizerPlaceholder /> }
+);
+
+const DynamicMechanicalVault = dynamic(
+  () => import('@/components/auth/MechanicalEscrowVault').then((m) => m.MechanicalEscrowVault),
+  { ssr: false, loading: () => <VisualizerPlaceholder /> }
+);
+
+const DynamicAiAvatarAgent = dynamic(
+  () => import('@/components/auth/AiAvatarSecurityAgent').then((m) => m.AiAvatarSecurityAgent),
+  { ssr: false, loading: () => <VisualizerPlaceholder /> }
+);
+
 const LoginTelemetryPill = React.memo(function LoginTelemetryPill() {
-  const [syncLatency, setSyncLatency] = useState(16);
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (document.hidden) return;
-      setSyncLatency(Math.floor(14 + Math.random() * 6));
-    }, 4000);
-    return () => clearInterval(interval);
+    if (typeof fetch !== 'function') return;
+    let active = true;
+    fetch('/api/telemetry')
+      .then((res) => (res?.ok ? res.json() : null))
+      .then((payload) => {
+        if (active && typeof payload?.data?.dbLatencyMs === 'number') {
+          setLatencyMs(payload.data.dbLatencyMs);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
-    <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated border border-line text-[11px] font-mono text-paper-muted">
-      <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+    <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated border border-line text-[11px] font-mono2 text-paper-muted tabular-nums">
+      <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium">
+        <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
         Session Secure
       </span>
-      <span className="text-line-strong">•</span>
-      <span className="flex items-center gap-1 text-brand-base font-medium">
-        <Server className="w-3 h-3 text-brand-base" />
-        SQLite Ledger
+      <span className="text-line-strong" aria-hidden="true">•</span>
+      <span className="flex items-center gap-1 text-brand-dark dark:text-brand-base font-medium">
+        <Server className="w-3 h-3" aria-hidden="true" />
+        Ledger Sync
       </span>
-      <span className="text-line-strong">•</span>
-      <span className="text-paper-muted tabular-nums">{syncLatency}ms</span>
+      <span className="text-line-strong" aria-hidden="true">•</span>
+      <span className="text-paper-muted tabular-nums">
+        {latencyMs !== null ? `${latencyMs.toFixed(1)} ms` : 'Ready'}
+      </span>
     </div>
   );
 });
@@ -75,6 +110,7 @@ interface PersonaProfile {
   role: Role;
   title: string;
   badgeLabel: string;
+  badgeStyle: string;
   balanceFormatted: string;
   devScore: number;
   description: string;
@@ -90,9 +126,10 @@ const PERSONA_PROFILES: PersonaProfile[] = [
     role: 'CLIENT',
     title: 'Enterprise Client',
     badgeLabel: 'Funded Client',
+    badgeStyle: 'text-blue-700 dark:text-blue-400 bg-blue-500/10 border-blue-500/30',
     balanceFormatted: '₹10,000.00',
     devScore: 50,
-    description: 'Project initiator with verified escrow funding privileges & milestone release authority.',
+    description: 'Creates contracts, locks milestone deposits, reviews SHA-256 deliverables, and authorizes payout release.',
     icon: Briefcase,
   },
   {
@@ -103,9 +140,10 @@ const PERSONA_PROFILES: PersonaProfile[] = [
     role: 'FREELANCER',
     title: 'Lead Full-Stack Dev',
     badgeLabel: 'Top Rated 92%',
+    badgeStyle: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
     balanceFormatted: '₹2,500.00',
     devScore: 92,
-    description: 'Cryptographic engineer with SHA-256 deliverable submission & milestone execution.',
+    description: 'Claims locked milestones, submits SHA-256 checksummed evidence, and handles review timeout claims.',
     icon: Code2,
   },
   {
@@ -116,9 +154,10 @@ const PERSONA_PROFILES: PersonaProfile[] = [
     role: 'REVIEWER',
     title: 'Dispute Magistrate',
     badgeLabel: 'Arbitrator',
-    balanceFormatted: 'Zero Bias (Escrow)',
+    badgeStyle: 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/30',
+    balanceFormatted: 'Escrow Neutral',
     devScore: 98,
-    description: 'Impartial judicial reviewer handling cryptographic evidence audits & binding fund rulings.',
+    description: 'Inspects frozen disputes, compares cryptographic Merkle proofs, and issues binding split or full rulings.',
     icon: Scale,
   },
   {
@@ -127,14 +166,131 @@ const PERSONA_PROFILES: PersonaProfile[] = [
     email: 'admin@escrow.local',
     password: 'Password123!',
     role: 'ADMIN',
-    title: 'Platform Lead & Settlement Officer',
+    title: 'Settlement & Audit Officer',
     badgeLabel: 'Root Authority',
-    balanceFormatted: 'Finance Vault',
+    badgeStyle: 'text-purple-700 dark:text-purple-400 bg-purple-500/10 border-purple-500/30',
+    balanceFormatted: 'Treasury Vault',
     devScore: 100,
-    description: 'Independent inspection of incoming credits, UTR correlation, deposit verification, and freelancer settlement disbursement.',
+    description: 'Verifies incoming UPI UTR deposits, dispatches freelancer payout settlements, and audits immutable ledger chains.',
     icon: ShieldCheck,
   },
 ];
+
+interface PersonaCardsColumnProps {
+  activeTab: 'credentials' | 'personas';
+  authenticatingPersonaId: string | null;
+  highlightedRole: Role | null;
+  onPersonaSignIn: (persona: PersonaProfile) => void;
+  onPersonaFill: (persona: PersonaProfile) => void;
+}
+
+const PersonaCardsColumn = React.memo(function PersonaCardsColumn({
+  activeTab,
+  authenticatingPersonaId,
+  highlightedRole,
+  onPersonaSignIn,
+  onPersonaFill,
+}: PersonaCardsColumnProps) {
+  return (
+    <div
+      className={`space-y-3 ${
+        activeTab === 'personas' ? 'block' : 'hidden lg:block'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h2 className="font-display font-bold text-sm text-paper">
+            Quick Demo Personas
+          </h2>
+          <p className="text-[11px] text-paper-muted">
+            Instant RBAC credential fill or one-click authentication
+          </p>
+        </div>
+        <span className="text-[10px] font-mono2 px-2 py-0.5 rounded bg-surface-elevated border border-line text-paper-muted font-semibold tabular-nums shrink-0">
+          4 Roles
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {PERSONA_PROFILES.map((persona) => {
+          const IconComponent = persona.icon;
+          const isLoggingIn = authenticatingPersonaId === persona.id;
+
+          return (
+            <div
+              key={persona.id}
+              className={`group rounded-xl bg-surface border p-3.5 transition-[border-color,box-shadow] duration-150 hover:border-brand-base/55 flex flex-col justify-between gap-2.5 ${
+                isLoggingIn || highlightedRole === persona.role
+                  ? 'border-brand-base ring-1 ring-brand-base shadow-xs'
+                  : 'border-line shadow-2xs'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-surface-elevated border border-line flex items-center justify-center group-hover:border-brand-base/50 transition-colors shrink-0">
+                    <IconComponent className="w-3.5 h-3.5 text-brand-dark dark:text-brand-base" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-display font-bold text-xs text-paper truncate">
+                      {persona.name}
+                    </h3>
+                    <p className="text-[10px] font-mono2 text-paper-muted truncate">
+                      {persona.email}
+                    </p>
+                  </div>
+                </div>
+                <span className={`px-1.5 py-0.5 rounded text-[9px] font-mono2 font-bold border shrink-0 ${persona.badgeStyle}`}>
+                  {persona.role}
+                </span>
+              </div>
+
+              <div className="pt-2 border-t border-line flex items-center justify-between gap-2">
+                <span className="text-[11px] font-mono2 font-semibold text-paper truncate tabular-nums">
+                  {persona.balanceFormatted}
+                </span>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    disabled={Boolean(authenticatingPersonaId)}
+                    aria-label={`Fill credentials for ${persona.name}`}
+                    onClick={() => onPersonaFill(persona)}
+                    className="px-2 py-1 rounded-md text-[10px] font-semibold bg-surface-elevated hover:bg-surface-highlight border border-line text-paper-muted hover:text-paper transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    Fill
+                  </button>
+                  <button
+                    type="button"
+                    disabled={Boolean(authenticatingPersonaId)}
+                    aria-label={`Authenticate as ${persona.name}, ${persona.title}`}
+                    onClick={() => onPersonaSignIn(persona)}
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-bold border inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50 ${
+                      isLoggingIn
+                        ? 'bg-brand-base text-brand-fg border-brand-base'
+                        : 'bg-brand-tint border-brand-base/30 text-brand-dark dark:text-brand-light hover:bg-brand-base hover:text-brand-fg'
+                    }`}
+                  >
+                    {isLoggingIn ? (
+                      <>
+                        <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                        <span>...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Sign In</span>
+                        <ArrowRight className="w-2.5 h-2.5" aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+});
 
 export default function LoginPage() {
   const router = useRouter();
@@ -147,8 +303,8 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
 
-  // Visualizer Mode: 'monkey' (Interactive Monkey Mascot), 'vault' (Mechanical Vault), or 'coder' (Interactive Coder)
-  const [visualizerMode, setVisualizerMode] = useState<'monkey' | 'vault' | 'coder'>('monkey');
+  // Visualizer Mode: 'monkey', 'vault', 'coder', or 'video' (lazy-loaded independently for locked 60fps)
+  const [visualizerMode, setVisualizerMode] = useState<'monkey' | 'vault' | 'coder' | 'video'>('monkey');
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
   const [isEmailFocused, setIsEmailFocused] = useState(false);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
@@ -164,7 +320,7 @@ export default function LoginPage() {
   const [authSuccess, setAuthSuccess] = useState(false);
   const [authTargetName, setAuthTargetName] = useState<string>('');
 
-  // Mobile view switcher & optional pre-selected role from query parameter (?role=client|freelancer|arbitrator)
+  // Mobile view switcher & optional pre-selected role (?role=...)
   const [activeTab, setActiveTab] = useState<'credentials' | 'personas'>('credentials');
   const [highlightedRole, setHighlightedRole] = useState<Role | null>(null);
 
@@ -189,8 +345,15 @@ export default function LoginPage() {
     }
   }, []);
 
-  // Compute live entropy and synthetic hash for the vault
+  // Compute live entropy and synthetic hash ONLY when Vault mode is active
   const { entropy, hashPreview } = useMemo(() => {
+    if (visualizerMode !== 'vault') {
+      return {
+        entropy: 0,
+        hashPreview: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+      };
+    }
+
     const input = `${email}:${password}`;
     if (!input || input === ':') {
       return {
@@ -212,17 +375,17 @@ export default function LoginPage() {
       entropy: computedEntropy,
       hashPreview: fullSyntheticDigest,
     };
-  }, [email, password]);
+  }, [email, password, visualizerMode]);
 
-  // Derive react-ai-avatar AvatarState from active authentication flow
+  const hasPassword = password.length > 0;
   const avatarState: AvatarState = useMemo(() => {
     if (authSuccess) return 'speaking';
     if (isFormSubmitting || authenticatingPersonaId) return 'thinking';
     if (vaultState === 'typing') {
-      return password.length > 0 ? 'working' : 'listening';
+      return hasPassword ? 'working' : 'listening';
     }
     return 'idle';
-  }, [authSuccess, isFormSubmitting, authenticatingPersonaId, vaultState, password]);
+  }, [authSuccess, isFormSubmitting, authenticatingPersonaId, vaultState, hasPassword]);
 
   const toggleSound = () => {
     const nextState = !isAudioEnabled;
@@ -234,179 +397,184 @@ export default function LoginPage() {
   };
 
   const handleInputChange = (field: 'email' | 'password', value: string) => {
+    if (errorMessage) setErrorMessage(null);
     if (field === 'email') setEmail(value);
     if (field === 'password') setPassword(value);
     playTumblerClick();
-    setVaultState('typing');
+    if (vaultState !== 'typing') {
+      setVaultState('typing');
+    }
   };
 
-  const executeLogin = async (targetEmail: string, targetPass: string, personaProfile?: PersonaProfile) => {
-    setErrorMessage(null);
-    setVaultState('verifying');
+  const executeLogin = useCallback(
+    async (targetEmail: string, targetPass: string, personaProfile?: PersonaProfile) => {
+      setErrorMessage(null);
+      setVaultState('verifying');
 
-    if (personaProfile) {
-      setAuthenticatingPersonaId(personaProfile.id);
-    } else {
-      setIsFormSubmitting(true);
-    }
-
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: targetEmail, password: targetPass }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.error?.message || 'Authentication failed. Please verify credentials.');
+      if (personaProfile) {
+        setAuthenticatingPersonaId(personaProfile.id);
+      } else {
+        setIsFormSubmitting(true);
       }
 
-      // Successful authentication
-      const user = data.data.user;
-      setAuthTargetName(user.name);
-      setAuthSuccess(true);
-      setVaultState('unlocked');
-      playVaultUnlock();
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: targetEmail, password: targetPass }),
+        });
 
-      // Synchronize role context & local storage
-      const userRole = (user.role as Role) || (personaProfile?.role ?? 'CLIENT');
-      setRole(userRole);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('activeRole', userRole);
-      }
+        const data = await response.json();
 
-      // Smooth transition to /dashboard with open-redirect guard
-      startTransition(() => {
+        if (!response.ok || !data.success) {
+          throw new Error(data.error?.message || 'Authentication failed. Please verify credentials.');
+        }
+
+        const user = data.data.user;
+        setAuthTargetName(user.name);
+        setAuthSuccess(true);
+        setVaultState('unlocked');
+        playVaultUnlock();
+
+        const userRole = (user.role as Role) || (personaProfile?.role ?? 'CLIENT');
+        setRole(userRole);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('activeRole', userRole);
+        }
+
+        startTransition(() => {
+          setTimeout(() => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const rawRedirect = urlParams.get('redirect');
+            const redirectTarget =
+              rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+                ? rawRedirect
+                : '/dashboard';
+            router.push(redirectTarget);
+          }, 700);
+        });
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Network error communicating with authentication service.';
+        setErrorMessage(msg);
+        setAuthSuccess(false);
+        setVaultState('error');
+        playVaultError();
+
         setTimeout(() => {
-          const urlParams = new URLSearchParams(window.location.search);
-          const rawRedirect = urlParams.get('redirect');
-          const redirectTarget =
-            rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
-              ? rawRedirect
-              : '/dashboard';
-          router.push(redirectTarget);
-        }, 850);
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Network error communicating with authentication service.';
-      setErrorMessage(msg);
-      setAuthSuccess(false);
-      setVaultState('error');
-      playVaultError();
-
-      setTimeout(() => {
-        setVaultState('idle');
-      }, 2000);
-    } finally {
-      setAuthenticatingPersonaId(null);
-      setIsFormSubmitting(false);
-    }
-  };
+          setVaultState('idle');
+        }, 1800);
+      } finally {
+        setAuthenticatingPersonaId(null);
+        setIsFormSubmitting(false);
+      }
+    },
+    [router, setRole]
+  );
 
   const handleCredentialsSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
-      setErrorMessage('Please enter both email and password.');
+    if (!email.trim() || !password) {
+      setErrorMessage('Please enter both your email address and password.');
       setVaultState('error');
       playVaultError();
       return;
     }
-    executeLogin(email, password);
+    executeLogin(email.trim(), password);
   };
 
-  const handlePersonaClick = (persona: PersonaProfile) => {
+  const handlePersonaSignIn = useCallback(
+    (persona: PersonaProfile) => {
+      playSwitchClick();
+      setIsPasswordFocused(false);
+      setEmail(persona.email);
+      setPassword(persona.password);
+      executeLogin(persona.email, persona.password, persona);
+    },
+    [executeLogin]
+  );
+
+  const handlePersonaFill = useCallback((persona: PersonaProfile) => {
     playSwitchClick();
+    setErrorMessage(null);
+    setHighlightedRole(persona.role);
     setIsPasswordFocused(false);
     setEmail(persona.email);
     setPassword(persona.password);
-    executeLogin(persona.email, persona.password, persona);
-  };
+    setVaultState('typing');
+    setActiveTab('credentials');
+    emailInputRef.current?.focus();
+  }, []);
 
   const applyMasterPassword = () => {
     playSwitchClick();
+    setErrorMessage(null);
     setPassword('VAIBHAV2667');
     setVaultState('typing');
   };
 
   return (
-    <div className="relative min-h-screen bg-charcoal text-paper selection:bg-brand-base selection:text-charcoal flex flex-col justify-between overflow-x-hidden font-sans transition-colors duration-200">
-      {/* Background Subtle Grid & Vignette */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.035] dark:opacity-[0.04]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-        }}
-      />
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(252,108,0,0.12),transparent_70%)]" />
+    <div className="relative min-h-screen bg-charcoal text-paper flex flex-col justify-between overflow-x-hidden font-sans transition-colors duration-200">
+      {/* Subtle Light-First Structural Grid */}
+      <div className="absolute inset-0 pointer-events-none grid-lines opacity-65" />
 
       {/* Top Header Navigation */}
-      <header className="relative z-30 border-b border-line bg-charcoal/85 backdrop-blur-md px-4 sm:px-8 py-3.5 flex items-center justify-between transition-colors">
+      <header className="relative z-30 h-14 border-b border-line bg-surface/92 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-colors">
         <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-surface-elevated border border-line flex items-center justify-center p-1 group-hover:border-brand-base transition-colors shadow-sm overflow-hidden">
+          <Link href="/" className="flex items-center gap-2.5 group rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-base">
+            <div className="w-8 h-8 rounded-lg bg-surface-elevated border border-line flex items-center justify-center p-0.5 group-hover:border-brand-base/60 transition-colors shadow-xs overflow-hidden">
               <Image
                 src="/assets/gigaflow-mark.png"
                 alt="GigaFlow Mark"
-                width={32}
-                height={32}
-                className="w-full h-full object-contain filter drop-shadow-[0_0_8px_rgba(252,108,0,0.3)]"
+                width={28}
+                height={28}
+                className="w-full h-full object-contain"
                 priority
               />
             </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-display font-black text-lg tracking-tight text-paper">
-                  Giga<span className="text-brand-base">Flow</span>
-                </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-brand-tint border border-brand-base/30 text-brand-base font-bold">
-                  ESCROW
-                </span>
-              </div>
-              <p className="text-[10px] font-mono text-paper-muted hidden sm:block">
-                High-Assurance Milestone Protocol
-              </p>
+            <div className="flex items-center gap-1.5">
+              <span className="font-display font-bold text-base tracking-tight text-paper">
+                Giga<span className="text-brand-dark dark:text-brand-base">Flow</span>
+              </span>
+              <span className="text-[9px] font-mono2 px-1.5 py-0.5 rounded bg-brand-tint border border-brand-base/30 text-brand-dark dark:text-brand-light font-bold">
+                ESCROW
+              </span>
             </div>
           </Link>
         </div>
 
-        {/* Realtime Telemetry, Audio Controls & ThemeToggle */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        {/* Realtime Telemetry, Audio Controls & Theme Controls */}
+        <div className="flex items-center gap-2">
           <LoginTelemetryPill />
 
-          {/* Procedural Audio Mute Toggle */}
           <button
             type="button"
             onClick={toggleSound}
             aria-label={isAudioEnabled ? 'Mute mechanical vault audio' : 'Unmute mechanical vault audio'}
-            className="p-2 rounded-xl bg-surface-elevated border border-line text-paper-muted hover:text-brand-base transition-colors cursor-pointer"
+            className="w-8.5 h-8.5 inline-flex items-center justify-center rounded-lg bg-surface-elevated border border-line text-paper-muted hover:text-paper hover:border-line-strong transition-colors cursor-pointer"
           >
             {isAudioEnabled ? (
-              <Volume2 className="w-4 h-4 text-brand-base" />
+              <Volume2 className="w-4 h-4 text-brand-dark dark:text-brand-base" aria-hidden="true" />
             ) : (
-              <VolumeX className="w-4 h-4 text-paper-faint" />
+              <VolumeX className="w-4 h-4 text-paper-faint" aria-hidden="true" />
             )}
           </button>
 
-          {/* Light / Dark Mode Theme Toggle */}
+          <ThemePalettePicker size="sm" />
           <ThemeToggle size="sm" />
 
           <Link
             href="/"
-            className="text-xs font-mono text-paper-muted hover:text-paper px-3 py-1.5 rounded-xl border border-transparent hover:border-line transition-all"
+            className="text-xs font-medium text-paper-muted hover:text-paper px-3 py-1.5 rounded-lg border border-line hover:border-line-strong bg-surface-elevated transition-colors"
           >
-            Back to Home
+            Home
           </Link>
         </div>
       </header>
 
-      {/* Main Authentication Arena */}
-      <main className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex-1 flex flex-col justify-center w-full">
+      {/* Split-Studio Edge-to-Edge Authentication Layout */}
+      <main className="relative z-20 flex-1 w-full grid lg:grid-cols-12">
         {/* Mobile View Toggle */}
-        <div className="lg:hidden flex items-center justify-center mb-6">
+        <div className="lg:hidden col-span-full px-4 pt-5 flex items-center justify-center">
           <div
             role="tablist"
             className="grid grid-cols-2 p-1 rounded-xl bg-surface-elevated border border-line max-w-xs w-full"
@@ -419,9 +587,9 @@ export default function LoginPage() {
                 playSwitchClick();
                 setActiveTab('credentials');
               }}
-              className={`py-2 text-xs font-mono font-bold rounded-lg transition-all ${
+              className={`py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                 activeTab === 'credentials'
-                  ? 'bg-brand-base text-charcoal shadow-md'
+                  ? 'bg-brand-base text-brand-fg shadow-xs'
                   : 'text-paper-muted hover:text-paper'
               }`}
             >
@@ -435,9 +603,9 @@ export default function LoginPage() {
                 playSwitchClick();
                 setActiveTab('personas');
               }}
-              className={`py-2 text-xs font-mono font-bold rounded-lg transition-all ${
+              className={`py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                 activeTab === 'personas'
-                  ? 'bg-brand-base text-charcoal shadow-md'
+                  ? 'bg-brand-base text-brand-fg shadow-xs'
                   : 'text-paper-muted hover:text-paper'
               }`}
             >
@@ -446,455 +614,374 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* Column 1: Interactive Security Terminal & AI Avatar (7 Cols on Desktop) */}
-          <div
-            className={`lg:col-span-7 flex flex-col gap-6 ${
-              activeTab === 'credentials' ? 'block' : 'hidden lg:flex'
-            }`}
-          >
-            <div className="relative rounded-2xl bg-surface border border-line p-6 sm:p-8 shadow-xl dark:shadow-[0_16px_50px_rgba(0,0,0,0.85)] transition-colors">
-              {/* Header Title with Status LED */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-brand-base" />
-                    <h1 className="font-display font-black text-2xl tracking-tight text-paper">
-                      Escrow Security Gateway
-                    </h1>
-                  </div>
-                  <p className="text-xs font-mono text-paper-muted mt-1">
-                    Credential verification • Local SQLite ledger
-                  </p>
-                </div>
+        {/* Left Architectural Visualizer Stage Pane */}
+        <section
+          className={`lg:col-span-5 bg-surface-elevated/45 dark:bg-[#080c17]/90 border-b lg:border-b-0 lg:border-r border-line p-6 sm:p-10 flex flex-col justify-between gap-6 ${
+            activeTab === 'credentials' ? 'flex' : 'hidden lg:flex'
+          }`}
+        >
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2 text-xs font-mono2 text-brand-dark dark:text-brand-light font-semibold">
+                <span className="w-2 h-2 rounded-full bg-brand-base animate-pulse" aria-hidden="true" />
+                <span>ZERO-TRUST GATEWAY</span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface border border-line text-[10px] font-mono2 text-paper-muted font-semibold">
+                <KeyRound className="w-3 h-3 text-brand-base" aria-hidden="true" />
+                <span>SHA-256 HMAC</span>
+              </div>
+            </div>
 
-                <div className="flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-lg bg-surface-elevated border border-line text-[11px] font-mono text-brand-base">
-                  <KeyRound className="w-3.5 h-3.5 text-brand-base" />
-                  <span>SHA-256 HMAC-Ready</span>
-                </div>
+            {/* Interactive Visualizer Selector */}
+            <div className="inline-flex flex-wrap items-center p-1 rounded-xl bg-surface border border-line gap-1 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => {
+                  playSwitchClick();
+                  setVisualizerMode('monkey');
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  visualizerMode === 'monkey'
+                    ? 'bg-brand-base text-brand-fg shadow-xs'
+                    : 'text-paper-muted hover:text-paper'
+                }`}
+              >
+                <span aria-hidden="true">🐵</span>
+                <span>Monkey Mascot</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playSwitchClick();
+                  setVisualizerMode('vault');
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  visualizerMode === 'vault'
+                    ? 'bg-brand-base text-brand-fg shadow-xs'
+                    : 'text-paper-muted hover:text-paper'
+                }`}
+              >
+                <Shield className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Vault Tumbler</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playSwitchClick();
+                  setVisualizerMode('coder');
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  visualizerMode === 'coder'
+                    ? 'bg-brand-base text-brand-fg shadow-xs'
+                    : 'text-paper-muted hover:text-paper'
+                }`}
+              >
+                <Code2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Security Coder</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playSwitchClick();
+                  setVisualizerMode('video');
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  visualizerMode === 'video'
+                    ? 'bg-brand-base text-brand-fg shadow-xs'
+                    : 'text-paper-muted hover:text-paper'
+                }`}
+              >
+                <Video className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>AI Video</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Centerpiece Sentinel Stage */}
+          <div className="py-4 flex flex-col items-center justify-center min-h-[272px]">
+            {visualizerMode === 'monkey' && (
+              <DynamicMonkeyAvatar
+                emailValue={email}
+                emailInputRef={emailInputRef}
+                isEmailFocused={isEmailFocused}
+                isPasswordFocused={isPasswordFocused}
+                isShowPassword={showPassword}
+                size={224}
+              />
+            )}
+
+            {visualizerMode === 'vault' && (
+              <DynamicMechanicalVault
+                state={vaultState}
+                hashPreview={hashPreview}
+                progress={entropy}
+              />
+            )}
+
+            {(visualizerMode === 'coder' || visualizerMode === 'video') && (
+              <DynamicAiAvatarAgent
+                state={avatarState}
+                variant={visualizerMode}
+                size={220}
+                caption={
+                  avatarState === 'working'
+                    ? 'Security Sentinel: Verifying input credentials...'
+                    : avatarState === 'thinking'
+                    ? 'Security Sentinel: Validating cryptographic signature...'
+                    : avatarState === 'speaking'
+                    ? 'Security Sentinel: Access verified! Routing to workspace...'
+                    : avatarState === 'listening'
+                    ? 'Security Sentinel: Ready for identity input'
+                    : 'Security Sentinel: Monitoring session gateway'
+                }
+              />
+            )}
+          </div>
+
+          {/* Cryptographic Isolation Spec Footer inside Stage Pane */}
+          <div className="bento-strip bg-surface grid grid-cols-3 divide-x divide-line text-center">
+            <div className="p-3">
+              <span className="text-[9px] font-mono2 uppercase text-paper-faint block">Signing</span>
+              <span className="text-xs font-bold text-paper">HMAC-SHA256</span>
+            </div>
+            <div className="p-3">
+              <span className="text-[9px] font-mono2 uppercase text-paper-faint block">Isolation</span>
+              <span className="text-xs font-bold text-paper">4-Role RBAC</span>
+            </div>
+            <div className="p-3">
+              <span className="text-[9px] font-mono2 uppercase text-paper-faint block">Guard</span>
+              <span className="text-xs font-bold text-paper">Edge Enforced</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Right Pane: Credentials Form + Compact 2x2 Quick Personas */}
+        <section className="lg:col-span-7 bg-surface/65 px-5 sm:px-10 lg:px-14 py-8 flex flex-col justify-center">
+          <div className="max-w-xl w-full mx-auto space-y-6">
+            <div className={activeTab === 'credentials' ? 'block' : 'hidden lg:block'}>
+              <div className="mb-5">
+                <h1 className="font-display font-bold text-2xl sm:text-3xl tracking-tight text-paper">
+                  Escrow Security Gateway
+                </h1>
+                <p className="text-xs sm:text-sm text-paper-muted mt-1">
+                  Sign in to access your role-isolated escrow ledger and dispute workbench
+                </p>
               </div>
 
-              {/* Mode Switcher: Interactive Monkey Mascot vs Mechanical Vault vs Interactive Coder */}
-              <div className="pt-4 pb-2 flex items-center justify-center">
-                <div className="inline-flex items-center p-1 rounded-xl bg-surface-elevated border border-line gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSwitchClick();
-                      setVisualizerMode('monkey');
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                      visualizerMode === 'monkey'
-                        ? 'bg-brand-base text-charcoal shadow-sm'
-                        : 'text-paper-muted hover:text-paper'
-                    }`}
-                  >
-                    <span>🐵</span>
-                    <span>Monkey Mascot</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSwitchClick();
-                      setVisualizerMode('vault');
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                      visualizerMode === 'vault'
-                        ? 'bg-brand-base text-charcoal shadow-sm'
-                        : 'text-paper-muted hover:text-paper'
-                    }`}
-                  >
-                    <Shield className="w-3.5 h-3.5" />
-                    <span>Mechanical Vault</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSwitchClick();
-                      setVisualizerMode('coder');
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                      visualizerMode === 'coder'
-                        ? 'bg-brand-base text-charcoal shadow-sm'
-                        : 'text-paper-muted hover:text-paper'
-                    }`}
-                  >
-                    <Code2 className="w-3.5 h-3.5" />
-                    <span>Interactive Coder</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Centerpiece: Interactive Monkey Mascot, Mechanical Escrow Vault, or Coder Avatar */}
-              <div className="py-4 flex flex-col items-center justify-center min-h-[260px]">
-                {visualizerMode === 'monkey' && (
-                  <InteractiveMonkeyAvatar
-                    emailValue={email}
-                    emailInputRef={emailInputRef}
-                    isEmailFocused={isEmailFocused}
-                    isPasswordFocused={isPasswordFocused}
-                    isShowPassword={showPassword}
-                    size={220}
-                  />
-                )}
-
-                {visualizerMode === 'vault' && (
-                  <MechanicalEscrowVault
-                    state={vaultState}
-                    hashPreview={hashPreview}
-                    progress={entropy}
-                  />
-                )}
-
-                {visualizerMode === 'coder' && (
-                  <AiAvatarSecurityAgent
-                    state={avatarState}
-                    variant="coder"
-                    size={220}
-                    caption={
-                      avatarState === 'working'
-                        ? '🧑‍💻 Security Sentinel: Typing credentials on console...'
-                        : avatarState === 'thinking'
-                        ? '🧠 Security Sentinel: Cryptographic signature verification...'
-                        : avatarState === 'speaking'
-                        ? '🎉 Security Sentinel: Access cleared! Routing to dashboard...'
-                        : avatarState === 'listening'
-                        ? '👂 Security Sentinel: Ready for authentication input'
-                        : '⚡ Security Sentinel: Monitoring institutional session channel'
-                    }
-                  />
-                )}
-              </div>
-
-              {/* Error Message Toast */}
               {errorMessage && (
                 <div
                   role="alert"
-                  className="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-300 text-xs font-mono flex items-start gap-2.5 animate-shake"
+                  className="mb-4 p-3 rounded-xl bg-danger-tint border border-danger/30 text-danger dark:text-danger-light text-xs flex items-start gap-2.5 animate-shake"
                 >
-                  <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <span className="font-bold">AUTHENTICATION REJECTED: </span>
+                    <span className="font-bold">Authentication Rejected: </span>
                     {errorMessage}
                   </div>
                 </div>
               )}
 
-              {/* Success Toast */}
               {authSuccess && (
                 <div
                   role="status"
-                  className="mb-5 p-3.5 rounded-xl bg-brand-tint border border-brand-base/40 text-brand-base text-xs font-mono flex items-center gap-2.5 animate-fadeIn"
+                  className="mb-4 p-3 rounded-xl bg-success-tint border border-success/30 text-success dark:text-success-light text-xs flex items-center gap-2.5 animate-fadeIn"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-brand-base shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <div>
-                    <span className="font-bold">ACCESS GRANTED: </span>
-                    Welcome, <span className="text-paper font-bold">{authTargetName}</span>. Entering dashboard...
+                    <span className="font-bold">Access Granted: </span>
+                    Welcome, <strong className="text-paper">{authTargetName}</strong>. Redirecting to workspace...
                   </div>
                 </div>
               )}
 
-              {/* Credentials Form */}
-              <form onSubmit={handleCredentialsSubmit} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="login-email"
-                    className="block text-xs font-mono uppercase tracking-wider text-paper-muted mb-1.5 font-semibold"
-                  >
-                    Identity Identifier / Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-paper-muted" />
-                    <input
-                      id="login-email"
-                      ref={emailInputRef}
-                      type="email"
-                      required
-                      value={email}
-                      onFocus={() => {
-                        setIsEmailFocused(true);
-                        setIsPasswordFocused(false);
-                        if (vaultState === 'idle') setVaultState('typing');
-                      }}
-                      onBlur={() => {
-                        setIsEmailFocused(false);
-                      }}
-                      onChange={(e) => handleInputChange('email', e.target.value)}
-                      placeholder="client1@escrow.local or admin@escrow.local"
-                      className="w-full pl-10 pr-4 py-2.5 bg-surface-elevated border border-line focus:border-brand-base focus:ring-1 focus:ring-brand-base rounded-xl text-sm font-mono text-paper placeholder:text-paper-faint outline-none transition-all"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
+              <form onSubmit={handleCredentialsSubmit} className="space-y-3.5" noValidate>
+                <div className="grid sm:grid-cols-2 gap-3.5">
+                  <div>
                     <label
-                      htmlFor="login-password"
-                      className="block text-xs font-mono uppercase tracking-wider text-paper-muted font-semibold"
+                      htmlFor="login-email"
+                      className="block text-xs font-semibold text-paper mb-1.5"
                     >
-                      Cryptographic Secret / Password
+                      Email Address
                     </label>
-                    {SHOW_DEMO_CREDENTIALS && (
+                    <div className="relative">
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-paper-faint" aria-hidden="true" />
+                      <input
+                        id="login-email"
+                        ref={emailInputRef}
+                        type="email"
+                        required
+                        aria-invalid={Boolean(errorMessage && !email.trim())}
+                        value={email}
+                        onFocus={() => {
+                          setIsEmailFocused(true);
+                          setIsPasswordFocused(false);
+                          if (vaultState === 'idle') setVaultState('typing');
+                        }}
+                        onBlur={() => {
+                          setIsEmailFocused(false);
+                        }}
+                        onChange={(e) => handleInputChange('email', e.target.value)}
+                        placeholder="client1@escrow.local"
+                        className="w-full pl-9 pr-3 py-2.5 bg-surface border border-line focus:border-brand-base focus:ring-2 focus:ring-brand-base/20 rounded-lg text-xs font-mono2 text-paper placeholder:text-paper-faint outline-none transition-[border-color,box-shadow] duration-150"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5 gap-2">
+                      <label
+                        htmlFor="login-password"
+                        className="block text-xs font-semibold text-paper"
+                      >
+                        Password
+                      </label>
+                      {SHOW_DEMO_CREDENTIALS && (
+                        <button
+                          type="button"
+                          onClick={applyMasterPassword}
+                          className="text-[10px] font-mono2 text-brand-dark dark:text-brand-light hover:underline cursor-pointer font-semibold"
+                        >
+                          Fill Master Key (VAIBHAV2667)
+                        </button>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-paper-faint" aria-hidden="true" />
+                      <input
+                        id="login-password"
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        aria-invalid={Boolean(errorMessage && !password)}
+                        value={password}
+                        onFocus={() => {
+                          setIsPasswordFocused(true);
+                          if (vaultState === 'idle') setVaultState('typing');
+                        }}
+                        onBlur={() => {
+                          setIsPasswordFocused(false);
+                        }}
+                        onChange={(e) => handleInputChange('password', e.target.value)}
+                        placeholder="Enter password"
+                        className="w-full pl-9 pr-11 py-2.5 bg-surface border border-line focus:border-brand-base focus:ring-2 focus:ring-brand-base/20 rounded-lg text-xs font-mono2 text-paper placeholder:text-paper-faint outline-none transition-[border-color,box-shadow] duration-150"
+                      />
                       <button
                         type="button"
-                        onClick={applyMasterPassword}
-                        className="text-[11px] font-mono text-brand-base hover:text-brand-light hover:underline cursor-pointer font-medium"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                        }}
+                        onTouchStart={(e) => {
+                          e.preventDefault();
+                        }}
+                        onClick={() => {
+                          playSwitchClick();
+                          setShowPassword(!showPassword);
+                        }}
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center rounded-lg text-paper-muted hover:text-paper hover:bg-surface-highlight transition-colors cursor-pointer"
                       >
-                        Fill Master Key (VAIBHAV2667)
+                        {showPassword ? <EyeOff className="w-3.5 h-3.5" aria-hidden="true" /> : <Eye className="w-3.5 h-3.5" aria-hidden="true" />}
                       </button>
-                    )}
-                  </div>
-                  <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-paper-muted" />
-                    <input
-                      id="login-password"
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      value={password}
-                      onFocus={() => {
-                        setIsPasswordFocused(true);
-                        if (vaultState === 'idle') setVaultState('typing');
-                      }}
-                      onBlur={() => {
-                        setIsPasswordFocused(false);
-                      }}
-                      onChange={(e) => handleInputChange('password', e.target.value)}
-                      placeholder="Enter your password"
-                      className="w-full pl-10 pr-10 py-2.5 bg-surface-elevated border border-line focus:border-brand-base focus:ring-1 focus:ring-brand-base rounded-xl text-sm font-mono text-paper placeholder:text-paper-faint outline-none transition-all"
-                    />
-                    <button
-                      type="button"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      onMouseDown={(e) => {
-                        // Prevent loss of focus on password input so arms stay covering eyes during peek
-                        e.preventDefault();
-                      }}
-                      onTouchStart={(e) => {
-                        // Prevent loss of focus on touch/mobile devices
-                        e.preventDefault();
-                      }}
-                      onClick={() => {
-                        playSwitchClick();
-                        setShowPassword(!showPassword);
-                      }}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-paper-muted hover:text-paper transition-colors cursor-pointer"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
+                    </div>
                   </div>
                 </div>
 
-                {/* Submit Action */}
-                <button
-                  type="submit"
-                  disabled={isFormSubmitting || authSuccess}
-                  className="w-full mt-2 py-3 px-4 rounded-xl font-mono font-bold text-sm bg-brand-base hover:bg-brand-light text-charcoal shadow-md hover:shadow-lg disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
-                >
-                  {isFormSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-charcoal" />
-                      <span>Authenticating Credentials...</span>
-                    </>
-                  ) : authSuccess ? (
-                    <>
-                      <CheckCircle2 className="w-4 h-4 text-charcoal" />
-                      <span>Authentication Verified</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Engage Gateway &amp; Authenticate</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </form>
-
-              {/* Google OAuth Single Sign-On */}
-              <div className="mt-4">
-                <div className="relative flex items-center justify-center my-3">
-                  <div className="border-t border-line w-full" />
-                  <span className="bg-surface px-3 text-[10px] font-mono uppercase tracking-widest text-paper-muted shrink-0">
-                    or continue with
-                  </span>
-                  <div className="border-t border-line w-full" />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    playSwitchClick();
-                    setIsGoogleSubmitting(true);
-                    const rawRedirect = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('redirect') : null;
-                    const safeTarget = rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/dashboard';
-                    window.location.href = `/api/auth/google?redirect=${encodeURIComponent(safeTarget)}`;
-                  }}
-                  disabled={isGoogleSubmitting || isFormSubmitting || authSuccess}
-                  className="w-full py-2.5 px-4 rounded-xl font-mono text-xs font-semibold bg-surface-elevated hover:bg-surface-elevated/80 border border-line hover:border-brand-base/60 text-paper flex items-center justify-center gap-2.5 transition-all shadow-sm cursor-pointer disabled:opacity-50 active:scale-[0.99]"
-                >
-                  {isGoogleSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-brand-base" />
-                      <span>Connecting to Google OAuth...</span>
-                    </>
-                  ) : (
-                    <>
-                      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-                      </svg>
-                      <span>Sign in with Google</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {/* Master Credential Footnote */}
-              {SHOW_DEMO_CREDENTIALS && (
-                <div className="mt-5 pt-4 border-t border-line flex items-center justify-between text-[11px] font-mono text-paper-muted">
-                  <span>
-                    Demo passwords: <code className="text-brand-base font-bold">Password123!</code> or{' '}
-                    <code className="text-brand-base font-bold">VAIBHAV2667</code>
-                  </span>
-                  <span className="hidden sm:inline text-paper-faint">Local demonstration build</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Column 2: 1-Click Persona Cards (5 Cols on Desktop) */}
-          <div
-            className={`lg:col-span-5 flex flex-col gap-4 ${
-              activeTab === 'personas' ? 'block' : 'hidden lg:flex'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1">
-              <div>
-                <h2 className="font-display font-bold text-lg text-paper">
-                  1-Click Role Profiles
-                </h2>
-                <p className="text-xs font-mono text-paper-muted">
-                  Select an identity to immediately test RBAC workflows
-                </p>
-              </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-elevated border border-line text-paper-muted font-bold">
-                4 Roles
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              {PERSONA_PROFILES.map((persona) => {
-                const IconComponent = persona.icon;
-                const isLoggingIn = authenticatingPersonaId === persona.id;
-
-                return (
-                  <div
-                    key={persona.id}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Authenticate as ${persona.name}, ${persona.title}`}
-                    onKeyDown={(e) => {
-                      if ((e.key === 'Enter' || e.key === ' ') && !authenticatingPersonaId) {
-                        e.preventDefault();
-                        handlePersonaClick(persona);
-                      }
-                    }}
-                    onClick={() => !authenticatingPersonaId && handlePersonaClick(persona)}
-                    className={`group relative rounded-xl bg-surface border p-4 transition-all duration-200 cursor-pointer hover:border-brand-base/60 hover:bg-surface-elevated shadow-sm hover:shadow-md focus:outline-none focus:ring-1 focus:ring-brand-base ${
-                      isLoggingIn || highlightedRole === persona.role
-                        ? 'border-brand-base ring-1 ring-brand-base'
-                        : 'border-line'
-                    }`}
+                <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                  <button
+                    type="submit"
+                    disabled={isFormSubmitting || authSuccess}
+                    className="btn btn-primary btn-md w-full"
                   >
-                    {/* Header */}
-                    <div className="flex items-start justify-between gap-3 mb-2">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-surface-elevated border border-line flex items-center justify-center group-hover:border-brand-base transition-colors">
-                          <IconComponent className="w-4 h-4 text-brand-base" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-display font-bold text-sm text-paper group-hover:text-brand-base transition-colors">
-                              {persona.name}
-                            </h3>
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-brand-tint border border-brand-base/30 text-brand-base">
-                              {persona.role}
-                            </span>
-                          </div>
-                          <p className="text-[11px] font-mono text-paper-muted">{persona.title}</p>
-                        </div>
-                      </div>
-                    </div>
+                    {isFormSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                        <span>Authenticating...</span>
+                      </>
+                    ) : authSuccess ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                        <span>Authentication Verified</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Sign In to Escrow Workspace</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
 
-                    {/* Description */}
-                    <p className="text-xs text-paper-muted leading-relaxed mb-3 line-clamp-2">
-                      {persona.description}
-                    </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSwitchClick();
+                      setIsGoogleSubmitting(true);
+                      const rawRedirect =
+                        typeof window !== 'undefined'
+                          ? new URLSearchParams(window.location.search).get('redirect')
+                          : null;
+                      const safeTarget =
+                        rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+                          ? rawRedirect
+                          : '/dashboard';
+                      window.location.href = `/api/auth/google?redirect=${encodeURIComponent(safeTarget)}`;
+                    }}
+                    disabled={isGoogleSubmitting || isFormSubmitting || authSuccess}
+                    className="btn btn-secondary btn-md w-full text-xs"
+                  >
+                    {isGoogleSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin text-brand-base" aria-hidden="true" />
+                        <span>Connecting...</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                        </svg>
+                        <span>Sign in with Google</span>
+                      </>
+                    )}
+                  </button>
+                </div>
 
-                    {/* Footer with Balance / Authority & Action */}
-                    <div className="pt-2.5 border-t border-line flex items-center justify-between text-xs font-mono">
-                      <div>
-                        <span className="text-[10px] text-paper-faint block">
-                          {persona.role === 'CLIENT' || persona.role === 'FREELANCER'
-                            ? 'Ledger Balance'
-                            : 'Authority'}
-                        </span>
-                        <span className="font-bold text-brand-base">
-                          {persona.balanceFormatted}
-                        </span>
-                      </div>
-
-                      <div
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 transition-all ${
-                          isLoggingIn
-                            ? 'bg-brand-base text-charcoal border-brand-base'
-                            : 'bg-surface-elevated text-paper border-line group-hover:border-brand-base group-hover:text-brand-base'
-                        }`}
-                      >
-                        {isLoggingIn ? (
-                          <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            <span>Unlocking</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>1-Click Enter</span>
-                            <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                          </>
-                        )}
-                      </div>
-                    </div>
+                {SHOW_DEMO_CREDENTIALS && (
+                  <div className="pt-2 flex items-center justify-between gap-2 text-[11px] font-mono2 text-paper-muted">
+                    <span>
+                      Demo passwords:{' '}
+                      <code className="text-brand-dark dark:text-brand-light font-bold">Password123!</code> or{' '}
+                      <code className="text-brand-dark dark:text-brand-light font-bold">VAIBHAV2667</code>
+                    </span>
+                    <span className="hidden sm:inline text-paper-faint">Local demonstration build</span>
                   </div>
-                );
-              })}
+                )}
+              </form>
             </div>
 
-            {/* Security Guarantee Box */}
-            <div className="mt-2 p-4 rounded-xl bg-surface-elevated border border-line text-xs font-mono text-paper-muted space-y-1.5">
-              <div className="flex items-center gap-1.5 text-paper font-bold">
-                <ShieldCheck className="w-4 h-4 text-brand-base" />
-                <span>Zero Bypass Architecture</span>
-              </div>
-              <p className="text-[11px] leading-relaxed text-paper-muted">
-                Every session is signed with HMAC-SHA256 and verified at Edge middleware. Direct deep links to protected routes (`/dashboard`, `/contracts`, `/disputes`) require cryptographic cookies.
-              </p>
+            <div className="border-t border-line pt-5">
+              <PersonaCardsColumn
+                activeTab={activeTab}
+                authenticatingPersonaId={authenticatingPersonaId}
+                highlightedRole={highlightedRole}
+                onPersonaSignIn={handlePersonaSignIn}
+                onPersonaFill={handlePersonaFill}
+              />
             </div>
           </div>
-        </div>
+        </section>
       </main>
 
       {/* Terminal Footer */}
-      <footer className="relative z-30 border-t border-line bg-charcoal/85 px-4 sm:px-8 py-3 text-center text-xs font-mono text-paper-muted flex flex-col sm:flex-row items-center justify-between gap-2 transition-colors">
-        <div>
-          © 2026 GigaFlow Protocol • High-Assurance Escrow
-        </div>
+      <footer className="relative z-30 border-t border-line bg-surface px-4 sm:px-8 py-3 text-center text-xs font-mono2 text-paper-muted flex flex-col sm:flex-row items-center justify-between gap-2 transition-colors">
+        <div>© 2026 GigaFlow Protocol · High-Assurance Escrow</div>
         <div className="flex items-center gap-3">
           <span>Engine 04 Web Terminal</span>
-          <span>•</span>
-          <span className="text-brand-base font-semibold">Multi-Engine RBAC</span>
+          <span aria-hidden="true">•</span>
+          <span className="text-brand-dark dark:text-brand-base font-semibold">Multi-Engine RBAC</span>
         </div>
       </footer>
     </div>

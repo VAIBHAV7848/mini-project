@@ -1,17 +1,17 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ShieldCheck,
   ShieldAlert,
   Upload,
-  CheckCircle2,
-  AlertTriangle,
   Fingerprint,
   Loader2,
-  FileText,
   Copy,
   Check,
+  ExternalLink,
+  X,
+  FileText,
 } from 'lucide-react';
 import { calculateFileSha256, formatBytes } from '@/lib/crypto-hash';
 
@@ -31,13 +31,20 @@ export function DeliverableInspector({
   const [file, setFile] = useState<File | null>(null);
   const [computedHash, setComputedHash] = useState<string>('');
   const [isHashing, setIsHashing] = useState<boolean>(false);
-  const [copied, setCopied] = useState<boolean>(false);
+  const [isDragActive, setIsDragActive] = useState<boolean>(false);
+  const [copiedTarget, setCopiedTarget] = useState<'expected' | 'computed' | 'url' | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const handleFileDrop = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files?.[0];
-    if (!selected) return;
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
+  const inspectFile = async (selected: File) => {
     setFile(selected);
+    setComputedHash('');
     setIsHashing(true);
     try {
       const hash = await calculateFileSha256(selected);
@@ -49,130 +56,237 @@ export function DeliverableInspector({
     }
   };
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+    await inspectFile(selected);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragActive(false);
+    const dropped = e.dataTransfer?.files?.[0];
+    if (!dropped) return;
+    await inspectFile(dropped);
+  };
+
+  const clearSelectedFile = () => {
+    setFile(null);
+    setComputedHash('');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleCopy = (text: string, target: 'expected' | 'computed' | 'url') => {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedTarget(target);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopiedTarget(null), 1500);
+  };
+
   const isMatch =
     expectedChecksum && computedHash
       ? expectedChecksum.toLowerCase() === computedHash.toLowerCase()
       : null;
 
-  const handleCopy = (text: string) => {
-    navigator.clipboard?.writeText(text).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
+  const isSafeExternalUrl =
+    typeof fileUrl === 'string' &&
+    (fileUrl.startsWith('https://') || fileUrl.startsWith('http://'));
 
   return (
-    <div className="card p-0 border border-line bg-surface overflow-hidden">
+    <div className="rounded-2xl border border-line bg-surface overflow-hidden shadow-xs">
       {/* Header */}
-      <div className="p-4 border-b border-line bg-surface-highlight/30 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="font-mono2 text-[10px] font-bold uppercase tracking-wider text-brand-base px-2 py-0.5 rounded bg-brand-base/10 border border-brand-base/20">
-            Engine 02 · Web Crypto SHA-256
+      <div className="px-4 py-3 border-b border-line bg-surface-elevated/60 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-mono2 text-[10px] font-bold uppercase tracking-wider text-brand-dark dark:text-brand-light px-2 py-0.5 rounded-md bg-brand-tint border border-brand-base/25 shrink-0">
+            Engine 02 · SHA-256
           </span>
-          <span className="text-xs text-paper font-bold">Deliverable Integrity Inspector</span>
+          <span className="text-xs text-paper font-bold truncate">
+            {milestoneTitle ? `Inspector: ${milestoneTitle}` : 'Deliverable Integrity Inspector'}
+          </span>
         </div>
         {expectedChecksum && (
-          <span className="text-[11px] font-mono2 text-paper-faint">
-            Target: {expectedChecksum.slice(0, 10)}...
+          <span className="text-[11px] font-mono2 text-paper-faint tabular-nums shrink-0">
+            Target: {expectedChecksum.slice(0, 12)}…
           </span>
         )}
       </div>
 
-      <div className="p-5 space-y-4">
-        {/* Authoritative Checksum Banner */}
+      <div className="p-4 sm:p-5 space-y-4">
+        {/* Authoritative Checksum Block */}
         {expectedChecksum && (
-          <div className="p-3.5 rounded-xl bg-charcoal border border-line-strong space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+          <div className="p-3.5 rounded-xl bg-surface-elevated border border-line space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-mono2 text-[10px] uppercase font-bold text-paper-faint flex items-center gap-1.5">
-                <Fingerprint className="w-3.5 h-3.5 text-brand-base" /> Registered Authoritative Checksum (Ledger)
+                <Fingerprint className="w-3.5 h-3.5 text-brand-base shrink-0" aria-hidden="true" />
+                Registered Authoritative Checksum
               </span>
               <button
                 type="button"
-                onClick={() => handleCopy(expectedChecksum)}
-                className="text-[10px] font-mono2 text-brand-light hover:underline flex items-center gap-1"
+                aria-label="Copy registered SHA-256 checksum"
+                onClick={() => handleCopy(expectedChecksum, 'expected')}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-line bg-surface hover:border-brand-base/50 text-[11px] font-mono2 font-semibold text-brand-dark dark:text-brand-light transition-colors cursor-pointer"
               >
-                {copied ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
-                {copied ? 'Copied' : 'Copy'}
+                {copiedTarget === 'expected' ? (
+                  <>
+                    <Check className="w-3 h-3 text-success dark:text-success-light" aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3" aria-hidden="true" />
+                    Copy
+                  </>
+                )}
               </button>
             </div>
-            <p className="font-mono2 text-xs text-brand-light break-all select-all">
+            <p className="font-mono2 text-xs text-paper bg-surface px-3 py-2 rounded-lg border border-line break-all select-all">
               {expectedChecksum}
             </p>
-            {fileName && (
-              <p className="text-[11px] text-paper-faint font-mono2">
-                Deliverable Artifact: <span className="text-paper">{fileName}</span>
-              </p>
+            {(fileName || fileUrl) && (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono2 text-paper-faint pt-0.5">
+                {fileName && (
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <FileText className="w-3.5 h-3.5 text-paper-muted shrink-0" aria-hidden="true" />
+                    <span>Artifact: <strong className="text-paper font-medium">{fileName}</strong></span>
+                  </span>
+                )}
+                {isSafeExternalUrl && fileUrl && (
+                  <a
+                    href={fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-brand-dark dark:text-brand-light hover:underline shrink-0"
+                  >
+                    <span>Source URI</span>
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
             )}
           </div>
         )}
 
-        {/* Drag and Drop Zone */}
+        {/* Interactive Drag-and-Drop Verification Zone */}
         <div>
           <label className="block text-xs font-semibold text-paper mb-2">
-            Inspect Local File Against Cryptographic Proof
+            Verify Local Deliverable Against Ledger Hash
           </label>
-          <div className="relative border-2 border-dashed border-line hover:border-brand-base rounded-xl p-5 text-center transition-colors bg-surface-elevated/50">
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragActive(true);
+            }}
+            onDragLeave={() => setIsDragActive(false)}
+            onDrop={handleDrop}
+            className={`relative border-2 border-dashed rounded-xl p-5 text-center transition-colors ${
+              isDragActive
+                ? 'border-brand-base bg-brand-tint/35'
+                : 'border-line-strong hover:border-brand-base bg-surface-elevated/50'
+            }`}
+          >
             <input
+              ref={fileInputRef}
               type="file"
-              onChange={handleFileDrop}
+              aria-label="Inspect local file SHA-256 checksum"
+              onChange={handleFileChange}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
             <div className="flex flex-col items-center justify-center gap-2 pointer-events-none">
-              <Upload className="w-6 h-6 text-brand-base" />
+              <div className="w-9 h-9 rounded-xl bg-surface border border-line flex items-center justify-center text-brand-base shadow-xs">
+                <Upload className="w-4 h-4" aria-hidden="true" />
+              </div>
               <div>
                 <p className="text-xs font-bold text-paper">
-                  {file ? file.name : 'Drop deliverable file here to inspect'}
+                  {file ? file.name : 'Drop or select file to compute SHA-256'}
                 </p>
                 <p className="text-[11px] text-paper-muted mt-0.5">
                   Computed client-side in browser memory via Web Crypto API · Zero bytes uploaded
                 </p>
               </div>
-              {file && (
-                <span className="font-mono2 text-[10px] text-brand-light px-2 py-0.5 rounded bg-brand-base/15">
-                  {formatBytes(file.size)}
-                </span>
-              )}
             </div>
           </div>
+
+          {file && (
+            <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surface-elevated border border-line text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-3.5 h-3.5 text-brand-base shrink-0" aria-hidden="true" />
+                <span className="font-medium text-paper truncate">{file.name}</span>
+                <span className="font-mono2 text-[11px] text-paper-faint tabular-nums shrink-0">
+                  {formatBytes(file.size)}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={clearSelectedFile}
+                aria-label="Clear inspected file"
+                className="p-1 rounded-md text-paper-muted hover:text-paper hover:bg-surface-highlight transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Verification Status */}
+        {/* Verification Output */}
         {isHashing && (
-          <div className="p-3 bg-charcoal border border-line rounded-xl flex items-center gap-2.5 text-xs text-brand-light font-mono2">
-            <Loader2 className="w-4 h-4 animate-spin text-brand-base shrink-0" />
+          <div className="p-3 bg-surface-elevated border border-line rounded-xl flex items-center gap-2.5 text-xs text-brand-dark dark:text-brand-light font-mono2">
+            <Loader2 className="w-4 h-4 animate-spin text-brand-base shrink-0" aria-hidden="true" />
             <span>Computing SHA-256 digest via crypto.subtle.digest...</span>
           </div>
         )}
 
         {computedHash && !isHashing && (
           <div className="space-y-3">
-            <div className="p-3 bg-charcoal border border-line-strong rounded-xl space-y-1">
-              <span className="text-[10px] font-mono2 text-paper-faint uppercase font-bold">
-                Locally Computed Digest
-              </span>
-              <p className="font-mono2 text-xs text-paper break-all select-all">{computedHash}</p>
+            <div className="p-3.5 bg-surface-elevated border border-line-strong rounded-xl space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono2 text-paper-faint uppercase font-bold">
+                  Locally Computed SHA-256 Digest
+                </span>
+                <button
+                  type="button"
+                  aria-label="Copy computed SHA-256 digest"
+                  onClick={() => handleCopy(computedHash, 'computed')}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-line bg-surface hover:border-brand-base/50 text-[11px] font-mono2 font-semibold text-brand-dark dark:text-brand-light transition-colors cursor-pointer"
+                >
+                  {copiedTarget === 'computed' ? (
+                    <>
+                      <Check className="w-3 h-3 text-success dark:text-success-light" aria-hidden="true" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3" aria-hidden="true" />
+                      Copy
+                    </>
+                  )}
+                </button>
+              </div>
+              <p className="font-mono2 text-xs text-paper bg-surface px-3 py-2 rounded-lg border border-line break-all select-all">
+                {computedHash}
+              </p>
             </div>
 
             {isMatch === true && (
-              <div className="p-3.5 rounded-xl bg-success-tint/40 border border-success text-success-light flex items-center gap-3">
-                <ShieldCheck className="w-5 h-5 shrink-0 text-success" />
+              <div className="p-3.5 rounded-xl bg-success-tint border border-success/40 text-success dark:text-success-light flex items-start gap-3">
+                <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-xs">
-                  <p className="font-bold text-paper">100% CRYPTOGRAPHIC MATCH · AUTHENTIC DELIVERABLE</p>
-                  <p className="text-paper-muted">
-                    The local file hash is identical to the immutable ledger record. No corruption or tampering
-                    detected.
+                  <p className="font-bold">100% Cryptographic Match · Authentic Deliverable</p>
+                  <p className="text-paper-muted mt-0.5">
+                    The local file checksum is identical to the immutable ledger record. Zero tampering detected.
                   </p>
                 </div>
               </div>
             )}
 
             {isMatch === false && (
-              <div className="p-3.5 rounded-xl bg-danger-tint/40 border border-danger text-danger-light flex items-center gap-3">
-                <ShieldAlert className="w-5 h-5 shrink-0 text-danger" />
+              <div className="p-3.5 rounded-xl bg-danger-tint border border-danger/40 text-danger dark:text-danger-light flex items-start gap-3">
+                <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-xs">
-                  <p className="font-bold text-paper">CHECKSUM MISMATCH · TAMPER WARNING</p>
-                  <p className="text-paper-muted">
-                    The local file does not match the registered milestone proof. The deliverable has been modified or
-                    substituted.
+                  <p className="font-bold">Checksum Mismatch · Tamper Warning</p>
+                  <p className="text-paper-muted mt-0.5">
+                    The local file digest differs from the registered milestone proof. The deliverable has been modified or substituted.
                   </p>
                 </div>
               </div>

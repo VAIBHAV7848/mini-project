@@ -13,7 +13,7 @@ export interface ReactAiAvatarCoderProps {
   caption?: string;
 }
 
-export function ReactAiAvatarCoder({
+export const ReactAiAvatarCoder = React.memo(function ReactAiAvatarCoder({
   state = 'idle',
   size = 220,
   className = '',
@@ -27,11 +27,11 @@ export function ReactAiAvatarCoder({
   const SKIN_DEEP = '#9c663f';
   const HAIR = '#1a1a1a';
   const HOODIE = '#141720';
-  const TEE = '#fc6c00'; // GigaFlow Laser Orange
-  const FRAME = '#fc6c00'; // Orange Glasses Frames
-  const BEANIE = '#fc6c00'; // Orange Beanie
-  const BEANIE_CUFF = '#e55b00';
-  const BEANIE_RIB = '#c2410c';
+  const TEE = 'var(--brand-base, #4f46e5)';
+  const FRAME = 'var(--brand-base, #4f46e5)';
+  const BEANIE = 'var(--brand-base, #4f46e5)';
+  const BEANIE_CUFF = 'var(--brand-hover, #4338ca)';
+  const BEANIE_RIB = 'var(--brand-hover, #4338ca)';
   const HEADPHONE = '#12141a';
   const HEADPHONE_PAD = '#262933';
   const BG_COLOR = '#0e1117';
@@ -47,18 +47,28 @@ export function ReactAiAvatarCoder({
   const [gaze, setGaze] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    // Random natural blink loop
-    let timeoutId: NodeJS.Timeout;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let blinkResetId: ReturnType<typeof setTimeout> | undefined;
+    let mounted = true;
     const scheduleBlink = () => {
       const nextTime = Math.random() * 3200 + 1800;
       timeoutId = setTimeout(() => {
-        setBlink(true);
-        setTimeout(() => setBlink(false), 140);
+        if (!mounted) return;
+        if (!document.hidden) {
+          setBlink(true);
+          blinkResetId = setTimeout(() => {
+            if (mounted) setBlink(false);
+          }, 140);
+        }
         scheduleBlink();
       }, nextTime);
     };
     scheduleBlink();
-    return () => clearTimeout(timeoutId);
+    return () => {
+      mounted = false;
+      if (timeoutId) clearTimeout(timeoutId);
+      if (blinkResetId) clearTimeout(blinkResetId);
+    };
   }, []);
 
   useEffect(() => {
@@ -81,12 +91,12 @@ export function ReactAiAvatarCoder({
         <div
           className={`absolute inset-0 rounded-full blur-xl pointer-events-none transition-all duration-500 ${
             thinking
-              ? 'bg-[#fc6c00]/30 scale-105 animate-pulse'
+              ? 'bg-brand-base/30 scale-105 animate-pulse'
               : working
-              ? 'bg-[#fc6c00]/25 scale-100'
+              ? 'bg-brand-base/25 scale-100'
               : speaking
               ? 'bg-[#4ade80]/20 scale-105'
-              : 'bg-[#fc6c00]/10'
+              : 'bg-brand-base/10'
           }`}
         />
 
@@ -107,13 +117,13 @@ export function ReactAiAvatarCoder({
             fill="none"
             stroke={
               thinking
-                ? '#fc6c00'
+                ? 'var(--brand-base, #4f46e5)'
                 : working
-                ? '#ff9d47'
+                ? 'var(--brand-light, #818cf8)'
                 : speaking
                 ? '#4ade80'
                 : listening
-                ? '#ff9d47'
+                ? 'var(--brand-light, #818cf8)'
                 : '#2a3040'
             }
             strokeWidth="3.5"
@@ -148,11 +158,11 @@ export function ReactAiAvatarCoder({
 
             {/* Drawstrings */}
             <g>
-              <circle cx="85" cy="152" r="1.6" fill="#fc6c00" opacity="0.6" />
-              <circle cx="115" cy="152" r="1.6" fill="#fc6c00" opacity="0.6" />
+              <circle cx="85" cy="152" r="1.6" fill="var(--brand-base, #4f46e5)" opacity="0.6" />
+              <circle cx="115" cy="152" r="1.6" fill="var(--brand-base, #4f46e5)" opacity="0.6" />
               <path
                 d="M85 153 L81 173 M115 153 L119 173"
-                stroke="#fc6c00"
+                stroke="var(--brand-base, #4f46e5)"
                 strokeWidth="1.8"
                 strokeLinecap="round"
                 fill="none"
@@ -256,7 +266,7 @@ export function ReactAiAvatarCoder({
               {/* Laptop Screen Reflection on Glasses (Flickering while working) */}
               {working && (
                 <g opacity="0.6">
-                  <path d="M74 103 L88 89 L93 89 L79 103 Z" fill="#fc6c00">
+                  <path d="M74 103 L88 89 L93 89 L79 103 Z" fill="var(--brand-base, #4f46e5)">
                     <animate
                       attributeName="opacity"
                       values="0.6;0.2;0.7;0.3;0.6"
@@ -264,7 +274,7 @@ export function ReactAiAvatarCoder({
                       repeatCount="indefinite"
                     />
                   </path>
-                  <path d="M110 103 L124 89 L129 89 L115 103 Z" fill="#fc6c00">
+                  <path d="M110 103 L124 89 L129 89 L115 103 Z" fill="var(--brand-base, #4f46e5)">
                     <animate
                       attributeName="opacity"
                       values="0.6;0.25;0.65;0.2;0.6"
@@ -362,13 +372,13 @@ export function ReactAiAvatarCoder({
 
                 {/* Laptop Lid with GigaFlow GF Logo Sticker */}
                 <path d="M60 182 L74 138 L126 138 L138 182 Z" fill="#1c212c" stroke="#10131a" strokeWidth="1.5" />
-                <path d="M74 138 L126 138" stroke="#fc6c00" strokeWidth="2" />
-                <circle cx="100" cy="160" r="7" fill="#fc6c00" />
+                <path d="M74 138 L126 138" stroke="var(--brand-base, #4f46e5)" strokeWidth="2" />
+                <circle cx="100" cy="160" r="7" fill="var(--brand-base, #4f46e5)" />
                 <text
                   x="100"
                   y="163"
                   textAnchor="middle"
-                  fill="#000000"
+                  fill="var(--btn-primary-fg, #ffffff)"
                   fontSize="7"
                   fontFamily="monospace"
                   fontWeight="bold"
@@ -382,10 +392,10 @@ export function ReactAiAvatarCoder({
           {/* Thought Bubble (when thinking) */}
           {thinking && (
             <g id="ai-thought-bubble">
-              <circle cx="154" cy="50" r="4" fill="#1c212c" stroke="#fc6c00" strokeWidth="1.5" />
-              <circle cx="168" cy="38" r="5.5" fill="#1c212c" stroke="#fc6c00" strokeWidth="1.5" />
-              <circle cx="184" cy="24" r="8" fill="#1c212c" stroke="#fc6c00" strokeWidth="2" />
-              <text x="184" y="27" textAnchor="middle" fill="#fc6c00" fontSize="9">
+              <circle cx="154" cy="50" r="4" fill="#1c212c" stroke="var(--brand-base, #4f46e5)" strokeWidth="1.5" />
+              <circle cx="168" cy="38" r="5.5" fill="#1c212c" stroke="var(--brand-base, #4f46e5)" strokeWidth="1.5" />
+              <circle cx="184" cy="24" r="8" fill="#1c212c" stroke="var(--brand-base, #4f46e5)" strokeWidth="2" />
+              <text x="184" y="27" textAnchor="middle" fill="var(--brand-base, #4f46e5)" fontSize="9">
                 🔒
               </text>
             </g>
@@ -395,16 +405,16 @@ export function ReactAiAvatarCoder({
 
       {/* State Caption Pill */}
       {caption && (
-        <div className="mt-3 px-3 py-1 rounded-full bg-[#12151b] border border-[#242934] text-[11px] font-mono text-[#ff9d47] flex items-center gap-1.5 shadow-sm">
+        <div className="mt-3 px-3 py-1 rounded-full bg-[#12151b] border border-[#242934] text-[11px] font-mono text-brand-light flex items-center gap-1.5 shadow-sm">
           <span
             className={`w-2 h-2 rounded-full ${
               thinking
-                ? 'bg-[#fc6c00] animate-ping'
+                ? 'bg-brand-base animate-ping'
                 : working
-                ? 'bg-[#ff9d47] animate-pulse'
+                ? 'bg-brand-light animate-pulse'
                 : speaking
                 ? 'bg-[#4ade80]'
-                : 'bg-[#fc6c00]'
+                : 'bg-brand-base'
             }`}
           />
           <span>{caption}</span>
@@ -412,4 +422,4 @@ export function ReactAiAvatarCoder({
       )}
     </div>
   );
-}
+});

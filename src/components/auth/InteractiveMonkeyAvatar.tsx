@@ -18,7 +18,7 @@ export interface InteractiveMonkeyAvatarProps {
   glowColor?: string;
 }
 
-export function InteractiveMonkeyAvatar({
+export const InteractiveMonkeyAvatar = React.memo(function InteractiveMonkeyAvatar({
   emailValue = '',
   emailInputRef,
   inputRef,
@@ -29,7 +29,7 @@ export function InteractiveMonkeyAvatar({
   className = '',
   caption,
   skinTone = 'warm',
-  glowColor = '#fc6c00',
+  glowColor = 'var(--brand-base, #4f46e5)',
 }: InteractiveMonkeyAvatarProps) {
   const uid = useId().replace(/:/g, '');
   const armMaskId = `monkeyArmMask_${uid}`;
@@ -76,7 +76,7 @@ export function InteractiveMonkeyAvatar({
   const effectiveInputRef = emailInputRef || inputRef;
   const skinColor =
     skinTone === 'cool' ? 'var(--monkey-skin-cool)' : 'var(--monkey-skin-warm)';
-  const nailColor = skinTone === 'cool' ? '#a9ddf3' : '#fc6c00';
+  const nailColor = skinTone === 'cool' ? '#a9ddf3' : 'var(--brand-base, #4f46e5)';
 
   // 1. Initial GSAP Rigging & Resting Poses
   useEffect(() => {
@@ -121,11 +121,14 @@ export function InteractiveMonkeyAvatar({
       gsap.set([closedEyeLRef.current, closedEyeRRef.current], { opacity: 0, y: -2 });
     }
 
-    // Natural blinking loop (random schedule 2.5s - 5s)
+    // Natural blinking loop (random schedule 2.5s - 5s, skipped when tab is hidden or motion reduced)
     const scheduleBlink = () => {
       const delay = Math.random() * 2500 + 2500;
       blinkTimerRef.current = setTimeout(() => {
-        if (!eyesCoveredRef.current && pupilLRef.current && pupilRRef.current) {
+        const reducedMotion =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (!document.hidden && !reducedMotion && !eyesCoveredRef.current && pupilLRef.current && pupilRRef.current) {
           gsap.to([pupilLRef.current, pupilRRef.current], {
             duration: 0.08,
             scaleY: 0,
@@ -763,24 +766,26 @@ export function InteractiveMonkeyAvatar({
       data-avatar-state={avatarState}
       className={`flex flex-col items-center justify-center select-none ${className}`}
     >
-      {/* Outer Housing Container with Laser Orange Standby Glow */}
-      <div className="relative p-2.5 rounded-full bg-gradient-to-b from-[var(--monkey-housing-top)] via-[var(--monkey-housing-mid)] to-[var(--monkey-housing-base)] border-2 border-[var(--monkey-housing-border)] shadow-[0_16px_50px_var(--monkey-housing-shadow)]">
-        {/* Ambient Pulse Ring */}
+      {/* Outer Housing Container with Clean Composited Accent */}
+      <div className="relative p-2.5 rounded-full bg-gradient-to-b from-[var(--monkey-housing-top)] via-[var(--monkey-housing-mid)] to-[var(--monkey-housing-base)] border-2 border-[var(--monkey-housing-border)] shadow-md">
+        {/* Lightweight Composited Ring Halo (Avoids expensive CSS blur filter repaints) */}
         <div
-          className={`absolute inset-0 rounded-full blur-xl pointer-events-none transition-all duration-500 ${
-            isPasswordFocused
-              ? 'bg-[#fc6c00]/30 scale-105 animate-pulse'
-              : 'bg-[#fc6c00]/15'
+          className={`pointer-events-none -inset-1 absolute rounded-full border transition-opacity duration-300 ${
+            isPasswordFocused ? 'opacity-90 border-brand-base/60' : 'opacity-45 border-brand-base/25'
           }`}
           style={{
-            backgroundColor: isPasswordFocused ? `${glowColor}4d` : `${glowColor}26`,
+            boxShadow: isPasswordFocused
+              ? glowColor.startsWith('#')
+                ? `0 0 24px ${glowColor}33`
+                : `0 0 24px color-mix(in srgb, ${glowColor} 22%, transparent)`
+              : 'none',
           }}
         />
 
         {/* Master SVG Canvas */}
         <div
           style={{ width: size, height: size }}
-          className="relative rounded-full overflow-hidden border border-[#fc6c00]/40 shadow-inner bg-[var(--monkey-housing-base)]"
+          className="relative rounded-full overflow-hidden border border-brand-base/40 shadow-inner bg-[var(--monkey-housing-base)]"
         >
           <svg
             ref={svgRef}
@@ -811,14 +816,14 @@ export function InteractiveMonkeyAvatar({
                 ref={bodyChangedRef}
                 className="opacity-0"
                 fill="var(--monkey-fur)"
-                stroke="#fc6c00"
+                stroke="var(--brand-base, #4f46e5)"
                 strokeWidth="2.5"
                 d="M200,122h-35h-14.9V72c0-27.6-22.4-50-50-50s-50,22.4-50,50v50H35.8H0l0,91h200L200,122z"
               />
               <path
                 ref={bodyNormalRef}
                 fill="var(--monkey-fur)"
-                stroke="#fc6c00"
+                stroke="var(--brand-base, #4f46e5)"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -836,7 +841,7 @@ export function InteractiveMonkeyAvatar({
                 ref={outerEarLRef}
                 className="outerEar"
                 fill={skinColor}
-                stroke="#fc6c00"
+                stroke="var(--brand-base, #4f46e5)"
                 strokeWidth="2.5"
               >
                 <circle cx="47" cy="83" r="11.5" />
@@ -851,7 +856,7 @@ export function InteractiveMonkeyAvatar({
                 <path
                   d="M53.4 62.8C48.5 67.4 45 72.2 42.8 77c3.4-.1 6.8-.1 10.1.1-4 3.7-6.8 7.6-8.2 11.6 2.1 0 4.2 0 6.3.2-2.6 4.1-3.8 8.3-3.7 12.5 1.2-.7 3.4-1.4 5.2-1.9"
                   fill="var(--monkey-fur)"
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -865,7 +870,7 @@ export function InteractiveMonkeyAvatar({
                 ref={outerEarRRef}
                 className="outerEar"
                 fill={skinColor}
-                stroke="#fc6c00"
+                stroke="var(--brand-base, #4f46e5)"
                 strokeWidth="2.5"
               >
                 <circle cx="153" cy="83" r="11.5" />
@@ -879,7 +884,7 @@ export function InteractiveMonkeyAvatar({
                 <rect x="134" y="64" fill="var(--monkey-fur)" width="15" height="35" />
                 <path
                   fill="var(--monkey-fur)"
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -894,7 +899,7 @@ export function InteractiveMonkeyAvatar({
               className="chin"
               d="M84.1 121.6c2.7 2.9 6.1 5.4 9.8 7.5l.9-4.5c2.9 2.5 6.3 4.8 10.2 6.5 0-1.9-.1-3.9-.2-5.8 3 1.2 6.2 2 9.7 2.5-.3-2.1-.7-4.1-1.2-6.1"
               fill="none"
-              stroke="#fc6c00"
+              stroke="var(--brand-base, #4f46e5)"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -913,7 +918,7 @@ export function InteractiveMonkeyAvatar({
               ref={hairRef}
               className="hair"
               fill="var(--monkey-fur)"
-              stroke="#fc6c00"
+              stroke="var(--brand-base, #4f46e5)"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -928,7 +933,7 @@ export function InteractiveMonkeyAvatar({
               />
               <path
                 fill="none"
-                stroke="#fc6c00"
+                stroke="var(--brand-base, #4f46e5)"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -946,7 +951,7 @@ export function InteractiveMonkeyAvatar({
               >
                 <circle cx="85.5" cy="78.5" r="3.6" fill="#07080a" />
                 <circle cx="84" cy="76" r="1.1" fill="#ffffff" />
-                <circle cx="86.2" cy="79.2" r="0.6" fill="#fc6c00" opacity={0.8} />
+                <circle cx="86.2" cy="79.2" r="0.6" fill="var(--brand-base, #4f46e5)" opacity={0.8} />
               </g>
 
               {/* Closed Eyelid & Lash Crease (Biological Primate Closed Eye) */}
@@ -959,7 +964,7 @@ export function InteractiveMonkeyAvatar({
                 <path
                   d="M 82.2,74.8 Q 85.5,73.4 88.8,74.8"
                   fill="none"
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeWidth="1.2"
                   strokeLinecap="round"
                   opacity={0.55}
@@ -985,7 +990,7 @@ export function InteractiveMonkeyAvatar({
               >
                 <circle cx="114.5" cy="78.5" r="3.6" fill="#07080a" />
                 <circle cx="113" cy="76" r="1.1" fill="#ffffff" />
-                <circle cx="115.2" cy="79.2" r="0.6" fill="#fc6c00" opacity={0.8} />
+                <circle cx="115.2" cy="79.2" r="0.6" fill="var(--brand-base, #4f46e5)" opacity={0.8} />
               </g>
 
               {/* Closed Eyelid & Lash Crease (Biological Primate Closed Eye) */}
@@ -998,7 +1003,7 @@ export function InteractiveMonkeyAvatar({
                 <path
                   d="M 111.2,74.8 Q 114.5,73.4 117.8,74.8"
                   fill="none"
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeWidth="1.2"
                   strokeLinecap="round"
                   opacity={0.55}
@@ -1023,8 +1028,8 @@ export function InteractiveMonkeyAvatar({
               />
               <g clipPath={`url(#${mouthMaskId})`}>
                 <g ref={tongueRef} className="tongue">
-                  <circle cx="100" cy="107" r="8" fill="#fc6c00" />
-                  <ellipse cx="100" cy="100.5" rx="3" ry="1.5" opacity=".4" fill="#ff9d47" />
+                  <circle cx="100" cy="107" r="8" fill="var(--brand-base, #4f46e5)" />
+                  <ellipse cx="100" cy="100.5" rx="3" ry="1.5" opacity=".4" fill="var(--brand-light, #818cf8)" />
                 </g>
               </g>
               <path
@@ -1037,7 +1042,7 @@ export function InteractiveMonkeyAvatar({
               <path
                 className="mouthOutline"
                 fill="none"
-                stroke="#fc6c00"
+                stroke="var(--brand-base, #4f46e5)"
                 strokeWidth="2.5"
                 strokeLinejoin="round"
                 d="M100.2,101c-0.4,0-1.4,0-1.8,0c-2.7-0.3-5.3-1.1-8-2.5c-0.7-0.3-0.9-1.2-0.6-1.8 c0.2-0.5,0.7-0.7,1.2-0.7c0.2,0,0.5,0.1,0.6,0.2c3,1.5,5.8,2.3,8.6,2.3s5.7-0.7,8.6-2.3c0.2-0.1,0.4-0.2,0.6-0.2 c0.5,0,1,0.3,1.2,0.7c0.4,0.7,0.1,1.5-0.6,1.9c-2.6,1.4-5.3,2.2-7.9,2.5C101.7,101,100.5,101,100.2,101z"
@@ -1049,7 +1054,7 @@ export function InteractiveMonkeyAvatar({
               ref={noseRef}
               className="nose"
               d="M97.7 79.9h4.7c1.9 0 3 2.2 1.9 3.7l-2.3 3.3c-.9 1.3-2.9 1.3-3.8 0l-2.3-3.3c-1.3-1.6-.2-3.7 1.8-3.7z"
-              fill="#fc6c00"
+              fill="var(--brand-base, #4f46e5)"
             />
 
             {/* Arms Assembly (Inside Master Circular Clip Boundary) */}
@@ -1058,7 +1063,7 @@ export function InteractiveMonkeyAvatar({
               <g ref={armLRef} className="armL">
                 <polygon
                   fill={skinColor}
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1067,7 +1072,7 @@ export function InteractiveMonkeyAvatar({
                 />
                 <path
                   fill={skinColor}
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1076,7 +1081,7 @@ export function InteractiveMonkeyAvatar({
                 />
                 <path
                   fill={skinColor}
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1088,7 +1093,7 @@ export function InteractiveMonkeyAvatar({
                 <g ref={twoFingersRef} className="twoFingers fingerB">
                   <path
                     fill={skinColor}
-                    stroke="#fc6c00"
+                    stroke="var(--brand-base, #4f46e5)"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -1101,7 +1106,7 @@ export function InteractiveMonkeyAvatar({
                   />
                   <path
                     fill={skinColor}
-                    stroke="#fc6c00"
+                    stroke="var(--brand-base, #4f46e5)"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -1127,7 +1132,7 @@ export function InteractiveMonkeyAvatar({
                 {/* Complete Forearm Fur Tufts (All 4 paths from original specification) */}
                 <path
                   fill="var(--monkey-fur)"
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1135,7 +1140,7 @@ export function InteractiveMonkeyAvatar({
                 />
                 <path
                   fill="var(--monkey-fur)"
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1143,7 +1148,7 @@ export function InteractiveMonkeyAvatar({
                 />
                 <path
                   fill="var(--monkey-fur)"
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1151,7 +1156,7 @@ export function InteractiveMonkeyAvatar({
                 />
                 <path
                   fill="var(--monkey-fur)"
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1163,7 +1168,7 @@ export function InteractiveMonkeyAvatar({
               <g ref={armRRef} className="armR">
                 <path
                   fill={skinColor}
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeMiterlimit="10"
@@ -1172,7 +1177,7 @@ export function InteractiveMonkeyAvatar({
                 />
                 <path
                   fill={skinColor}
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeMiterlimit="10"
@@ -1185,7 +1190,7 @@ export function InteractiveMonkeyAvatar({
                 />
                 <path
                   fill="var(--monkey-fur)"
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth="2.5"
@@ -1193,7 +1198,7 @@ export function InteractiveMonkeyAvatar({
                 />
                 <path
                   fill="var(--monkey-fur)"
-                  stroke="#fc6c00"
+                  stroke="var(--brand-base, #4f46e5)"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth="2.5"
@@ -1209,7 +1214,7 @@ export function InteractiveMonkeyAvatar({
       <div
         role="status"
         aria-live="polite"
-        className="mt-4 px-3.5 py-1.5 rounded-full bg-surface-elevated border border-line text-xs font-mono text-brand-base dark:text-[#ff9d47] flex items-center gap-2 shadow-sm whitespace-nowrap min-h-[34px] transition-colors"
+        className="mt-4 px-3.5 py-1.5 rounded-full bg-surface-elevated border border-line text-xs font-mono text-brand-base dark:text-brand-light flex items-center gap-2 shadow-sm whitespace-nowrap min-h-[34px] transition-colors"
       >
         <span
           className={`w-2 h-2 rounded-full ${
@@ -1235,4 +1240,4 @@ export function InteractiveMonkeyAvatar({
       </div>
     </div>
   );
-}
+});

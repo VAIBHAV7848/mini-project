@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   ShieldCheck,
   ShieldAlert,
@@ -10,8 +10,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   FileCode,
-  ArrowRight,
-  HelpCircle,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { syncSha256Hex } from '@/lib/crypto-hash';
 
@@ -22,11 +22,14 @@ interface EvidenceLeaf {
   hash: string;
   submittedBy?: string;
   isDeliverable?: boolean;
+  isTampered?: boolean;
 }
 
 interface MerkleTreeVisualizerProps {
   disputeId?: string;
   milestoneTitle?: string;
+  /** When true, shows demo leaves even when no leaves are provided. */
+  sandboxMode?: boolean;
   leaves?: {
     id: string;
     description: string;
@@ -44,9 +47,38 @@ function sha256Hex(data: string): string {
 export function MerkleTreeVisualizer({
   disputeId = 'DSP-DEMO-01',
   milestoneTitle = 'Frontend Architecture & Smart Escrow UI',
+  sandboxMode = false,
   leaves: initialLeaves,
 }: MerkleTreeVisualizerProps) {
-  // Canonical default leaves if none provided
+  // Copy feedback state
+  const [copiedHash, setCopiedHash] = useState<string | null>(null);
+
+  const handleCopy = useCallback(async (hash: string) => {
+    try {
+      await navigator.clipboard.writeText(hash);
+      setCopiedHash(hash);
+      setTimeout(() => setCopiedHash(null), 2000);
+    } catch {
+      // Fallback: nothing
+    }
+  }, []);
+
+  const CopyBtn = ({ hash }: { hash: string }) => (
+    <button
+      type="button"
+      onClick={(e) => { e.stopPropagation(); handleCopy(hash); }}
+      className="p-1 rounded hover:bg-surface-highlight transition-colors shrink-0 ml-1"
+      title="Copy hash"
+    >
+      {copiedHash === hash ? (
+        <Check className="w-3 h-3 text-success dark:text-success-light" />
+      ) : (
+        <Copy className="w-3 h-3 text-paper-faint" />
+      )}
+    </button>
+  );
+
+  // Build leaves: use provided data, sandbox demo data, or nothing
   const defaultLeaves: EvidenceLeaf[] = useMemo(() => {
     if (initialLeaves && initialLeaves.length > 0) {
       return initialLeaves.map((l) => ({
@@ -58,6 +90,9 @@ export function MerkleTreeVisualizer({
         isDeliverable: l.isDeliverable,
       }));
     }
+
+    // Only show demo leaves in sandboxMode
+    if (!sandboxMode) return [];
 
     const deliverablePayload = 'Deliverable: Next.js 16 Escrow Dashboard v1.0.0-final';
     const clientEvidence = 'Exhibit A: Client issue report stating missing unit test coverage';
@@ -98,9 +133,41 @@ export function MerkleTreeVisualizer({
         isDeliverable: false,
       },
     ];
-  }, [initialLeaves]);
+  }, [initialLeaves, sandboxMode]);
 
-  // Simulation state: allows modifying leaf 01 content to demonstrate Merkle root invalidation
+  // If no leaves at all, render an empty state
+  if (defaultLeaves.length === 0) {
+    return (
+      <div className="card p-6 border border-line bg-surface text-center">
+        <div className="flex flex-col items-center gap-3 text-paper-muted">
+          <GitBranch className="w-8 h-8 text-paper-faint" />
+          <div>
+            <p className="text-sm font-bold text-paper">No Evidence Leaves</p>
+            <p className="text-xs mt-1">Submit evidence exhibits to build the cryptographic Merkle tree.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Simulation state: allows modifying leaf content to demonstrate Merkle root invalidation
+  return <MerkleTreeVisualizerInner disputeId={disputeId} milestoneTitle={milestoneTitle} defaultLeaves={defaultLeaves} CopyBtn={CopyBtn} copiedHash={copiedHash} />;
+}
+
+/** Inner component with tamper simulation state */
+function MerkleTreeVisualizerInner({
+  disputeId,
+  milestoneTitle,
+  defaultLeaves,
+  CopyBtn,
+  copiedHash,
+}: {
+  disputeId: string;
+  milestoneTitle: string;
+  defaultLeaves: EvidenceLeaf[];
+  CopyBtn: React.ComponentType<{ hash: string }>;
+  copiedHash: string | null;
+}) {
   const [tamperedIndex, setTamperedIndex] = useState<number | null>(null);
   const [tamperedContent, setTamperedContent] = useState<string>('');
   const [selectedLeafIndex, setSelectedLeafIndex] = useState<number>(0);
@@ -121,10 +188,7 @@ export function MerkleTreeVisualizer({
     });
   }, [defaultLeaves, tamperedIndex, tamperedContent]);
 
-  // Compute 2-level binary Merkle Tree from 4 leaves:
-  // Node 01 = H(Leaf 0 + Leaf 1)
-  // Node 02 = H(Leaf 2 + Leaf 3)
-  // Root    = H(Node 01 + Node 02)
+  // Compute 2-level binary Merkle Tree from 4 leaves
   const treeNodes = useMemo(() => {
     const l0 = currentLeaves[0]?.hash || sha256Hex('null');
     const l1 = currentLeaves[1]?.hash || l0;
@@ -146,17 +210,7 @@ export function MerkleTreeVisualizer({
 
     const isTampered = root !== authenticRoot;
 
-    return {
-      l0,
-      l1,
-      l2,
-      l3,
-      parentLeft,
-      parentRight,
-      root,
-      authenticRoot,
-      isTampered,
-    };
+    return { l0, l1, l2, l3, parentLeft, parentRight, root, authenticRoot, isTampered };
   }, [currentLeaves, defaultLeaves]);
 
   const handleSimulateTamper = (index: number) => {
@@ -177,7 +231,6 @@ export function MerkleTreeVisualizer({
     const siblingHash =
       idx === 0 ? treeNodes.l1 : idx === 1 ? treeNodes.l0 : idx === 2 ? treeNodes.l3 : treeNodes.l2;
     const siblingDirection = idx % 2 === 0 ? 'RIGHT' : 'LEFT';
-
     const parentSibling = idx < 2 ? treeNodes.parentRight : treeNodes.parentLeft;
     const parentDirection = idx < 2 ? 'RIGHT' : 'LEFT';
 
@@ -200,16 +253,16 @@ export function MerkleTreeVisualizer({
   return (
     <div className="card p-0 border border-line bg-surface overflow-hidden">
       {/* Component Header */}
-      <div className="p-5 border-b border-line bg-surface-highlight/30 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="p-5 border-b border-line bg-surface-elevated/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-mono2 text-[10px] font-bold uppercase tracking-wider text-brand-base px-2 py-0.5 rounded bg-brand-base/10 border border-brand-base/20">
+            <span className="font-mono2 text-[10px] font-bold uppercase tracking-wider text-brand-dark dark:text-brand-light px-2 py-0.5 rounded bg-brand-tint border border-brand-base/20">
               Engine 02 · DSA & SE
             </span>
             <span className="text-paper-faint text-xs font-mono2">Tree ID: {disputeId}</span>
           </div>
           <h3 className="font-display text-lg font-bold text-paper mt-1 flex items-center gap-2">
-            <GitBranch className="w-4 h-4 text-brand-base" />
+            <GitBranch className="w-4 h-4 text-brand-dark dark:text-brand-light" />
             Cryptographic Merkle Evidence Tree
           </h3>
           <p className="text-xs text-paper-muted">
@@ -220,19 +273,19 @@ export function MerkleTreeVisualizer({
         {/* Root Health Badge */}
         <div className="flex items-center gap-2">
           {treeNodes.isTampered ? (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-danger-tint border border-danger/40 text-danger-light animate-pulse">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-danger-tint border border-danger/40 text-danger dark:text-danger-light animate-pulse">
               <ShieldAlert className="w-4 h-4 shrink-0" />
               <div className="text-left">
                 <p className="text-xs font-bold leading-none">TAMPER DETECTED</p>
-                <p className="text-[10px] font-mono2 opacity-80">Root Mismatch · Escrow Blocked</p>
+                <p className="text-[10px] font-mono2 opacity-90">Root Mismatch · Escrow Blocked</p>
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-success-tint border border-success/40 text-success-light">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-success-tint border border-success/40 text-success dark:text-success-light">
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <div className="text-left">
                 <p className="text-xs font-bold leading-none">ROOT VERIFIED</p>
-                <p className="text-[10px] font-mono2 opacity-80">All Exhibits Cryptographically Intact</p>
+                <p className="text-[10px] font-mono2 opacity-90">All Exhibits Cryptographically Intact</p>
               </div>
             </div>
           )}
@@ -245,32 +298,35 @@ export function MerkleTreeVisualizer({
           <div
             className={`w-full max-w-xl p-4 rounded-xl border transition-all duration-300 text-center ${
               treeNodes.isTampered
-                ? 'bg-danger-tint/30 border-danger/60 text-danger-light shadow-lg shadow-danger/10'
+                ? 'bg-danger-tint/30 border-danger/60 text-danger dark:text-danger-light shadow-lg shadow-danger/10'
                 : 'bg-surface-elevated border-brand-base/40 text-paper shadow-sm'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-mono2 uppercase tracking-wider text-paper-faint flex items-center gap-1.5">
-                <Fingerprint className="w-3.5 h-3.5 text-brand-base" /> Merkle Root Hash
+                <Fingerprint className="w-3.5 h-3.5 text-brand-dark dark:text-brand-light" /> Merkle Root Hash
               </span>
               <span
                 className={`text-[10px] font-mono2 font-bold px-2 py-0.5 rounded ${
                   treeNodes.isTampered
-                    ? 'bg-danger text-white'
-                    : 'bg-success/20 text-success-light border border-success/30'
+                    ? 'bg-danger-tint border border-danger/40 text-danger dark:text-danger-light'
+                    : 'bg-success-tint border border-success/30 text-success dark:text-success-light'
                 }`}
               >
                 {treeNodes.isTampered ? 'INVALID ROOT' : 'VERIFIED 256-BIT'}
               </span>
             </div>
-            <div className="p-2.5 rounded-lg bg-charcoal border border-line font-mono2 text-xs break-all select-all text-left">
-              <span className="text-paper-faint select-none">H_root: </span>
-              <span className={treeNodes.isTampered ? 'text-danger font-bold' : 'text-brand-light'}>
-                {treeNodes.root}
+            <div className="p-2.5 rounded-lg bg-charcoal border border-line font-mono2 text-xs break-all select-all text-left flex items-center justify-between gap-1">
+              <span>
+                <span className="text-paper-faint select-none">H_root: </span>
+                <span className={treeNodes.isTampered ? 'text-danger dark:text-danger-light font-bold' : 'text-brand-dark dark:text-brand-light'}>
+                  {treeNodes.root}
+                </span>
               </span>
+              <CopyBtn hash={treeNodes.root} />
             </div>
             {treeNodes.isTampered && (
-              <p className="text-[11px] text-danger-light mt-2 text-left flex items-center gap-1 font-mono2">
+              <p className="text-[11px] text-danger dark:text-danger-light mt-2 text-left flex items-center gap-1 font-mono2">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> Expected authentic root:{' '}
                 {treeNodes.authenticRoot.slice(0, 16)}...
               </p>
@@ -290,8 +346,9 @@ export function MerkleTreeVisualizer({
               <span className="text-[10px] font-mono2 text-paper-faint uppercase font-bold">Branch Left (Node 0)</span>
               <span className="text-[10px] font-mono2 text-paper-faint">H(L0 + L1)</span>
             </div>
-            <div className="p-2 bg-charcoal rounded-lg font-mono2 text-[11px] text-paper-muted break-all">
-              {treeNodes.parentLeft}
+            <div className="p-2 bg-charcoal rounded-lg font-mono2 text-[11px] text-paper-muted break-all flex items-center justify-between gap-1">
+              <span>{treeNodes.parentLeft}</span>
+              <CopyBtn hash={treeNodes.parentLeft} />
             </div>
           </div>
 
@@ -301,8 +358,9 @@ export function MerkleTreeVisualizer({
               <span className="text-[10px] font-mono2 text-paper-faint uppercase font-bold">Branch Right (Node 1)</span>
               <span className="text-[10px] font-mono2 text-paper-faint">H(L2 + L3)</span>
             </div>
-            <div className="p-2 bg-charcoal rounded-lg font-mono2 text-[11px] text-paper-muted break-all">
-              {treeNodes.parentRight}
+            <div className="p-2 bg-charcoal rounded-lg font-mono2 text-[11px] text-paper-muted break-all flex items-center justify-between gap-1">
+              <span>{treeNodes.parentRight}</span>
+              <CopyBtn hash={treeNodes.parentRight} />
             </div>
           </div>
         </div>
@@ -311,7 +369,7 @@ export function MerkleTreeVisualizer({
         <div>
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-xs font-mono2 uppercase tracking-wider text-paper-faint flex items-center gap-1.5">
-              <FileCode className="w-3.5 h-3.5 text-brand-base" />
+              <FileCode className="w-3.5 h-3.5 text-brand-dark dark:text-brand-light" />
               Indexed Evidence Leaves ({currentLeaves.length})
             </h4>
             <span className="text-[11px] text-paper-faint">Click any leaf to inspect its cryptographic inclusion proof</span>
@@ -326,7 +384,7 @@ export function MerkleTreeVisualizer({
                   onClick={() => setSelectedLeafIndex(idx)}
                   className={`p-3.5 rounded-xl border transition-all cursor-pointer relative ${
                     leaf.isTampered
-                      ? 'bg-danger-tint/20 border-danger text-danger-light ring-2 ring-danger/40'
+                      ? 'bg-danger-tint/20 border-danger text-danger dark:text-danger-light ring-2 ring-danger/40'
                       : isSelected
                         ? 'bg-surface-elevated border-brand-base ring-1 ring-brand-base/50'
                         : 'bg-surface-elevated border-line hover:border-line-strong'
@@ -340,7 +398,7 @@ export function MerkleTreeVisualizer({
                       <p className="text-xs font-bold text-paper line-clamp-1">{leaf.label}</p>
                     </div>
                     {leaf.isDeliverable && (
-                      <span className="text-[9px] font-mono2 uppercase px-1.5 py-0.5 rounded bg-brand-base/15 text-brand-light border border-brand-base/30">
+                      <span className="text-[9px] font-mono2 uppercase px-1.5 py-0.5 rounded bg-brand-tint text-brand-dark dark:text-brand-light border border-brand-base/30">
                         Deliverable
                       </span>
                     )}
@@ -348,14 +406,17 @@ export function MerkleTreeVisualizer({
 
                   <p className="text-[11px] text-paper-muted line-clamp-1 mb-2 font-mono2">{leaf.content}</p>
 
-                  <div className="p-2 bg-charcoal rounded-lg border border-line/60 font-mono2 text-[10px] text-paper-muted break-all">
-                    <span className="text-paper-faint select-none">SHA-256: </span>
-                    <span className={leaf.isTampered ? 'text-danger font-bold' : 'text-paper'}>{leaf.hash}</span>
+                  <div className="p-2 bg-charcoal rounded-lg border border-line/60 font-mono2 text-[10px] text-paper-muted break-all flex items-center justify-between gap-1">
+                    <span>
+                      <span className="text-paper-faint select-none">SHA-256: </span>
+                      <span className={leaf.isTampered ? 'text-danger dark:text-danger-light font-bold' : 'text-paper'}>{leaf.hash}</span>
+                    </span>
+                    <CopyBtn hash={leaf.hash} />
                   </div>
 
                   <div className="flex items-center justify-between text-[10px] font-mono2 text-paper-faint mt-2 pt-2 border-t border-line/40">
                     <span>{leaf.submittedBy || 'Participant'}</span>
-                    <span className="text-brand-light underline">Inspect Proof →</span>
+                    <span className="text-brand-dark dark:text-brand-light underline">Inspect Proof →</span>
                   </div>
                 </div>
               );
@@ -366,9 +427,9 @@ export function MerkleTreeVisualizer({
         {/* Inclusion Proof Inspector */}
         <div className="p-4 rounded-xl bg-surface-elevated border border-line space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-mono2 uppercase tracking-wider text-brand-light flex items-center gap-2 font-bold">
-              <CheckCircle2 className="w-4 h-4 text-brand-base" />
-              Merkle Inclusion Proof for Leaf L{inclusionProof.targetIndex}: "{inclusionProof.targetLeaf?.label}"
+            <h4 className="text-xs font-mono2 uppercase tracking-wider text-brand-dark dark:text-brand-light flex items-center gap-2 font-bold">
+              <CheckCircle2 className="w-4 h-4 text-brand-dark dark:text-brand-light" />
+              Merkle Inclusion Proof for Leaf L{inclusionProof.targetIndex}: &ldquo;{inclusionProof.targetLeaf?.label}&rdquo;
             </h4>
             <span className="text-[10px] font-mono2 text-paper-faint">O(log N) Verification Path</span>
           </div>
@@ -378,9 +439,10 @@ export function MerkleTreeVisualizer({
               <p className="text-[10px] font-mono2 text-paper-faint uppercase font-bold">
                 Step 1: Sibling Hash ({inclusionProof.step1.siblingDirection})
               </p>
-              <p className="font-mono2 text-[11px] text-paper-muted break-all">
-                {inclusionProof.step1.siblingHash}
-              </p>
+              <div className="font-mono2 text-[11px] text-paper-muted break-all flex items-center gap-1">
+                <span className="flex-1">{inclusionProof.step1.siblingHash}</span>
+                <CopyBtn hash={inclusionProof.step1.siblingHash} />
+              </div>
               <p className="text-[10px] text-paper-faint pt-1">{inclusionProof.step1.description}</p>
             </div>
 
@@ -388,9 +450,10 @@ export function MerkleTreeVisualizer({
               <p className="text-[10px] font-mono2 text-paper-faint uppercase font-bold">
                 Step 2: Sub-tree Sibling ({inclusionProof.step2.siblingDirection})
               </p>
-              <p className="font-mono2 text-[11px] text-paper-muted break-all">
-                {inclusionProof.step2.siblingHash}
-              </p>
+              <div className="font-mono2 text-[11px] text-paper-muted break-all flex items-center gap-1">
+                <span className="flex-1">{inclusionProof.step2.siblingHash}</span>
+                <CopyBtn hash={inclusionProof.step2.siblingHash} />
+              </div>
               <p className="text-[10px] text-paper-faint pt-1">{inclusionProof.step2.description}</p>
             </div>
           </div>
@@ -400,11 +463,11 @@ export function MerkleTreeVisualizer({
         <div className="p-4 rounded-xl bg-charcoal border border-line-strong space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <p className="text-[10px] font-mono2 uppercase font-bold text-brand-light">
+              <p className="text-[10px] font-mono2 uppercase font-bold text-brand-dark dark:text-brand-light">
                 Evaluator Demonstration Mode
               </p>
               <h4 className="text-sm font-bold text-paper flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-warning-light" />
+                <AlertTriangle className="w-4 h-4 text-warning dark:text-warning-light" />
                 Simulate Tamper-Evident Attack Vector
               </h4>
             </div>
@@ -414,7 +477,7 @@ export function MerkleTreeVisualizer({
                 <button
                   type="button"
                   onClick={handleRestoreAuthentic}
-                  className="btn btn-sm btn-secondary text-brand-light flex items-center gap-1.5"
+                  className="btn btn-sm btn-secondary flex items-center gap-1.5"
                 >
                   <RefreshCw className="w-3.5 h-3.5" /> Restore Authentic Exhibit
                 </button>

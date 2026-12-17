@@ -1,81 +1,89 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
-  Briefcase,
-  Code2,
+  Activity,
+  ShieldCheck,
+  Layers,
+  Lock,
+  GitBranch,
   Scale,
-  Activity
+  BadgeCheck,
 } from 'lucide-react';
 import { TeamShowcaseHeader } from '@/components/showcase/TeamShowcaseHeader';
+import { EngineArchitectureGrid } from '@/components/showcase/EngineArchitectureGrid';
+import type { ProtocolTelemetrySnapshot } from '@/lib/telemetry';
 
-const PROTOCOL_HASHES = [
-  '0x9f7a..3c2e',
-  '0x4d12..8b91',
-  '0xe28f..65a4',
-  '0x7c30..19f8'
-] as const;
-
-const LandingTelemetryReadout = React.memo(function LandingTelemetryReadout() {
-  const [latency, setLatency] = useState('0.8');
-  const [hashTick, setHashTick] = useState<string>(PROTOCOL_HASHES[0]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (document.hidden) return;
-      setLatency((0.7 + Math.random() * 0.2).toFixed(1));
-      setHashTick(PROTOCOL_HASHES[Math.floor(Math.random() * PROTOCOL_HASHES.length)]);
-    }, 4000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  return (
-    <div className="flex items-center gap-2.5 bg-black/60 px-3 py-1.5 rounded-xl border border-white/[0.07] shadow-inner">
-      {/* Protocol FSM Status */}
-      <div className="flex items-center gap-1.5 text-neutral-400">
-        <span className="text-neutral-500 text-[10px]">FSM</span>
-        <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span>LOCKED</span>
-        </div>
-      </div>
-
-      <span className="text-neutral-700">|</span>
-
-      {/* SHA-256 Proof Telemetry */}
-      <div className="flex items-center gap-1.5 text-neutral-400">
-        <span className="text-neutral-500 text-[10px]">SHA-256</span>
-        <span className="text-neutral-200 text-[10px] font-semibold tracking-tight tabular-nums">
-          {hashTick}
-        </span>
-      </div>
-
-      <span className="text-neutral-700">|</span>
-
-      {/* Micro-Latency Jitter */}
-      <div className="hidden sm:flex items-center gap-1.5 text-neutral-400">
-        <Activity className="w-3 h-3 text-orange-400" />
-        <span className="text-neutral-300 text-[10px] font-bold tabular-nums">
-          {latency}ms
-        </span>
-      </div>
-    </div>
-  );
-});
+const DEFAULT_TELEMETRY: ProtocolTelemetrySnapshot = {
+  fsmState: 'LOCKED',
+  fsmTone: 'emerald',
+  frames: [
+    { label: 'LOCKED', tone: 'emerald', count: 0 },
+    { label: 'ESCROW_SYNC', tone: 'cyan', count: 0 },
+    { label: 'ESCROWS:0', tone: 'emerald', count: 0 },
+  ],
+  hashes: ['0x9f7a..3c2e'],
+  dbLatencyMs: 1.2,
+  source: 'fallback',
+  checkedAt: '',
+};
 
 export default function LandingPage() {
   const router = useRouter();
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [telemetry, setTelemetry] = useState<ProtocolTelemetrySnapshot>(DEFAULT_TELEMETRY);
 
-  // Physical keyboard "↵ RETURN" key listener for authentic terminal experience
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl || typeof window === 'undefined' || !window.matchMedia) return;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => {
+      if (motionQuery.matches) {
+        videoEl.pause();
+      } else {
+        void videoEl.play().catch(() => {});
+      }
+    };
+    syncMotion();
+    motionQuery.addEventListener?.('change', syncMotion);
+    return () => motionQuery.removeEventListener?.('change', syncMotion);
+  }, []);
+
+  useEffect(() => {
+    if (typeof fetch !== 'function') return;
+    let active = true;
+    fetch('/api/telemetry')
+      .then((res) => (res?.ok ? res.json() : null))
+      .then((payload) => {
+        if (active && payload?.data?.fsmState) {
+          setTelemetry(payload.data as ProtocolTelemetrySnapshot);
+        }
+      })
+      .catch(() => {
+        // Fallback snapshot already initialized
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
-      // Only fire when nothing is focused: never hijack Enter from links,
-      // buttons, inputs, or an open dialog.
+      if (
+        e.key !== 'Enter' ||
+        e.repeat ||
+        e.shiftKey ||
+        e.isComposing ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.defaultPrevented
+      ) {
+        return;
+      }
       if (document.activeElement !== document.body) return;
       if (document.querySelector('[aria-modal="true"]')) return;
       router.push('/login');
@@ -84,192 +92,239 @@ export default function LandingPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [router]);
 
+  const fsmChipClass =
+    telemetry.fsmTone === 'amber'
+      ? 'badge-fsm-submitted'
+      : telemetry.fsmTone === 'cyan'
+      ? 'badge-fsm-progress'
+      : 'badge-fsm-approved';
+
   return (
-    <div className="h-dvh max-h-dvh w-full flex flex-col justify-between overflow-hidden bg-[#07080a] text-white relative select-none font-sans">
-
-      {/* 1. Cinematic Background Layer: Filmic Neutral Density & Architectural Dot Grid */}
-      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
-        <video
-          src="/assets/desktop-header.webm"
-          poster="/assets/hero-poster.jpg"
-          width={1920}
-          height={1080}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className="w-full h-full object-cover scale-[1.02] filter brightness-[0.58] contrast-[1.16] saturate-[0.84] will-change-transform"
-          aria-hidden="true"
-        />
-        {/* Neutral-density optical scrim — deep carbon, zero mud */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#07080a] via-[#07080a]/50 to-[#07080a]/75" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_95%_80%_at_50%_40%,transparent_30%,rgba(7,8,10,0.92)_100%)]" />
-        {/* CNC Milled Architectural Dot Grid */}
-        <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:28px_28px] opacity-35" />
-      </div>
-
-      {/* 2. Top Header Navigation (Integrated with Real GigaFlow Mark) */}
-      <div className="relative z-30 flex-none">
-        <TeamShowcaseHeader />
-      </div>
-
-      {/* 3. Center Stage: Pure Editorial Typographic Tension + Industrial Command Dock */}
-      <main className="relative z-20 flex-1 min-h-0 w-full max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center text-center py-2 sm:py-3">
-
-        {/* Institutional Specification Coordinate Eyebrow */}
-        <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-[#101216]/90 border border-white/[0.09] text-[10px] sm:text-[11px] font-mono tracking-widest text-neutral-400 uppercase mb-3 sm:mb-5 shadow-[0_2px_10px_rgba(0,0,0,0.4)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
-          <span className="text-white font-semibold">0xESCROW</span>
-          <span className="text-neutral-600">/</span>
-          <span>SPEC_4.2.0</span>
-          <span className="text-neutral-600">/</span>
-          <span className="text-neutral-300 font-medium">HIGH_ASSURANCE</span>
+    <div className="min-h-dvh w-full flex flex-col overflow-x-hidden bg-surface dark:bg-[#060913] text-paper relative font-sans transition-colors duration-200">
+      {/* 1. Asymmetric Two-Column Hero Stage */}
+      <section className="relative min-h-[min(100dvh,840px)] w-full flex flex-col justify-between overflow-hidden">
+        {/* Ambient Video Backdrop */}
+        <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
+          <video
+            ref={videoRef}
+            src="/assets/desktop-header.webm"
+            poster="/assets/hero-poster.jpg"
+            width={1920}
+            height={1080}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="w-full h-full object-cover scale-[1.02] opacity-[0.42] brightness-[1.12] contrast-[1.06] saturate-[0.88] dark:opacity-75 dark:brightness-[0.72] dark:contrast-[1.08] will-change-transform transition-[opacity,filter] duration-300"
+            aria-hidden="true"
+          />
+          {/* Architectural Scrim Overlays */}
+          <div className="absolute inset-0 bg-gradient-to-r from-charcoal/95 via-charcoal/82 to-charcoal/65 dark:from-[#060913]/95 dark:via-[#060913]/85 dark:to-[#060913]/68" />
+          <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-charcoal/70 dark:from-[#060913] dark:to-[#060913]/75" />
+          <div className="absolute inset-0 bg-[radial-gradient(rgba(15,23,42,0.08)_1px,transparent_1px)] dark:bg-[radial-gradient(rgba(255,255,255,0.055)_1px,transparent_1px)] [background-size:26px_26px] opacity-40" />
         </div>
 
-        {/* Exact Required Headline — Crisp, monumental, monochromatic editorial authority */}
-        <h1 className="font-display text-3xl sm:text-5xl md:text-6xl lg:text-[68px] font-black text-white tracking-[-0.04em] leading-[0.98] drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)] max-w-4xl text-center">
-          <span className="inline-block sm:whitespace-nowrap">Milestone-Based Escrow &amp;</span>
-          <br className="hidden sm:inline" />
-          <span className="inline-block text-[#F4F4F5]">
-            Evidence-Based Dispute Resolution.
-          </span>
-        </h1>
+        {/* Transparent Top Header Navigation */}
+        <div className="relative z-30 flex-none">
+          <TeamShowcaseHeader />
+        </div>
 
-        {/* Exact Required Subtitle — Human cadence, balanced line length */}
-        <p className="mt-4 sm:mt-5 text-sm sm:text-base lg:text-[16.5px] text-neutral-300/85 max-w-2xl lg:max-w-3xl mx-auto leading-relaxed font-normal text-center drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
-          A high-assurance engineering workspace for freelance talent. Protect milestone disbursements with atomic concurrency locks, cryptographic SHA-256 evidence trees, relational double-entry ledgers, and impartial dispute arbitration.
-        </p>
+        {/* Asymmetric Editorial Hero + Live Protocol Bento Deck */}
+        <main className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center py-8 sm:py-12">
+          <div className="w-full grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left Editorial Column */}
+            <div className="lg:col-span-7 text-left space-y-6">
+              <div className="inline-flex flex-wrap items-center gap-2.5 px-3 py-1 rounded-lg bg-surface/90 dark:bg-surface-elevated/90 border border-line-strong text-[11px] font-mono2 tracking-wider text-paper-muted uppercase shadow-xs backdrop-blur-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-base animate-pulse" aria-hidden="true" />
+                <span className="text-paper font-semibold">0xESCROW</span>
+                <span className="text-line-strong" aria-hidden="true">/</span>
+                <span>SPEC_4.2.0</span>
+                <span className="text-line-strong" aria-hidden="true">/</span>
+                <span className="text-brand-dark dark:text-brand-light font-semibold">HIGH_ASSURANCE</span>
+              </div>
 
-        {/* 4. THE INDUSTRIAL MINIMAL DOCK (Opaque dark chassis avoids GPU backdrop-blur over video) */}
-        <div className="mt-7 sm:mt-9 w-full max-w-5xl px-2 sm:px-4">
-          <div
-            role="toolbar"
-            aria-label="Workspace Access & Protocol Telemetry Dock"
-            className="group relative rounded-2xl bg-[#0C0D11]/95 border border-white/[0.13] shadow-[0_32px_80px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.18),inset_0_-1px_0_0_rgba(0,0,0,0.8)] p-2 sm:p-2.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 lg:gap-0 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]"
-          >
-            {/* Machined Fastener Rivets & Engraved Hardware Serial (Industrial detailing) */}
-            <div className="absolute top-1.5 left-2.5 hidden xl:block text-[8px] font-mono text-neutral-600 select-none tracking-tighter">
-              ✛ SPEC.42 // SER-2026-GF07
-            </div>
-            <div className="absolute top-1.5 right-2.5 hidden xl:block text-[8px] font-mono text-neutral-600 select-none tracking-tighter">
-              CHASSIS_CNC_MILL // BCNF-OK ✛
-            </div>
+              <h1 className="font-display text-4xl sm:text-5xl xl:text-[58px] font-black text-paper tracking-[-0.04em] leading-[1.03]">
+                Milestone-Based Escrow &amp;{' '}
+                <span className="block sm:inline text-brand-dark dark:text-brand-base">
+                  Evidence-Based Dispute Resolution.
+                </span>
+              </h1>
 
-            {/* ZONE 1: Physical Tactile Keycap Button ("Enter Workspace") */}
-            <div className="flex items-center justify-between sm:justify-start gap-3.5 p-1 lg:pr-5">
-              <Link
-                href="/login"
-                className="group/key relative inline-flex items-center justify-center gap-3 px-6 py-3 rounded-xl font-sans text-sm font-extrabold text-neutral-950 bg-gradient-to-b from-[#ff8732] via-[#fc6c00] to-[#e65c00] border-t border-white/50 border-b-2 border-[#9a3412] shadow-[0_4px_0_0_#9a3412,0_8px_20px_rgba(252,108,0,0.35),inset_0_1px_0_0_rgba(255,255,255,0.6)] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_2px_0_0_#9a3412,0_4px_10px_rgba(252,108,0,0.3)] transition-all duration-100 cursor-pointer select-none"
-              >
-                {/* Subtle Orange Key Edge Illumination Underglow */}
-                <span className="absolute -inset-0.5 rounded-xl bg-orange-500/25 blur-sm -z-10 group-hover/key:bg-orange-500/40 transition-colors" />
+              <p className="text-sm sm:text-base text-paper-muted max-w-xl leading-relaxed font-medium">
+                Deterministic KeyedMutex concurrency locks, SHA-256 Merkle deliverable proofs, dual-rail ACID ledgers, and hybrid RAG milestone negotiation — engineered for high-trust freelance contracts.
+              </p>
 
-                <span className="tracking-tight text-[13.5px]">Enter Workspace</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover/key:translate-x-1 text-neutral-950" />
-              </Link>
-
-              {/* Physical Keycap Monospace Prompt */}
-              <div className="flex flex-col items-start text-left font-mono text-[10px] leading-tight text-neutral-400 pl-1">
-                <div className="flex items-center gap-1.5">
-                  <kbd className="px-1.5 py-0.5 rounded bg-black/60 border border-white/[0.14] text-[9.5px] font-bold text-neutral-200 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)]">
-                    ↵ RETURN
+              {/* CTA Actions */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link href="/login" className="btn btn-primary btn-lg">
+                  <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Enter Demo Workspace</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </Link>
+                <a
+                  href="#architecture"
+                  className="btn btn-secondary btn-lg bg-surface/90! dark:bg-surface/85! backdrop-blur-sm border-line-strong!"
+                >
+                  <Layers className="w-4 h-4 text-brand-base shrink-0" aria-hidden="true" />
+                  <span>Explore 4 Engines</span>
+                </a>
+                <span className="hidden xl:inline-flex items-center gap-1.5 text-[11px] font-mono2 text-paper-faint ml-2">
+                  <kbd className="px-2 py-0.5 rounded bg-surface border border-line text-paper font-semibold shadow-2xs">
+                    ↵ Enter
                   </kbd>
-                </div>
-                <span className="text-neutral-500 text-[9px] mt-0.5 tracking-wider uppercase">
-                  DIRECT RBAC PASS
+                  <span>to launch gateway</span>
                 </span>
               </div>
-            </div>
 
-            {/* ZONE 2: Segmented Machined Role Selectors */}
-            <div className="flex items-center justify-between sm:justify-center gap-1.5 sm:gap-2 py-2 lg:py-0 lg:px-5">
-              <div className="inline-flex items-center p-1 rounded-xl bg-black/40 border border-white/[0.07] gap-1 shadow-inner">
-                {/* Client Switch */}
-                <Link
-                  href="/login?role=client"
-                  className="group/role flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-white/[0.07] transition-all text-neutral-300 hover:text-white"
-                  title="Client Escrow Portal"
-                >
-                  <Briefcase className="w-3.5 h-3.5 text-amber-400 group-hover/role:scale-110 transition-transform" />
-                  <div className="flex flex-col text-left">
-                    <span className="text-xs font-mono font-semibold leading-none">Client</span>
-                    <span className="text-[9px] font-mono text-neutral-500 group-hover/role:text-amber-300 uppercase tracking-tighter mt-0.5">
-                      LOCK ESCROW
-                    </span>
+              {/* Connected 3-Cell Hairline Invariant Strip */}
+              <div className="bento-strip grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-line bg-surface/85 dark:bg-surface/75 backdrop-blur-md">
+                <div className="px-4 py-3">
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono2 uppercase tracking-wider text-paper-faint">
+                    <Lock className="w-3 h-3 text-brand-base" aria-hidden="true" /> Concurrency
                   </div>
-                </Link>
-
-                <div className="h-6 w-[1px] bg-white/[0.08]" />
-
-                {/* Freelancer Switch */}
-                <Link
-                  href="/login?role=freelancer"
-                  className="group/role flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-white/[0.07] transition-all text-neutral-300 hover:text-white"
-                  title="Freelancer Evidence Portal"
-                >
-                  <Code2 className="w-3.5 h-3.5 text-cyan-400 group-hover/role:scale-110 transition-transform" />
-                  <div className="flex flex-col text-left">
-                    <span className="text-xs font-mono font-semibold leading-none">Freelancer</span>
-                    <span className="text-[9px] font-mono text-neutral-500 group-hover/role:text-cyan-300 uppercase tracking-tighter mt-0.5">
-                      MERKLE PROOF
-                    </span>
+                  <p className="text-xs font-bold text-paper mt-1">KeyedMutex Lock FSM</p>
+                </div>
+                <div className="px-4 py-3">
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono2 uppercase tracking-wider text-paper-faint">
+                    <GitBranch className="w-3 h-3 text-brand-base" aria-hidden="true" /> Evidence Integrity
                   </div>
-                </Link>
-
-                <div className="h-6 w-[1px] bg-white/[0.08]" />
-
-                {/* Arbiter Switch */}
-                <Link
-                  href="/login?role=arbitrator"
-                  className="group/role flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-white/[0.07] transition-all text-neutral-300 hover:text-white"
-                  title="Arbiter Dispute Tribunal"
-                >
-                  <Scale className="w-3.5 h-3.5 text-emerald-400 group-hover/role:scale-110 transition-transform" />
-                  <div className="flex flex-col text-left">
-                    <span className="text-xs font-mono font-semibold leading-none">Arbiter</span>
-                    <span className="text-[9px] font-mono text-neutral-500 group-hover/role:text-emerald-300 uppercase tracking-tighter mt-0.5">
-                      TRIBUNAL
-                    </span>
+                  <p className="text-xs font-bold text-paper mt-1">SHA-256 Merkle Trees</p>
+                </div>
+                <div className="px-4 py-3">
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono2 uppercase tracking-wider text-paper-faint">
+                    <Scale className="w-3 h-3 text-brand-base" aria-hidden="true" /> AI &amp; Arbitration
                   </div>
-                </Link>
+                  <p className="text-xs font-bold text-paper mt-1">Hybrid RAG + 4-Role RBAC</p>
+                </div>
               </div>
             </div>
 
-            {/* ZONE 3: Live Protocol Telemetry Readout (VFD/OLED Display) */}
-            <div className="flex items-center justify-between lg:justify-end gap-3 pt-2 lg:pt-0 lg:pl-5 font-mono text-[11px]">
-              <LandingTelemetryReadout />
+            {/* Right Live Protocol Monitor Bento Card */}
+            <div className="lg:col-span-5">
+              <div
+                aria-label="Live protocol telemetry"
+                className="bento-strip bg-surface/95 dark:bg-[#0c1120]/90 backdrop-blur-xl border-line-strong shadow-md divide-y divide-line"
+              >
+                {/* Header */}
+                <div className="px-5 py-4 flex items-center justify-between gap-3 bg-surface-elevated/55">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Activity className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                    <span className="font-mono2 text-xs font-bold text-paper uppercase tracking-wider truncate">
+                      Protocol State Monitor
+                    </span>
+                  </div>
+                  <span className={`badge ${fsmChipClass} text-[10px]! py-0.5! px-2!`}>
+                    {telemetry.fsmState}
+                  </span>
+                </div>
+
+                {/* Live Custody Pipeline Track */}
+                <div className="p-5 space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-mono2 text-paper-muted">
+                      <span>ESCROW STATE PIPELINE</span>
+                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
+                        {telemetry.dbLatencyMs.toFixed(1)} ms latency
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="p-2.5 rounded-lg bg-brand-tint border border-brand-base/30">
+                        <span className="text-[9px] font-mono2 uppercase text-paper-faint block">01 Funded</span>
+                        <span className="text-xs font-bold text-brand-dark dark:text-brand-light">Custody Lock</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-surface-elevated border border-line">
+                        <span className="text-[9px] font-mono2 uppercase text-paper-faint block">02 Deliverable</span>
+                        <span className="text-xs font-bold text-paper">Hash Exhibit</span>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-surface-elevated border border-line">
+                        <span className="text-[9px] font-mono2 uppercase text-paper-faint block">03 Released</span>
+                        <span className="text-xs font-bold text-paper">ACID Payout</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Frame Pills + Merkle Digest */}
+                  <div className="p-3 rounded-xl bg-surface-elevated/80 border border-line space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {telemetry.frames.slice(0, 3).map((frame) => (
+                        <span
+                          key={frame.label}
+                          className="px-2 py-0.5 rounded bg-surface border border-line text-[10px] font-mono2 font-semibold text-paper tabular-nums"
+                        >
+                          {frame.label}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-line text-[11px] font-mono2">
+                      <span className="text-paper-faint">Merkle Root:</span>
+                      <span className="text-paper font-semibold truncate">
+                        {telemetry.hashes[0] ?? '0x9f7a..3c2e'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quick Direct Jump Links */}
+                <div className="grid grid-cols-2 divide-x divide-y divide-line bg-surface-elevated/35 text-xs">
+                  <Link
+                    href="/login"
+                    className="p-3.5 hover:bg-surface-elevated transition-colors flex items-center justify-between gap-2 group"
+                  >
+                    <span className="font-semibold text-paper">Client / Dev Portal</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-brand-base group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/rtm"
+                    className="p-3.5 hover:bg-surface-elevated transition-colors flex items-center justify-between gap-2 group"
+                  >
+                    <span className="font-semibold text-paper flex items-center gap-1.5">
+                      <BadgeCheck className="w-3.5 h-3.5 text-brand-base" aria-hidden="true" />
+                      RTM Spec
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 text-paper-faint group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
             </div>
-
           </div>
+        </main>
+      </section>
+
+      {/* 2. Scannable 4-Engine Protocol Architecture Preview */}
+      <section
+        id="architecture"
+        aria-label="Four Engine Protocol Architecture"
+        className="relative z-20 w-full bg-charcoal border-t border-line py-14 sm:py-20 px-4 sm:px-6 lg:px-8"
+      >
+        <div className="max-w-[1440px] mx-auto">
+          <EngineArchitectureGrid />
         </div>
+      </section>
 
-      </main>
-
-      {/* 5. Minimal Institutional Engineering Footer */}
-      <footer className="relative z-30 h-11 flex-none border-t border-white/[0.08] px-6 sm:px-8 text-[11px] font-mono text-neutral-400 flex items-center justify-between bg-[#07080a]/95">
-        <div className="w-full max-w-[1600px] mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span className="text-neutral-300 font-medium">GigaFlow Protocol v2.4</span>
+      {/* 3. Institutional Engineering Footer */}
+      <footer className="relative z-30 h-12 flex-none border-t border-line px-4 sm:px-6 lg:px-8 text-[11px] font-mono2 text-paper-muted flex items-center justify-between bg-surface transition-colors duration-200">
+        <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex items-center gap-1.5 truncate">
+              <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true" />
+              <span className="text-paper font-medium truncate">GigaFlow Protocol v2.4</span>
             </span>
-            <span className="hidden md:inline text-neutral-600">/</span>
-            <span className="hidden md:inline text-neutral-500">
-              Autonomous Milestone Assurance &amp; Double-Entry Ledgers
+            <span className="hidden md:inline text-line-strong" aria-hidden="true">/</span>
+            <span className="hidden md:inline text-paper-faint truncate">
+              Team 07 · KLE Technological University Belagavi
             </span>
           </div>
 
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-brand-base transition-colors font-medium"
+            className="inline-flex items-center gap-1.5 text-paper hover:text-brand-dark dark:hover:text-brand-base transition-colors font-semibold whitespace-nowrap shrink-0"
           >
             <span>Operator Terminal</span>
-            <span className="text-brand-base">→</span>
+            <span className="text-brand-dark dark:text-brand-base" aria-hidden="true">→</span>
           </Link>
         </div>
       </footer>
-
     </div>
   );
 }

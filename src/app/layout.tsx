@@ -32,13 +32,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`light ${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`}>
       <head>
         <ThemeScript />
         <link rel="icon" href="/assets/gigaflow-mark.png" type="image/png" />
         <link rel="apple-touch-icon" href="/apple-icon.png" />
       </head>
-      <body className="bg-charcoal text-paper antialiased font-sans selection:bg-brand-base selection:text-charcoal min-h-screen">
+      <body className="bg-charcoal text-paper antialiased font-sans selection:bg-brand-base selection:text-brand-fg min-h-screen">
         <ThemeProvider>
           <RoleProvider>
             <ToastProvider>

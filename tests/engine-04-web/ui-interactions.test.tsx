@@ -35,6 +35,7 @@ describe('Engine 04 (Web) - UI Components', () => {
       );
 
       expect(screen.getAllByText('Projects').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Gigs').length).toBeGreaterThan(0);
       expect(screen.getAllByText('Contracts').length).toBeGreaterThan(0);
     });
 
@@ -53,9 +54,16 @@ describe('Engine 04 (Web) - UI Components', () => {
       const selects = screen.getAllByRole('combobox');
       fireEvent.change(selects[0], { target: { value: 'FREELANCER' } });
 
-      // Since context updates state, the UI should now show Freelancer items
+      // Since context updates state, the UI should now show Freelancer items including Projects
+      expect(screen.getAllByText('Projects').length).toBeGreaterThan(0);
       expect(screen.getAllByText('Gigs').length).toBeGreaterThan(0);
       expect(screen.getAllByText('My Contracts').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Wallet & Settings').length).toBeGreaterThan(0);
+
+      // Switch to Reviewer Workspace and verify Ledger Audit link is exposed
+      fireEvent.change(selects[0], { target: { value: 'REVIEWER' } });
+      expect(screen.getAllByText('Dispute Cases').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Ledger Audit').length).toBeGreaterThan(0);
     });
 
     it('should open custom workspace dropdown when trigger button is clicked and allow role selection', () => {
@@ -166,18 +174,18 @@ describe('Engine 04 (Web) - UI Components', () => {
       const toggleBtn = screen.getByRole('button', { name: /Toggle light or dark theme/i });
       expect(toggleBtn).toBeDefined();
 
-      // Initial theme defaults to dark
-      expect(document.documentElement.classList.contains('dark')).toBe(true);
-
-      // Toggle to light mode
-      fireEvent.click(toggleBtn);
+      // Initial theme defaults to light-first
       expect(document.documentElement.classList.contains('light')).toBe(true);
-      expect(localStorage.getItem('theme')).toBe('light');
 
-      // Toggle back to dark mode
+      // Toggle to dark mode
       fireEvent.click(toggleBtn);
       expect(document.documentElement.classList.contains('dark')).toBe(true);
       expect(localStorage.getItem('theme')).toBe('dark');
+
+      // Toggle back to light mode
+      fireEvent.click(toggleBtn);
+      expect(document.documentElement.classList.contains('light')).toBe(true);
+      expect(localStorage.getItem('theme')).toBe('light');
     });
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 export type Role = 'CLIENT' | 'FREELANCER' | 'REVIEWER' | 'ADMIN';
 
@@ -15,46 +15,124 @@ interface RoleContextType {
   role: Role;
   setRole: (role: Role) => void;
   currentPersona: { id: string; name: string; email: string };
+  walletBalance: number | null;
+  isBalanceLoading: boolean;
+  refreshSession: () => Promise<void>;
 }
 
 const RoleContext = createContext<RoleContextType | undefined>(undefined);
 
 export function RoleProvider({ children }: { children: React.ReactNode }) {
   const [role, setRoleState] = useState<Role>('CLIENT');
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [isBalanceLoading, setIsBalanceLoading] = useState(false);
+  const seqRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const fetchPersonaSession = useCallback(async (targetRole: Role) => {
+    if (typeof fetch !== 'function') return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const seq = ++seqRef.current;
+
+    setIsBalanceLoading(true);
+    try {
+      const res = await fetch('/api/auth/session', {
+        headers: { 'x-user-id': PERSONAS[targetRole].id },
+        signal: controller.signal,
+      });
+      if (!res?.ok || seq !== seqRef.current || controller.signal.aborted) return;
+      const payload = await res.json();
+      if (seq !== seqRef.current || controller.signal.aborted) return;
+      if (typeof payload?.data?.balance === 'number') {
+        setWalletBalance(payload.data.balance);
+      }
+    } catch {
+      // Ignore abort or isolated test environment errors
+    } finally {
+      if (seq === seqRef.current && !controller.signal.aborted) {
+        setIsBalanceLoading(false);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const saved = localStorage.getItem('activeRole') as Role;
     if (saved && PERSONAS[saved]) {
       setRoleState(saved);
-      return;
+      fetchPersonaSession(saved);
+      return () => {
+        abortRef.current?.abort();
+      };
     }
 
     if (typeof fetch !== 'function') return;
-    let active = true;
-    fetch('/api/auth/session')
-      .then((res) => (res.ok ? res.json() : null))
+    if (typeof window !== 'undefined') {
+      const p = window.location?.pathname || '';
+      if (p === '/login' || p === '/auth/callback') {
+        setIsBalanceLoading(false);
+        return;
+      }
+    }
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const seq = ++seqRef.current;
+    setIsBalanceLoading(true);
+
+    fetch('/api/auth/session', { signal: controller.signal })
+      .then((res) => (res?.ok ? res.json() : null))
       .then((data) => {
+        if (seq !== seqRef.current || controller.signal.aborted) return;
         const sessionRole = data?.data?.role as Role | undefined;
-        if (active && sessionRole && PERSONAS[sessionRole]) {
+        if (sessionRole && PERSONAS[sessionRole]) {
           setRoleState(sessionRole);
           localStorage.setItem('activeRole', sessionRole);
         }
+        if (typeof data?.data?.balance === 'number') {
+          setWalletBalance(data.data.balance);
+        }
       })
       .catch(() => {
-        // Ignore in isolated component test environments
+        // Ignore abort or isolated component test errors
+      })
+      .finally(() => {
+        if (seq === seqRef.current && !controller.signal.aborted) {
+          setIsBalanceLoading(false);
+        }
       });
-    return () => {
-      active = false;
-    };
-  }, []);
 
-  const setRole = (newRole: Role) => {
-    setRoleState(newRole);
-    localStorage.setItem('activeRole', newRole);
-  };
+    return () => {
+      controller.abort();
+    };
+  }, [fetchPersonaSession]);
+
+  const setRole = useCallback(
+    (newRole: Role) => {
+      setRoleState(newRole);
+      setWalletBalance(null);
+      localStorage.setItem('activeRole', newRole);
+      fetchPersonaSession(newRole);
+    },
+    [fetchPersonaSession]
+  );
+
+  const refreshSession = useCallback(async () => {
+    await fetchPersonaSession(role);
+  }, [fetchPersonaSession, role]);
 
   return (
-    <RoleContext.Provider value={{ role, setRole, currentPersona: PERSONAS[role] }}>
+    <RoleContext.Provider
+      value={{
+        role,
+        setRole,
+        currentPersona: PERSONAS[role],
+        walletBalance,
+        isBalanceLoading,
+        refreshSession,
+      }}
+    >
       {children}
     </RoleContext.Provider>
   );
