@@ -144,14 +144,37 @@ model Deliverable {
   fileName        String   @map("file_name")
   fileUrl         String   @map("file_url")
   contentType     String?  @map("content_type")
+  fileSize        Float?   @map("file_size")
+  chunkCount      Int      @default(0) @map("chunk_count")
+  blobUrl         String?  @map("blob_url")
   fileData        String?  @map("file_data")
   sha256Checksum  String   @map("sha256_checksum")
   submissionNotes String?  @map("submission_notes")
   submittedAt     DateTime @default(now()) @map("submitted_at")
 
-  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Restrict)
+  milestone Milestone          @relation(fields: [milestoneId], references: [id], onDelete: Restrict)
+  chunks    DeliverableChunk[]
 
   @@map("deliverables")
+}
+
+model DeliverableChunk {
+  id            String   @id @default(uuid())
+  uploadId      String   @map("upload_id")
+  deliverableId String?  @map("deliverable_id")
+  milestoneId   String   @map("milestone_id")
+  uploaderId    String   @map("uploader_id")
+  chunkIndex    Int      @map("chunk_index")
+  byteLength    Int      @map("byte_length")
+  data          Bytes
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  deliverable Deliverable? @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+
+  @@unique([uploadId, chunkIndex])
+  @@index([deliverableId, chunkIndex])
+  @@index([milestoneId, uploaderId])
+  @@map("deliverable_chunks")
 }
 
 model Dispute {

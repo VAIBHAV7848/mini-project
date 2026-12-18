@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { UpiTopUpModal } from '@/components/payments/UpiTopUpModal';
 import { calculateFileSha256, formatBytes } from '@/lib/crypto-hash';
+import { uploadDeliverableArtifact, type DeliverableUploadProgress } from '@/lib/deliverable-upload';
 import { MilestoneFsmGraph } from '@/components/milestones/MilestoneFsmGraph';
 import { DeliverableInspector } from '@/components/evidence/DeliverableInspector';
 import { ProjectProgressCard } from '@/components/milestones/ProjectProgressCard';
@@ -210,6 +211,7 @@ export default function DashboardPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileChecksum, setFileChecksum] = useState<string>('');
   const [isHashing, setIsHashing] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<DeliverableUploadProgress | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [submissionNotes, setSubmissionNotes] = useState('');
   const [disputeReason, setDisputeReason] = useState('');
@@ -560,6 +562,7 @@ export default function DashboardPage() {
     setSelectedFile(null);
     setFileChecksum('');
     setIsHashing(false);
+    setUploadProgress(null);
     setIsDraggingFile(false);
     setCopiedChecksum(false);
     setSubmissionNotes('');
@@ -573,26 +576,13 @@ export default function DashboardPage() {
     });
   };
 
-  const MAX_UPLOAD_FILE_BYTES = 3 * 1024 * 1024;
-
-  const readFileAsBase64 = (file: File): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = typeof reader.result === 'string' ? reader.result : '';
-        const commaIdx = result.indexOf(',');
-        resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
-      };
-      reader.onerror = () => reject(reader.error || new Error('Failed to read deliverable file.'));
-      reader.readAsDataURL(file);
-    });
-
   const executeTransaction = async () => {
     if (submittingTxRef.current || transactionState.status === 'processing') return;
     const { contractId, action, milestoneId } = transactionState;
     if (!contractId) return;
 
     submittingTxRef.current = true;
+    setUploadProgress(null);
     setTransactionState((prev) => ({ ...prev, status: 'processing' }));
 
     try {
@@ -604,15 +594,30 @@ export default function DashboardPage() {
       }
 
       if (action === 'SUBMIT_DELIVERABLE') {
-        const safeFileName = selectedFile?.name || 'deliverable-archive.zip';
-        payload.fileName = safeFileName;
-        payload.fileUrl =
-          typeof window !== 'undefined' && milestoneId
-            ? `${window.location.origin}/api/deliverables/${milestoneId}`
+        const origin = typeof window !== 'undefined' ? window.location.origin : '';
+        if (selectedFile && milestoneId) {
+          const uploaded = await uploadDeliverableArtifact({
+            file: selectedFile,
+            milestoneId,
+            actorId: currentPersona.id,
+            origin,
+            onProgress: (prog) => setUploadProgress(prog),
+          });
+          payload.fileName = uploaded.fileName;
+          payload.fileUrl = uploaded.fileUrl;
+          payload.contentType = uploaded.contentType;
+          payload.fileSize = uploaded.fileSize;
+          if (uploaded.blobUrl) {
+            payload.blobUrl = uploaded.blobUrl;
+          }
+          if (uploaded.uploadId) {
+            payload.uploadId = uploaded.uploadId;
+          }
+        } else {
+          payload.fileName = selectedFile?.name || 'deliverable-archive.zip';
+          payload.fileUrl = origin && milestoneId
+            ? `${origin}/api/deliverables/${milestoneId}`
             : `/api/deliverables/${milestoneId}`;
-        if (selectedFile && selectedFile.size <= MAX_UPLOAD_FILE_BYTES) {
-          payload.fileData = await readFileAsBase64(selectedFile);
-          payload.contentType = selectedFile.type || 'application/octet-stream';
         }
         payload.sha256Checksum =
           fileChecksum || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
@@ -656,6 +661,7 @@ export default function DashboardPage() {
       }));
     } finally {
       submittingTxRef.current = false;
+      setUploadProgress(null);
     }
   };
 
@@ -1465,6 +1471,25 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-2 p-2.5 bg-surface border border-line rounded-xl text-xs text-brand-dark dark:text-brand-light font-mono2">
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-base" aria-hidden="true" />
                       <span>Computing SHA-256 checksum in browser memory...</span>
+                    </div>
+                  )}
+
+                  {transactionState.status === 'processing' && uploadProgress && (
+                    <div className="p-3 bg-surface border border-line rounded-xl space-y-2">
+                      <div className="flex items-center justify-between text-xs font-mono2">
+                        <span className="text-brand-dark dark:text-brand-light font-semibold">
+                          Uploading deliverable artifact…
+                        </span>
+                        <span className="text-paper-faint tabular-nums">
+                          {formatBytes(uploadProgress.loaded)} / {formatBytes(uploadProgress.total)} ({uploadProgress.percentage}%)
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-surface-elevated overflow-hidden">
+                        <div
+                          className="h-full bg-brand-base transition-all duration-150"
+                          style={{ width: `${uploadProgress.percentage}%` }}
+                        />
+                      </div>
                     </div>
                   )}
 

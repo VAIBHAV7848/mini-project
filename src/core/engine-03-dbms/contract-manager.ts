@@ -4,6 +4,7 @@ import { LedgerCoordinator, globalLedgerCoordinator } from '@/core/engine-03-dbm
 import { globalKeyedMutex } from '@/core/engine-01-os/mutex';
 import { globalEvidenceTreeManager, EvidenceNodeType } from '@/core/engine-02-dsa-se/evidence-tree';
 import { RagIndexer } from '@/core/engine-02-dsa-se/rag-indexer';
+import { isTrustedDeliverableBlobUrl } from '@/lib/deliverable-blob';
 import {
   NotFoundError,
   ValidationError,
@@ -35,6 +36,9 @@ export interface SubmitDeliverableInput {
   fileName: string;
   fileUrl: string;
   contentType?: string;
+  fileSize?: number;
+  uploadId?: string;
+  blobUrl?: string;
   fileData?: string;
   sha256Checksum: string;
   submissionNotes?: string;
@@ -332,17 +336,63 @@ export class ContractManager {
         );
       }
 
+      if (input.blobUrl && !isTrustedDeliverableBlobUrl(input.blobUrl, input.milestoneId)) {
+        throw new ValidationError('Deliverable blobUrl is not a trusted storage artifact URL for this milestone.');
+      }
+
+      let attachedChunks: Array<{ id: string; chunkIndex: number; byteLength: number }> = [];
+      let totalChunkBytes = 0;
+
+      if (input.uploadId) {
+        attachedChunks = await tx.deliverableChunk.findMany({
+          where: {
+            uploadId: input.uploadId,
+            milestoneId: input.milestoneId,
+            ...(input.actorRole !== 'ADMIN' ? { uploaderId: input.freelancerId } : {}),
+          },
+          select: { id: true, chunkIndex: true, byteLength: true },
+          orderBy: { chunkIndex: 'asc' },
+        });
+
+        if (attachedChunks.length === 0) {
+          throw new ValidationError(`No uploaded chunks found for upload '${input.uploadId}'.`);
+        }
+
+        for (let i = 0; i < attachedChunks.length; i += 1) {
+          if (attachedChunks[i].chunkIndex !== i) {
+            throw new ValidationError(
+              `Uploaded artifact chunks are incomplete (expected chunk ${i}, found ${attachedChunks[i].chunkIndex}).`
+            );
+          }
+          totalChunkBytes += attachedChunks[i].byteLength;
+        }
+      }
+
       // Review window: 7 calendar days per Decision D-02
       const reviewDeadline = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      const useExternalOrChunked = Boolean(input.uploadId || input.blobUrl);
+      const resolvedChunkCount = input.uploadId ? attachedChunks.length : 0;
+      const resolvedBlobUrl = input.blobUrl ?? null;
+      const resolvedFileData = useExternalOrChunked ? null : (input.fileData ?? null);
+      const resolvedFileSize =
+        input.fileSize ??
+        (input.uploadId
+          ? totalChunkBytes
+          : resolvedFileData
+            ? Buffer.from(resolvedFileData, 'base64').byteLength
+            : null);
 
       // Create deliverable
-      await tx.deliverable.upsert({
+      const deliverableRecord = await tx.deliverable.upsert({
         where: { milestoneId: input.milestoneId },
         update: {
           fileName: input.fileName,
           fileUrl: input.fileUrl,
           contentType: input.contentType ?? null,
-          fileData: input.fileData ?? null,
+          fileSize: resolvedFileSize,
+          chunkCount: resolvedChunkCount,
+          blobUrl: resolvedBlobUrl,
+          fileData: resolvedFileData,
           sha256Checksum: input.sha256Checksum,
           submissionNotes: input.submissionNotes ?? null,
           submittedAt: new Date(),
@@ -352,11 +402,36 @@ export class ContractManager {
           fileName: input.fileName,
           fileUrl: input.fileUrl,
           contentType: input.contentType ?? null,
-          fileData: input.fileData ?? null,
+          fileSize: resolvedFileSize,
+          chunkCount: resolvedChunkCount,
+          blobUrl: resolvedBlobUrl,
+          fileData: resolvedFileData,
           sha256Checksum: input.sha256Checksum,
           submissionNotes: input.submissionNotes ?? null,
         },
       });
+
+      if (input.uploadId) {
+        await tx.deliverableChunk.deleteMany({
+          where: {
+            deliverableId: deliverableRecord.id,
+            NOT: { uploadId: input.uploadId },
+          },
+        });
+        await tx.deliverableChunk.updateMany({
+          where: {
+            uploadId: input.uploadId,
+            milestoneId: input.milestoneId,
+          },
+          data: {
+            deliverableId: deliverableRecord.id,
+          },
+        });
+      } else {
+        await tx.deliverableChunk.deleteMany({
+          where: { deliverableId: deliverableRecord.id },
+        });
+      }
 
       // Update milestone
       const updatedMilestone = await tx.milestone.update({

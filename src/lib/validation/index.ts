@@ -52,6 +52,14 @@ export const contractActionSchema = z.object({
     )
     .optional(),
   contentType: z.string().max(200).nullish().transform((v) => v ?? undefined),
+  fileSize: z.number().nonnegative().max(5_497_558_138_880).nullish().transform((v) => v ?? undefined),
+  uploadId: entityIdSchema.nullish().transform((v) => v ?? undefined),
+  blobUrl: z
+    .string()
+    .url()
+    .refine((v) => v.startsWith('https://'), 'Blob URL must use HTTPS')
+    .nullish()
+    .transform((v) => v ?? undefined),
   fileData: z.string().max(4_500_000).nullish().transform((v) => v ?? undefined),
   sha256Checksum: z
     .string()
