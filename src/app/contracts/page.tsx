@@ -528,6 +528,7 @@ export default function ContractsPage() {
                           {inspectedMilestone.deliverable?.sha256Checksum && (
                             <DeliverableInspector
                               expectedChecksum={inspectedMilestone.deliverable.sha256Checksum}
+                              milestoneId={inspectedMilestone.id}
                               milestoneTitle={`M-${String(inspectedMilestone.sequenceOrder).padStart(2, '0')}: ${inspectedMilestone.title}`}
                               fileName={inspectedMilestone.deliverable.fileName}
                               fileUrl={inspectedMilestone.deliverable.fileUrl}

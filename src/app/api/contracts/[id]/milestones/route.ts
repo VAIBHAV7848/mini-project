@@ -126,7 +126,9 @@ export async function POST(
             freelancerId: session.userId,
             actorRole: session.role,
             fileName: validated.fileName || 'deliverable-archive.zip',
-            fileUrl: validated.fileUrl || 'https://storage.local/deliverable.zip',
+            fileUrl: validated.fileUrl || `/api/deliverables/${milestoneId}`,
+            contentType: validated.contentType,
+            fileData: validated.fileData,
             sha256Checksum: validated.sha256Checksum,
             submissionNotes: validated.notes || validated.submissionNotes,
           });

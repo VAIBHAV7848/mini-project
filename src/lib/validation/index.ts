@@ -44,7 +44,15 @@ export const contractActionSchema = z.object({
   milestoneId: entityIdSchema.nullish().transform((v) => v ?? undefined),
   amount: z.number().positive().optional(),
   fileName: z.string().min(1).optional(),
-  fileUrl: z.string().url().optional(),
+  fileUrl: z
+    .string()
+    .refine(
+      (v) => v.startsWith('/api/deliverables/') || z.string().url().safeParse(v).success,
+      'Must be a valid URL or deliverable download path'
+    )
+    .optional(),
+  contentType: z.string().max(200).nullish().transform((v) => v ?? undefined),
+  fileData: z.string().max(4_500_000).nullish().transform((v) => v ?? undefined),
   sha256Checksum: z
     .string()
     .regex(/^[a-f0-9]{64}$/i, 'Must be valid 64-character SHA-256 hexadecimal checksum')

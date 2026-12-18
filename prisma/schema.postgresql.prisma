@@ -143,6 +143,8 @@ model Deliverable {
   milestoneId     String   @unique @map("milestone_id")
   fileName        String   @map("file_name")
   fileUrl         String   @map("file_url")
+  contentType     String?  @map("content_type")
+  fileData        String?  @map("file_data")
   sha256Checksum  String   @map("sha256_checksum")
   submissionNotes String?  @map("submission_notes")
   submittedAt     DateTime @default(now()) @map("submitted_at")

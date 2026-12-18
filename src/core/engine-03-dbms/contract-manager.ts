@@ -34,6 +34,8 @@ export interface SubmitDeliverableInput {
   actorRole?: string;
   fileName: string;
   fileUrl: string;
+  contentType?: string;
+  fileData?: string;
   sha256Checksum: string;
   submissionNotes?: string;
 }
@@ -339,6 +341,8 @@ export class ContractManager {
         update: {
           fileName: input.fileName,
           fileUrl: input.fileUrl,
+          contentType: input.contentType ?? null,
+          fileData: input.fileData ?? null,
           sha256Checksum: input.sha256Checksum,
           submissionNotes: input.submissionNotes ?? null,
           submittedAt: new Date(),
@@ -347,6 +351,8 @@ export class ContractManager {
           milestoneId: input.milestoneId,
           fileName: input.fileName,
           fileUrl: input.fileUrl,
+          contentType: input.contentType ?? null,
+          fileData: input.fileData ?? null,
           sha256Checksum: input.sha256Checksum,
           submissionNotes: input.submissionNotes ?? null,
         },

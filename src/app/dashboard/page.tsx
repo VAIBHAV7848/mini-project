@@ -573,6 +573,20 @@ export default function DashboardPage() {
     });
   };
 
+  const MAX_UPLOAD_FILE_BYTES = 3 * 1024 * 1024;
+
+  const readFileAsBase64 = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = typeof reader.result === 'string' ? reader.result : '';
+        const commaIdx = result.indexOf(',');
+        resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+      };
+      reader.onerror = () => reject(reader.error || new Error('Failed to read deliverable file.'));
+      reader.readAsDataURL(file);
+    });
+
   const executeTransaction = async () => {
     if (submittingTxRef.current || transactionState.status === 'processing') return;
     const { contractId, action, milestoneId } = transactionState;
@@ -592,7 +606,14 @@ export default function DashboardPage() {
       if (action === 'SUBMIT_DELIVERABLE') {
         const safeFileName = selectedFile?.name || 'deliverable-archive.zip';
         payload.fileName = safeFileName;
-        payload.fileUrl = `https://storage.escrow.local/deliverables/${milestoneId}/${encodeURIComponent(safeFileName)}`;
+        payload.fileUrl =
+          typeof window !== 'undefined' && milestoneId
+            ? `${window.location.origin}/api/deliverables/${milestoneId}`
+            : `/api/deliverables/${milestoneId}`;
+        if (selectedFile && selectedFile.size <= MAX_UPLOAD_FILE_BYTES) {
+          payload.fileData = await readFileAsBase64(selectedFile);
+          payload.contentType = selectedFile.type || 'application/octet-stream';
+        }
         payload.sha256Checksum =
           fileChecksum || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
         payload.submissionNotes =
@@ -1517,6 +1538,7 @@ export default function DashboardPage() {
                       {targetM?.deliverable?.sha256Checksum ? (
                         <DeliverableInspector
                           expectedChecksum={targetM.deliverable.sha256Checksum}
+                          milestoneId={targetM.id}
                           milestoneTitle={targetM.title}
                           fileName={targetM.deliverable.fileName}
                           fileUrl={targetM.deliverable.fileUrl}

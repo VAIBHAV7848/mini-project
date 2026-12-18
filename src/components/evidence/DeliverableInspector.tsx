@@ -17,6 +17,7 @@ import { calculateFileSha256, formatBytes } from '@/lib/crypto-hash';
 
 interface DeliverableInspectorProps {
   expectedChecksum?: string;
+  milestoneId?: string;
   milestoneTitle?: string;
   fileName?: string;
   fileUrl?: string;
@@ -24,6 +25,7 @@ interface DeliverableInspectorProps {
 
 export function DeliverableInspector({
   expectedChecksum,
+  milestoneId,
   milestoneTitle,
   fileName,
   fileUrl,
@@ -90,9 +92,22 @@ export function DeliverableInspector({
       ? expectedChecksum.toLowerCase() === computedHash.toLowerCase()
       : null;
 
-  const isSafeExternalUrl =
-    typeof fileUrl === 'string' &&
-    (fileUrl.startsWith('https://') || fileUrl.startsWith('http://'));
+  const legacyStorageMatch =
+    typeof fileUrl === 'string'
+      ? fileUrl.match(/^https?:\/\/storage(?:\.escrow)?\.local\/deliverables\/([^/?#]+)/i)
+      : null;
+
+  const resolvedDownloadUrl =
+    legacyStorageMatch && (milestoneId || /^[a-zA-Z0-9_-]{8,64}$/.test(legacyStorageMatch[1]))
+      ? `/api/deliverables/${milestoneId || legacyStorageMatch[1]}`
+      : typeof fileUrl === 'string' &&
+          (fileUrl.startsWith('/api/deliverables/') ||
+            fileUrl.startsWith('https://') ||
+            fileUrl.startsWith('http://'))
+        ? fileUrl
+        : milestoneId
+          ? `/api/deliverables/${milestoneId}`
+          : null;
 
   return (
     <div className="rounded-2xl border border-line bg-surface overflow-hidden shadow-xs">
@@ -152,14 +167,14 @@ export function DeliverableInspector({
                     <span>Artifact: <strong className="text-paper font-medium">{fileName}</strong></span>
                   </span>
                 )}
-                {isSafeExternalUrl && fileUrl && (
+                {resolvedDownloadUrl && (
                   <a
-                    href={fileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={resolvedDownloadUrl}
+                    download={fileName || undefined}
+                    aria-label="Download Deliverable Source URI"
                     className="inline-flex items-center gap-1 text-brand-dark dark:text-brand-light hover:underline shrink-0"
                   >
-                    <span>Source URI</span>
+                    <span>Source URI · Download</span>
                     <ExternalLink className="w-3 h-3" aria-hidden="true" />
                   </a>
                 )}
