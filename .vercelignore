@@ -1,11 +1,11 @@
 .git
 .next
 node_modules
-tests
-docs
-assets
+/tests
+/docs
+/assets
 *.pdf
-scratch
+/scratch
 *.sh
 vitest.config.ts
 dev.db
