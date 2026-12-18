@@ -182,6 +182,44 @@ describe('Engine 04 (Web) - UI Components', () => {
       expect(document.body.style.overflow).toBe('auto');
       document.body.style.overflow = '';
     });
+
+    it('should preserve input focus across parent re-renders with new inline onClose callbacks', () => {
+      const closeSpy = vi.fn();
+      function HostForm() {
+        const [title, setTitle] = React.useState('');
+        const [budget, setBudget] = React.useState('');
+        return (
+          <Dialog
+            isOpen={true}
+            onClose={() => closeSpy()}
+            title="Post New Client Project"
+          >
+            <input
+              aria-label="Project Title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+            <input
+              aria-label="Total Budget"
+              value={budget}
+              onChange={(e) => setBudget(e.target.value)}
+            />
+          </Dialog>
+        );
+      }
+
+      render(<HostForm />);
+      const budgetInput = screen.getByLabelText('Total Budget') as HTMLInputElement;
+      budgetInput.focus();
+      expect(document.activeElement).toBe(budgetInput);
+
+      fireEvent.change(budgetInput, { target: { value: '2' } });
+      fireEvent.change(budgetInput, { target: { value: '2000' } });
+
+      expect(budgetInput.value).toBe('2000');
+      expect(document.activeElement).toBe(budgetInput);
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('Theme Toggling & Document Contrast State', () => {
