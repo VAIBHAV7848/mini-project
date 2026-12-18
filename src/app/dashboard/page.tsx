@@ -584,12 +584,15 @@ export default function DashboardPage() {
     try {
       const payload: Record<string, unknown> = {
         action,
-        milestoneId,
       };
+      if (milestoneId) {
+        payload.milestoneId = milestoneId;
+      }
 
       if (action === 'SUBMIT_DELIVERABLE') {
-        payload.fileName = selectedFile?.name || 'deliverable-archive.zip';
-        payload.fileUrl = `https://storage.escrow.local/deliverables/${milestoneId}/${selectedFile?.name || 'deliverable-archive.zip'}`;
+        const safeFileName = selectedFile?.name || 'deliverable-archive.zip';
+        payload.fileName = safeFileName;
+        payload.fileUrl = `https://storage.escrow.local/deliverables/${milestoneId}/${encodeURIComponent(safeFileName)}`;
         payload.sha256Checksum =
           fileChecksum || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
         payload.submissionNotes =
